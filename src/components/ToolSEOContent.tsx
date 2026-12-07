@@ -48,15 +48,11 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
     },
     {
       question: `How does ${tool.navTitle} handle data and privacy?`,
-      answer: hasOptionalCloudflareAI
-        ? 'Quick and Private Removal run locally. Smart AI Removal sends the selected photo to Cloudflare only after you consent and start.'
-        : isNetworkTool
-        ? `${tool.title} communicates directly with the specified external endpoints from your browser. Zubware does not store your payload data or requests on our servers.`
-        : `Processing happens locally in your browser for this tool; files and data are not uploaded to Zubware servers.`
+      answer: toolProcessingNotice(tool.id)
     },
     {
       question: `Which file formats and devices are supported by ${tool.navTitle}?`,
-      answer: `${tool.title} works on Windows, macOS, Linux, iOS, and Android. It supports standard modern web file formats and runs in Chrome, Safari, Firefox, and Edge.`
+      answer: `Support depends on this tool's input and output formats, browser features, and your device. Check the controls and tool instructions for the formats and options available here. For the most reliable results, use an up-to-date browser; some features may not be available on every mobile device or browser.`
     },
     {
       question: `How fast is processing with ${tool.navTitle}?`,

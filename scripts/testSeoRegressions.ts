@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { hasNoindexRobotsMeta, extractCanonicalHrefs, extractNamedMetaContent } from './validateSeoBuild';
+import { hasNoindexRobotsMeta, extractCanonicalHrefs, extractNamedMetaContent, isKnownToolRoute } from './validateSeoBuild';
 import { calendarAge, calendarAnniversary, nextCalendarBirthday } from '../src/lib/calendarAge';
 import { formatSubtitleTimestamp } from '../src/lib/subtitleTiming';
 import { getRelatedTools, getMatchingGuidesForTool } from '../src/lib/workflowMap';
@@ -17,6 +17,10 @@ for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) assert.equal(isToolIndexed(toolS
 assert.equal(isToolIndexed('/age-calculator/'), true);
 assert.equal(isToolIndexed('age-calculator.html'), true);
 assert.equal(isToolIndexed('/not-a-core-tool/'), !FOCUSED_INDEXING_ENABLED);
+assert.equal(isKnownToolRoute('/resume-score-analyzer'), true, 'A live noindex tool must remain a valid internal link');
+assert.equal(isKnownToolRoute('/protect-pdf'), true, 'A live noindex PDF tool must remain a valid internal link');
+assert.equal(isKnownToolRoute('/heic-to-jpg'), true, 'A live noindex image tool must remain a valid internal link');
+assert.equal(isKnownToolRoute('/not-a-real-tool-route'), false, 'Unknown routes must still be reported as broken');
 
 for (const [html, expected] of [
   ['<meta name="robots" content="noindex,follow">', true],

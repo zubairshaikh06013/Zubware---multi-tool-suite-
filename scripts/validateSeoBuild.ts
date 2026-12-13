@@ -5,6 +5,14 @@ import { SITE_ORIGIN } from '../src/lib/siteConfig';
 import { getToolCanonicalPath } from '../src/lib/paths';
 import { isToolIndexed } from '../src/lib/indexingConfig';
 
+// A tool can remain live and internally linkable while intentionally excluded from the sitemap.
+const KNOWN_TOOL_PATHS = new Set(TOOLS_DATA.map(tool => getToolCanonicalPath(tool).replace(/\/$/, '') || '/'));
+
+export function isKnownToolRoute(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return KNOWN_TOOL_PATHS.has(normalized);
+}
+
 /** Find named meta content regardless of quote style, case or attribute ordering. */
 export function extractNamedMetaContent(html: string, metaName: string): string[] {
   return (html.match(/<meta\b[^>]*>/gi) || []).flatMap(tag => {
@@ -131,7 +139,7 @@ export function validateSeoBuild(distDir: string): void {
             incoming.add(normalizedPath);
             outgoing.add(normalizedPath);
           }
-          else if (!nonIndexableAppRoutes.has(normalizedPath) && !/\.[a-z0-9]+$/i.test(normalizedPath)) brokenInternalLinks.add(`${url} -> ${link.pathname}`);
+          else if (!isKnownToolRoute(normalizedPath) && !nonIndexableAppRoutes.has(normalizedPath) && !/\.[a-z0-9]+$/i.test(normalizedPath)) brokenInternalLinks.add(`${url} -> ${link.pathname}`);
         }
       } catch { errors.push(`Invalid link on ${url}: ${href}`); }
     }

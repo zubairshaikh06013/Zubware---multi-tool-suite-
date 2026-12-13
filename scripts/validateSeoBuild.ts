@@ -3,6 +3,7 @@ import path from 'node:path';
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { SITE_ORIGIN } from '../src/lib/siteConfig';
 import { getToolCanonicalPath } from '../src/lib/paths';
+import { isToolIndexed } from '../src/lib/indexingConfig';
 
 /** Find named meta content regardless of quote style, case or attribute ordering. */
 export function extractNamedMetaContent(html: string, metaName: string): string[] {
@@ -139,7 +140,9 @@ export function validateSeoBuild(distDir: string): void {
   for (const legacy of legacyHtmlInternalLinks) errors.push(`Internal link uses legacy .html URL instead of clean canonical route: ${legacy}`);
   for (const tool of TOOLS_DATA) {
     const route = getToolCanonicalPath(tool);
-    if (!urls.includes(`${SITE_ORIGIN}${route}`)) errors.push(`Tool missing from sitemap: ${tool.id}`);
+    const indexable = isToolIndexed(tool.id);
+    if (indexable && !urls.includes(`${SITE_ORIGIN}${route}`)) errors.push(`Tool missing from sitemap: ${tool.id}`);
+    if (!indexable && urls.includes(`${SITE_ORIGIN}${route}`)) errors.push(`Noindexed tool unexpectedly included in sitemap: ${tool.id}`);
     if (!incoming.has(route)) errors.push(`Tool has no crawlable incoming link: ${tool.id}`);
   }
   // Enforce crawlability: sitemap-only URLs are not enough for reliable discovery.

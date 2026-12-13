@@ -14,10 +14,9 @@ for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) {
   assert.ok(TOOLS_DATA.some(tool => tool.id === toolSlug), `Focused indexing slug is missing from toolsData: ${toolSlug}`);
 }
 for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) assert.equal(isToolIndexed(toolSlug), true);
-for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) {
-  const normalized = toolSlug.replace(/^\//, '').replace(/\\.html$/, '').replace(/\/$/, '');
-  assert.equal(isToolIndexed(normalized), true);
-}
+assert.equal(isToolIndexed('/age-calculator/'), true);
+assert.equal(isToolIndexed('age-calculator.html'), true);
+assert.equal(isToolIndexed('/not-a-core-tool/'), !FOCUSED_INDEXING_ENABLED);
 
 for (const [html, expected] of [
   ['<meta name="robots" content="noindex,follow">', true],

@@ -15,7 +15,7 @@ for (const tool of TOOLS_DATA) {
   const fallback = getToolSeoData(tool.id);
   const expected = { id: tool.id, faq: tool.faq || fallback.faq || [], howTo: tool.howTo || fallback.howTo || [] };
   const json = fs.readFileSync(`dist/tool-seo/${tool.id}.json`, 'utf8');
-  const html = fs.readFileSync(path.join('dist', `${getToolCanonicalPath(tool).replace(/^\\//, '')}.html`), 'utf8');
+  const html = fs.readFileSync(path.join('dist', `${getToolCanonicalPath(tool).slice(1)}.html`), 'utf8');
   const inline = html.match(/<script id="tool-seo-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(inline, `${tool.id}: missing initial route data`);
   assert.deepEqual(JSON.parse(inline!), expected, `${tool.id}: incorrect initial guide`);

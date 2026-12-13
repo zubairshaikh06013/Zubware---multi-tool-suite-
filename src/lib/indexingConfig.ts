@@ -41,7 +41,7 @@ export const CORE_INDEXED_TOOL_IDS = new Set<string>([
   'image-watermark',
   'background-remover',
   'image-border',
-  'color-picker',
+  'image-color-picker',
   'handwriting-to-text',
   'video-trimmer',
   'lofi-maker',
@@ -50,8 +50,8 @@ export const CORE_INDEXED_TOOL_IDS = new Set<string>([
 
   // Flagship PDF Tools
   'pdf-compressor',
-  'merge-pdf',
-  'split-pdf',
+  'pdf-merge',
+  'pdf-split',
   'pdf-to-word',
   'word-to-pdf',
   'unlock-pdf',

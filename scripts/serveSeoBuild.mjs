@@ -8,7 +8,7 @@ const compressed = new Map();
 app.get(/.*/, (req, res, next) => {
   let pathname;
   try { pathname = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
-  const normalizedPath = pathname.length > 1 ? pathname.replace(/\\/$/, '') : pathname;
+  const normalizedPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   const file = path.extname(normalizedPath)
     ? path.resolve(root, `.${normalizedPath}`)
     : normalizedPath === '/'

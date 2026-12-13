@@ -11,11 +11,11 @@ assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 100, 'Focused indexing allowlist must
 assert.equal(isToolIndexed('age-calculator'), true);
 assert.equal(isToolIndexed('a-non-core-tool'), !FOCUSED_INDEXING_ENABLED);
 for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) {
-  assert.ok(TOOLS_DATA.some(tool => tool.id === toolSlug || tool.filename?.replace(/\\.html$/, '') === toolSlug || tool.path?.replace(/^\\//, '').replace(/\\/$/, '') === toolSlug), `Focused indexing slug has no tool or redirect target: ${toolSlug}`);
+  assert.ok(TOOLS_DATA.some(tool => tool.id === toolSlug || tool.filename?.replace(/\\.html$/, '') === toolSlug || tool.path?.replace(/^\//, '').replace(/\/$/, '') === toolSlug), `Focused indexing slug has no tool or redirect target: ${toolSlug}`);
 }
 for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) assert.equal(isToolIndexed(toolSlug), true);
 for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) {
-  const normalized = toolSlug.replace(/^\\//, '').replace(/\\.html$/, '').replace(/\\/$/, '');
+  const normalized = toolSlug.replace(/^\//, '').replace(/\\.html$/, '').replace(/\/$/, '');
   assert.equal(isToolIndexed(normalized), true);
 }
 

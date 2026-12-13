@@ -19,7 +19,7 @@ for (const {route,title} of authored) {
   assert.equal((title.match(/Zubware/g)||[]).length,1, `${route}: inconsistent brand suffix`);
   assert.ok(!seen.has(title), `Duplicate titles: ${seen.get(title)} and ${route}`);
   seen.set(title,route);
-  const routeFile = route === '/' ? 'index.html' : `${route.replace(/^\\//, '').replace(/\\/$/, '')}.html`;
+  const routeFile = route === '/' ? 'index.html' : `${route.slice(1)}.html`;
   const html=fs.readFileSync(path.join('dist',routeFile),'utf8');
   const escape=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
   assert.ok(html.includes(`<title>${escape(title)}</title>`), `${route}: prerender title differs from client data`);

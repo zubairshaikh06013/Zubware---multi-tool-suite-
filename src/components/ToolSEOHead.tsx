@@ -3,6 +3,7 @@ import { SEOHead } from './SEOHead';
 import { useToolSeoData } from '../hooks/useToolSeoData';
 import { getToolSeoTitle } from '../lib/seoTitles';
 import { getToolCanonicalPath, getToolHowToHeading } from '../lib/paths';
+import { isToolIndexed } from '../lib/indexingConfig';
 import type { ToolMeta, BreadcrumbItem } from '../types';
 
 // Keep the complete FAQ catalog out of the initial interactive application bundle.
@@ -61,6 +62,7 @@ export function ToolSEOHead({ activeTool, toolBreadcrumbList }: { activeTool: To
         title={getToolSeoTitle(activeTool)}
         description={activeTool.description}
         canonicalPath={getToolCanonicalPath(activeTool)}
+        robots={isToolIndexed(activeTool.id) ? undefined : 'noindex, follow'}
         toolMeta={activeTool}
         faqs={toolFaqs}
         breadcrumbs={toolBreadcrumbList}

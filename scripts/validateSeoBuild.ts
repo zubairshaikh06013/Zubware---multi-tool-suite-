@@ -140,7 +140,7 @@ export function validateSeoBuild(distDir: string): void {
   for (const legacy of legacyHtmlInternalLinks) errors.push(`Internal link uses legacy .html URL instead of clean canonical route: ${legacy}`);
   for (const tool of TOOLS_DATA) {
     const route = getToolCanonicalPath(tool);
-    const indexable = isToolIndexed(tool.id);
+    const indexable = isToolIndexed(route) || isToolIndexed(tool.id);
     const toolHtmlPath = path.join(distDir, tool.filename);
     if (!fs.existsSync(toolHtmlPath)) {
       errors.push(`Tool page missing from build output: ${tool.id}`);

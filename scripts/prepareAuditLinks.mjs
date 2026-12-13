@@ -5,7 +5,9 @@ const target = process.env.SEO_AUDIT_SITE || 'http://127.0.0.1:4173';
 const urls = [...fs.readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 const links = new Set(urls);
 for (const url of urls) {
-  const html = fs.readFileSync(path.join('dist', new URL(url).pathname, 'index.html'), 'utf8');
+  const pathname = new URL(url).pathname;
+  const relFile = pathname === '/' ? 'index.html' : `${pathname.replace(/^\\//, '').replace(/\\/$/, '')}.html`;
+  const html = fs.readFileSync(path.join('dist', relFile), 'utf8');
   for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
     const link = new URL(href.replace(/&amp;/g,'&'), url);
     if (/^https?:$/.test(link.protocol)) { link.hash=''; links.add(link.href); }

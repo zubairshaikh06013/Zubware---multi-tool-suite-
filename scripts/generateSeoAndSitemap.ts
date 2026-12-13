@@ -2294,7 +2294,8 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     if (seenFilenames.has(tool.filename)) continue;
     seenFilenames.add(tool.filename);
 
-    const indexable = isToolIndexed(tool.id);
+    const cleanSlug = tool.filename.replace(/\.html$/, '');
+    const indexable = isToolIndexed(cleanSlug) || isToolIndexed(tool.id);
     const canonicalPath = getToolCanonicalPath(tool);
     const title = getToolSeoTitle(tool);
     const canonicalUrl = `${DOMAIN}${canonicalPath}`;

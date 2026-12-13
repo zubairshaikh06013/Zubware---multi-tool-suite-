@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="google-adsense-account" content="ca-pub-5046472701966472" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5046472701966472" crossorigin="anonymous"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Google Tag Manager (Production only) -->
     <script>
@@ -20,17 +21,14 @@
       })();
     </script>
     <!-- End Google Tag Manager -->
-    <!-- SEO fallback stays readable without JavaScript; hide it before first paint
-         when the interactive app can boot, avoiding a different homepage flash. -->
-    <script>
-      document.documentElement.classList.add('zubware-js');
-      window.setTimeout(function () {
-        if (document.getElementById('seo-prerender')) {
-          document.documentElement.classList.remove('zubware-js');
-        }
-      }, 12000);
-    </script>
-    <style>html.zubware-js #seo-prerender { display: none !important; }</style>
+    <!-- Keep prerendered SEO HTML visible until React mounts (no display:none cloaking) -->
+    <style>
+      #seo-prerender {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+    </style>
     <meta name="theme-color" content="#4f46e5" />
     <title>Zubware — Free Online Multi-Tool Suite</title>
     <meta name="description" content="Explore 300+ free online tools for PDFs, images, video, developers, calculators, and productivity. Processing options and limits vary by tool." />

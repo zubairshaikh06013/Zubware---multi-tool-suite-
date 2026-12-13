@@ -19,16 +19,16 @@ assert.match(toolProcessingNotice('background-remover'),/Cloudflare.*consent/);
 assert.match(toolProcessingNotice('subtitle-generator'),/microphone.*send audio/);
 assert.match(toolProcessingNotice('api-request-builder'),/external service/);
 assert.match(toolProcessingNotice('image-resizer'),/in your browser/);
-const background=fs.readFileSync('dist/background-remover/index.html','utf8');
+const background=fs.readFileSync('dist/background-remover.html','utf8');
 assert.ok(background.includes(toolProcessingNotice('background-remover')));
 assert.ok(!html.includes('zero wait times'));
 console.log(`Compact homepage: ${linkedTools.length} tool links, all category hubs preserved, processing notices verified.`);
 
 // These disclosures previously existed only after JavaScript loaded.
 const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const privacyHtml = fs.readFileSync('dist/privacy/index.html', 'utf8');
+const privacyHtml = fs.readFileSync('dist/privacy.html', 'utf8');
 for (const paragraph of BACKGROUND_REMOVAL_PRIVACY) assert.ok(privacyHtml.includes(escapeHtml(paragraph)), 'Initial privacy HTML must explain the online photo upload');
-const helpHtml = fs.readFileSync('dist/help/index.html', 'utf8');
+const helpHtml = fs.readFileSync('dist/help.html', 'utf8');
 for (const faq of HELP_FAQS) {
   assert.ok(helpHtml.includes(escapeHtml(faq.question)));
   assert.ok(helpHtml.includes(escapeHtml(faq.answer)));

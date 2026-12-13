@@ -9,7 +9,8 @@ const { index, errors } = await pagefind.createIndex({ rootSelector: 'main', for
 if (!index || errors.length) throw new Error(errors.join('\n'));
 try {
   for (const url of urls) {
-    const content = fs.readFileSync(path.join('dist', url.pathname, 'index.html'), 'utf8');
+    const relFile = url.pathname === '/' ? 'index.html' : `${url.pathname.replace(/^\//, '')}.html`;
+    const content = fs.readFileSync(path.join('dist', relFile), 'utf8');
     const result = await index.addHTMLFile({ url: url.pathname, content });
     if (result.errors.length) throw new Error(`${url}: ${result.errors.join('\n')}`);
   }

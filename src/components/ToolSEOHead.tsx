@@ -62,7 +62,7 @@ export function ToolSEOHead({ activeTool, toolBreadcrumbList }: { activeTool: To
         title={getToolSeoTitle(activeTool)}
         description={activeTool.description}
         canonicalPath={getToolCanonicalPath(activeTool)}
-        robots={isToolIndexed(activeTool.id) ? undefined : 'noindex, follow'}
+        robots={(isToolIndexed(getToolCanonicalPath(activeTool)) || isToolIndexed(activeTool.id)) ? undefined : 'noindex, follow'}
         toolMeta={activeTool}
         faqs={toolFaqs}
         breadcrumbs={toolBreadcrumbList}

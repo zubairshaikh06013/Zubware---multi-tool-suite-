@@ -6,7 +6,8 @@ const urls = [...fs.readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]
 const links = new Set(urls);
 for (const url of urls) {
   const pathname = new URL(url).pathname;
-  const relFile = pathname === '/' ? 'index.html' : `${pathname.replace(/^\\//, '').replace(/\\/$/, '')}.html`;
+  const routePath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const relFile = routePath === '/' ? 'index.html' : `${routePath.slice(1)}.html`;
   const html = fs.readFileSync(path.join('dist', relFile), 'utf8');
   for (const [, href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)) {
     const link = new URL(href.replace(/&amp;/g,'&'), url);

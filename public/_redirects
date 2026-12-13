@@ -10,6 +10,11 @@
 /categories/:slug /category/:slug 301
 
 # 2. Legacy Renamed Tool Slugs
+/image-compressor.html /image-compressor 301
+/qr-generator.html /qr-generator 301
+/background-remover.html /background-remover 301
+/signature-maker.html /signature-maker 301
+/signature-resizer.html /signature-resizer 301
 /watermark-image /image-watermark 301
 /watermark-image/ /image-watermark 301
 /watermark-image.html /image-watermark 301

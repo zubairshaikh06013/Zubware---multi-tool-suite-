@@ -80,7 +80,7 @@ export function validateSeoBuild(distDir: string): void {
       errors.push(`Noncanonical sitemap URL: ${url}`);
     }
     const slug = parsed.pathname.replace(/^\/+|\/+$/g, '');
-    const filename = path.join(distDir, slug, 'index.html');
+    const filename = slug ? path.join(distDir, `${slug}.html`) : path.join(distDir, 'index.html');
     if (!fs.existsSync(filename)) { errors.push(`Missing page: ${url}`); continue; }
     const html = fs.readFileSync(filename, 'utf8');
     // Lightweight editorial triage of prerendered HTML, not a Google ranking score.

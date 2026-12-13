@@ -2209,11 +2209,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     bodyContent: renderCategoriesPageContent()
   });
 
-  const categoriesDistDir = path.join(distDir, 'categories');
-  if (!fs.existsSync(categoriesDistDir)) {
-    fs.mkdirSync(categoriesDistDir, { recursive: true });
-  }
-  fs.writeFileSync(path.join(categoriesDistDir, 'index.html'), categoriesHtml, 'utf-8');
   fs.writeFileSync(path.join(distDir, 'categories.html'), categoriesHtml, 'utf-8');
 
   sitemapUrls.push({
@@ -2249,11 +2244,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
       bodyContent: catBody
     });
 
-    const catSlugDir = path.join(categoryDistDir, cat.slug);
-    if (!fs.existsSync(catSlugDir)) {
-      fs.mkdirSync(catSlugDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(catSlugDir, 'index.html'), catHtml, 'utf-8');
     fs.writeFileSync(path.join(categoryDistDir, `${cat.slug}.html`), catHtml, 'utf-8');
     categoryHubCount++;
 
@@ -2281,11 +2271,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     });
 
     fs.writeFileSync(path.join(distDir, page.filename), html, 'utf-8');
-    const staticPageDir = path.join(distDir, cleanSlug);
-    if (!fs.existsSync(staticPageDir)) {
-      fs.mkdirSync(staticPageDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(staticPageDir, 'index.html'), html, 'utf-8');
 
     // Do NOT include noindex private pages in sitemap.xml
     if (!isDashboard) {
@@ -2309,7 +2294,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     seenFilenames.add(tool.filename);
 
     const canonicalPath = getToolCanonicalPath(tool);
-    const cleanSlug = canonicalPath.replace(/^\//, '');
     const title = getToolSeoTitle(tool);
     const canonicalUrl = `${DOMAIN}${canonicalPath}`;
     const keywords = tool.tags && tool.tags.length > 0 ? tool.tags.join(', ') : undefined;
@@ -2329,11 +2313,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     });
 
     fs.writeFileSync(path.join(distDir, tool.filename), html, 'utf-8');
-    const toolSlugDir = path.join(distDir, cleanSlug);
-    if (!fs.existsSync(toolSlugDir)) {
-      fs.mkdirSync(toolSlugDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(toolSlugDir, 'index.html'), html, 'utf-8');
     toolCount++;
 
     sitemapUrls.push({
@@ -2366,7 +2345,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
   });
 
   fs.writeFileSync(path.join(distDir, 'blog.html'), blogIndexHtml, 'utf-8');
-  fs.writeFileSync(path.join(blogDistDir, 'index.html'), blogIndexHtml, 'utf-8');
 
   sitemapUrls.push({
     loc: blogIndexCanonical,
@@ -2392,11 +2370,6 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
       ogType: 'article'
     });
 
-    const articleSlugDir = path.join(blogDistDir, article.slug);
-    if (!fs.existsSync(articleSlugDir)) {
-      fs.mkdirSync(articleSlugDir, { recursive: true });
-    }
-    fs.writeFileSync(path.join(articleSlugDir, 'index.html'), articleHtml, 'utf-8');
     fs.writeFileSync(path.join(blogDistDir, `${article.slug}.html`), articleHtml, 'utf-8');
     articleCount++;
 
@@ -2426,8 +2399,11 @@ ${sitemapEntries}
 </urlset>
 `;
 
-  // Write sitemap.xml to dist/ and public/
+  // Write sitemap.xml to dist/ and sync public/sitemap.xml
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  if (fs.existsSync(publicDir)) {
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  }
 
 
   // 6. Generate comprehensive llms.txt for machine readability

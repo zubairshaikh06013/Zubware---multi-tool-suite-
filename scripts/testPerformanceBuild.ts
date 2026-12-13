@@ -11,7 +11,8 @@ assert.ok(hints.size > 300, `Expected route hints across the tool suite, got ${h
 for (const route of ['/qr-generator','/age-calculator','/image-compressor','/blog','/category/image-tools']) {
   const file = pageModuleHint(route,hints);
   assert.ok(file, `${route}: missing module hint`);
-  const html = fs.readFileSync(path.join('dist',route,'index.html'),'utf8');
+  const routeFile = `${route.slice(1)}.html`;
+  const html = fs.readFileSync(path.join('dist',routeFile),'utf8');
   assert.ok(html.includes(`href="${file}" data-route-preload`), `${route}: hint missing from built HTML`);
   assert.ok(fs.existsSync(path.join('dist',file!)), `${route}: missing hinted file`);
 }

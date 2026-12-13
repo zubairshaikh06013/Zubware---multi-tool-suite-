@@ -8,9 +8,12 @@ const compressed = new Map();
 app.get(/.*/, (req, res, next) => {
   let pathname;
   try { pathname = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
-  const file = path.extname(pathname)
-    ? path.resolve(root, `.${pathname}`)
-    : path.resolve(root, `.${pathname}`, 'index.html');
+  const normalizedPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const file = path.extname(normalizedPath)
+    ? path.resolve(root, `.${normalizedPath}`)
+    : normalizedPath === '/'
+      ? path.resolve(root, 'index.html')
+      : path.resolve(root, `.${normalizedPath}.html`);
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
   // Match a compressed production CDN rather than measuring raw multi-MB assets.
   if (/\.(?:html|js|css|json|svg|wasm)$/.test(file)) {

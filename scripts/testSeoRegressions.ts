@@ -4,7 +4,13 @@ import { calendarAge, calendarAnniversary, nextCalendarBirthday } from '../src/l
 import { formatSubtitleTimestamp } from '../src/lib/subtitleTiming';
 import { getRelatedTools, getMatchingGuidesForTool } from '../src/lib/workflowMap';
 import { TOOLS_DATA } from '../src/data/toolsData';
+import { CORE_INDEXED_TOOL_IDS, FOCUSED_INDEXING_ENABLED, isToolIndexed } from '../src/lib/indexingConfig';
 import { BLOG_ARTICLES } from '../src/data/blogArticles';
+
+assert.equal(CORE_INDEXED_TOOL_IDS.size, 65, 'Focused indexing allowlist must contain exactly 65 unique tools');
+assert.equal(isToolIndexed('age-calculator'), true);
+assert.equal(isToolIndexed('a-non-core-tool'), !FOCUSED_INDEXING_ENABLED);
+for (const toolId of CORE_INDEXED_TOOL_IDS) assert.equal(isToolIndexed(toolId), true);
 
 for (const [html, expected] of [
   ['<meta name="robots" content="noindex,follow">', true],

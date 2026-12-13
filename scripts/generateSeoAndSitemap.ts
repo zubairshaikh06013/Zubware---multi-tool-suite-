@@ -42,6 +42,7 @@ import { BLOG_ARTICLES } from '../src/data/blogArticles';
 import { CATEGORIES_DATA, getCategoryForTool } from '../src/data/categoriesData';
 import { CATEGORY_AUTHORITY_MAP } from '../src/data/categoryAuthorityData';
 import { getToolSeoTitle } from '../src/lib/seoTitles';
+import { isToolIndexed } from '../src/lib/indexingConfig';
 import { getRelatedTools, getMatchingGuidesForTool } from '../src/lib/workflowMap';
 import { BlogArticle } from '../src/types';
 import { CategoryItem } from '../src/data/categoriesData';
@@ -2293,6 +2294,7 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     if (seenFilenames.has(tool.filename)) continue;
     seenFilenames.add(tool.filename);
 
+    const indexable = isToolIndexed(tool.id);
     const canonicalPath = getToolCanonicalPath(tool);
     const title = getToolSeoTitle(tool);
     const canonicalUrl = `${DOMAIN}${canonicalPath}`;
@@ -2309,17 +2311,20 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
       keywords,
       jsonLdSchema: jsonLd,
       bodyContent,
-      toolSeo
+      toolSeo,
+      robots: indexable ? undefined : 'noindex, follow'
     });
 
     fs.writeFileSync(path.join(distDir, tool.filename), html, 'utf-8');
     toolCount++;
 
-    sitemapUrls.push({
-      loc: canonicalUrl,
-      priority: '0.8',
-      changefreq: 'weekly',
-    });
+    if (indexable) {
+      sitemapUrls.push({
+        loc: canonicalUrl,
+        priority: '0.8',
+        changefreq: 'weekly',
+      });
+    }
   }
 
   // 4. Generate Blog Index & Blog Article Pages

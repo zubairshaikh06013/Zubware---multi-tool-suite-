@@ -141,9 +141,18 @@ export function validateSeoBuild(distDir: string): void {
   for (const tool of TOOLS_DATA) {
     const route = getToolCanonicalPath(tool);
     const indexable = isToolIndexed(tool.id);
+    const toolHtmlPath = path.join(distDir, tool.filename);
+    if (!fs.existsSync(toolHtmlPath)) {
+      errors.push(`Tool page missing from build output: ${tool.id}`);
+    } else {
+      const toolHtml = fs.readFileSync(toolHtmlPath, 'utf8');
+      const hasNoindex = hasNoindexRobotsMeta(toolHtml);
+      if (indexable && hasNoindex) errors.push(`Core indexed tool has noindex robots meta: ${tool.id}`);
+      if (!indexable && !hasNoindex) errors.push(`Non-core tool missing noindex robots meta: ${tool.id}`);
+    }
     if (indexable && !urls.includes(`${SITE_ORIGIN}${route}`)) errors.push(`Tool missing from sitemap: ${tool.id}`);
     if (!indexable && urls.includes(`${SITE_ORIGIN}${route}`)) errors.push(`Noindexed tool unexpectedly included in sitemap: ${tool.id}`);
-    if (!incoming.has(route)) errors.push(`Tool has no crawlable incoming link: ${tool.id}`);
+    if (indexable && !incoming.has(route)) errors.push(`Core indexed tool has no crawlable incoming link: ${tool.id}`);
   }
   // Enforce crawlability: sitemap-only URLs are not enough for reliable discovery.
   // Preserve diagnostics for deep pages while failing builds for orphaned routes.

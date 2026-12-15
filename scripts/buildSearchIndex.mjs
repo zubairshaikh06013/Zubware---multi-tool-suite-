@@ -9,7 +9,7 @@ const { index, errors } = await pagefind.createIndex({ rootSelector: 'main', for
 if (!index || errors.length) throw new Error(errors.join('\n'));
 try {
   for (const url of urls) {
-    const routePath = url.pathname.replace(/^\\//, '').replace(/\\/$/, '');
+    const routePath = url.pathname.split('/').filter(Boolean).join('/');
     const candidates = routePath
       ? [`${routePath}.html`, path.join(routePath, 'index.html')]
       : ['index.html'];

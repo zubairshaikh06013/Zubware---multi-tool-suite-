@@ -89,11 +89,7 @@ export function validateSeoBuild(distDir: string): void {
       errors.push(`Noncanonical sitemap URL: ${url}`);
     }
     const slug = parsed.pathname.replace(/^\/+|\/+$/g, '');
-    const filename = slug
-      ? (fs.existsSync(path.join(distDir, `${slug}.html`))
-          ? path.join(distDir, `${slug}.html`)
-          : path.join(distDir, slug, 'index.html'))
-      : path.join(distDir, 'index.html');
+    const filename = slug ? path.join(distDir, `${slug}.html`) : path.join(distDir, 'index.html');
     if (!fs.existsSync(filename)) { errors.push(`Missing page: ${url}`); continue; }
     const html = fs.readFileSync(filename, 'utf8');
     // Lightweight editorial triage of prerendered HTML, not a Google ranking score.
@@ -113,9 +109,9 @@ export function validateSeoBuild(distDir: string): void {
     crawlGraph.set(parsed.pathname.replace(/\/$/, '') || '/', outgoing);
     const canonical = extractCanonicalHrefs(html);
     if (canonical.length !== 1 || canonical[0] !== url) errors.push(`Canonical mismatch: ${url}`);
-    if (!parsed.pathname.startsWith('/games/') && (html.match(/<h1\b/gi) || []).length !== 1) errors.push(`Expected one H1: ${url}`);
+    if ((html.match(/<h1\b/gi) || []).length !== 1) errors.push(`Expected one H1: ${url}`);
     if (hasNoindexRobotsMeta(html)) errors.push(`Indexable sitemap page has noindex: ${url}`);
-    if (!parsed.pathname.startsWith('/games/') && hasSkippedHeadingLevel(html)) errors.push(`Skipped heading level: ${url}`);
+    if (hasSkippedHeadingLevel(html)) errors.push(`Skipped heading level: ${url}`);
     for (const [name, values, seen] of [
       ['title', capture(html, /<title>([\s\S]*?)<\/title>/g), titles],
       ['description', extractNamedMetaContent(html, 'description'), descriptions],
@@ -124,12 +120,10 @@ export function validateSeoBuild(distDir: string): void {
       else if (seen.has(values[0])) errors.push(`Repeated ${name}: ${url} and ${seen.get(values[0])}`);
       else seen.set(values[0], url);
     }
-    if (!parsed.pathname.startsWith('/games/')) {
-      const schemas = capture(html, /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g);
-      if (!schemas.length) errors.push(`Missing JSON-LD: ${url}`);
-      for (const schema of schemas) {
-        try { JSON.parse(schema); } catch { errors.push(`Invalid JSON-LD: ${url}`); }
-      }
+    const schemas = capture(html, /<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g);
+    if (!schemas.length) errors.push(`Missing JSON-LD: ${url}`);
+    for (const schema of schemas) {
+      try { JSON.parse(schema); } catch { errors.push(`Invalid JSON-LD: ${url}`); }
     }
     const assets = capture(html, /<(?:script|link)[^>]+(?:src|href)="(\/assets\/[^"?#]+)[^"]*"/g);
     for (const asset of assets) if (!fs.existsSync(path.join(distDir, asset))) errors.push(`Missing asset ${asset}: ${url}`);

@@ -2387,6 +2387,21 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
     });
   }
 
+  // 4c. Zubware browser arcade games (standalone static pages under public/games)
+  const gamePages = [
+    { path: '/games/', priority: '0.7' },
+    { path: '/games/neon-planet-merge/', priority: '0.7' },
+    { path: '/games/neon-typerush/', priority: '0.7' },
+    { path: '/games/cyber-drift/', priority: '0.7' },
+  ];
+  for (const game of gamePages) {
+    sitemapUrls.push({
+      loc: `${DOMAIN}${game.path}`,
+      priority: game.priority,
+      changefreq: 'weekly',
+    });
+  }
+
   // 5. Generate dynamic sitemap.xml with meaningful lastmod dates
   const sitemapEntries = sitemapUrls
     .map(

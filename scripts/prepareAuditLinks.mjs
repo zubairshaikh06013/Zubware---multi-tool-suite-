@@ -10,12 +10,12 @@ for (const url of urls) {
   const pathname = new URL(url).pathname;
   const routePath = pathname.split('/').filter(Boolean).join('/');
   const candidates = routePath
-    ? [\`${routePath}.html\`, path.join(routePath, 'index.html')]
+    ? [routePath + '.html', path.join(routePath, 'index.html')]
     : ['index.html'];
   const relFile = candidates.find(candidate => fs.existsSync(path.join('dist', candidate)));
 
   if (!relFile) {
-    throw new Error(\`Missing built HTML for sitemap route: ${pathname} (checked ${candidates.join(', ')})\`);
+    throw new Error('Missing built HTML for sitemap route: ' + pathname + ' (checked ' + candidates.join(', ') + ')');
   }
 
   const html = fs.readFileSync(path.join('dist', relFile), 'utf8');
@@ -39,4 +39,4 @@ const external = [...links]
 
 fs.writeFileSync('reports/audit-internal-links.txt', internal.join('\n') + '\n');
 fs.writeFileSync('reports/audit-external-links.txt', external.join('\n') + '\n');
-console.log(\`Prepared ${links.size} unique page links for Lychee from ${urls.length} sitemap routes.\`);
+console.log('Prepared ' + links.size + ' unique page links for Lychee from ' + urls.length + ' sitemap routes.');

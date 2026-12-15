@@ -9,7 +9,12 @@ const { index, errors } = await pagefind.createIndex({ rootSelector: 'main', for
 if (!index || errors.length) throw new Error(errors.join('\n'));
 try {
   for (const url of urls) {
-    const relFile = url.pathname === '/' ? 'index.html' : `${url.pathname.replace(/^\//, '')}.html`;
+    const routePath = url.pathname.replace(/^\\//, '').replace(/\\/$/, '');
+    const candidates = routePath
+      ? [`${routePath}.html`, path.join(routePath, 'index.html')]
+      : ['index.html'];
+    const relFile = candidates.find(candidate => fs.existsSync(path.join('dist', candidate)));
+    if (!relFile) throw new Error(`Missing built HTML for canonical route: ${url.pathname} (checked ${candidates.join(', ')})`);
     const content = fs.readFileSync(path.join('dist', relFile), 'utf8');
     const result = await index.addHTMLFile({ url: url.pathname, content });
     if (result.errors.length) throw new Error(`${url}: ${result.errors.join('\n')}`);

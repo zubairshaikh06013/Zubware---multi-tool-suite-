@@ -1,16 +1,55 @@
-# Zubware — Free Online Tools
+# Zubware — 300+ Free Client-Side Online Tools (No Uploads, No Signup)
+
+Zubware offers free browser-based PDF, image, and everyday utility tools with no account or signup required.
+Core PDF, image, and utility workflows are designed to run locally in your browser using HTML5 Canvas and WebAssembly, without uploading your files.
 
 **Website:** https://www.zubware.com
 
-Zubware is a collection of browser-accessible tools for everyday image, PDF, and digital workflows. Try the tools directly on the website:
+## Explore the tool directory
 
-- [Age Calculator](https://www.zubware.com/age-calculator) — calculate calendar age from DOB on any reference date, compare three dates and copy the results.
-- [Image Compressor](https://www.zubware.com/image-compressor) — compress images and use target-size and batch-download options.
-- [Image Resizer](https://www.zubware.com/image-resizer) — resize by pixels, percentages, and common social-media dimensions.
-- [Signature Resizer](https://www.zubware.com/signature-resizer) — set signature dimensions and an optional minimum/maximum file-size range for application uploads. Check the exported file against the portal's current requirements.
-- [QR Code Decoder](https://www.zubware.com/qr-decoder) — read the contents of a QR image. Check decoded destinations before opening unfamiliar links.
+Browse the most-used workflows by category. Each link points to its canonical Zubware tool page and includes GitHub README campaign tracking parameters.
 
-Explore more utilities at [Zubware.com](https://www.zubware.com).
+### PDF Tools
+
+| Tool | What it does |
+|---|---|
+| [PDF Merge](https://www.zubware.com/pdf-merge?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Combine multiple PDF files into one document. |
+| [PDF Split](https://www.zubware.com/pdf-split?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Extract pages or split a PDF into separate files. |
+| [PDF Compressor](https://www.zubware.com/pdf-compressor?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Reduce PDF file size for sharing and uploads. |
+
+### Image & Exam Tools
+
+| Tool | What it does |
+|---|---|
+| [Signature Resizer](https://www.zubware.com/signature-resizer?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Resize a signature to fit common application upload requirements. |
+| [Passport & Visa Photo Maker](https://www.zubware.com/passport-photo-maker?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Prepare passport- and visa-style photos for required dimensions. |
+| [Image Compressor](https://www.zubware.com/image-compressor?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Compress images to reduce file size while managing output quality. |
+
+### Career & Resume Tools
+
+| Tool | What it does |
+|---|---|
+| [ATS Resume Checker](https://www.zubware.com/ats-resume-checker?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Review a resume for common applicant-tracking-system readability issues. |
+| [Resume Builder](https://www.zubware.com/resume-builder?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Create a structured resume for job applications. |
+
+### Calculators & Business
+
+| Tool | What it does |
+|---|---|
+| [Age Calculator](https://www.zubware.com/age-calculator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Calculate age from a date of birth on a selected reference date. |
+| [CGPA to Percentage Calculator](https://www.zubware.com/cgpa-calculator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Convert CGPA into an estimated percentage using the applicable scale. |
+| [GST Invoice Generator](https://www.zubware.com/gst-invoice-generator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Prepare GST-style invoices for business records. |
+
+## How to verify 100% client-side privacy
+
+You can check whether a file-processing workflow sends your file to a server:
+
+1. Open Zubware in your browser and launch a PDF merge or image resize tool.
+2. Open Browser DevTools (for example, press **F12** on desktop) and select the **Network** tab.
+3. Clear the network log, then run the PDF merge or image resize operation with a test file.
+4. Inspect the requests generated while processing. Confirm that no request uploads the file contents (for example, no multipart/form-data or raw file-body upload to a remote endpoint).
+
+The Network panel may still show ordinary page, script, analytics, or other requests. The privacy check is specifically whether the selected tool sends the file contents off-device; repeat the check for each workflow you want to verify.
 
 ## Free educational resources
 

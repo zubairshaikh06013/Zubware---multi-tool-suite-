@@ -108,10 +108,10 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'word-counter',
   'json-validator',
 
-  // Current canonical IDs for legacy redirect aliases in the requested list
-  'pdf-merge',
-  'pdf-split',
-  'image-color-picker',
+  // Public tools with recorded organic clicks. Keep their canonical pages in the sitemap.
+  'script-to-video-maker',
+  'slowed-and-reverb',
+  'resume-version-manager',
 ]);
 
 export function isToolIndexed(toolSlugOrId: string): boolean {

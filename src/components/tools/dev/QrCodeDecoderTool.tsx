@@ -95,6 +95,33 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
     reader.readAsDataURL(file);
   };
 
+  const trySample = async () => {
+    const run = ++scanRunRef.current;
+    setScanning(true);
+    setError(null);
+    setDecodedData(null);
+    setImageSrc(null);
+    resetCopy();
+    try {
+      const { default: QRCode } = await import('qrcode');
+      if (run !== scanRunRef.current) return;
+      const sample = document.createElement('canvas');
+      await QRCode.toCanvas(sample, 'Zubware sample: QR code read successfully', { width: 320, margin: 4 });
+      sample.toBlob(blob => {
+        if (run !== scanRunRef.current) return;
+        if (blob) decodeQrImage(new File([blob], 'sample.png', { type: 'image/png' }));
+        else {
+          setScanning(false);
+          setError('Sample unavailable. Choose an image instead.');
+        }
+      }, 'image/png');
+    } catch {
+      if (run !== scanRunRef.current) return;
+      setScanning(false);
+      setError('Could not load the sample. Choose an image instead.');
+    }
+  };
+
   const handleCopy = () => {
     if (!decodedData) return;
     const run = scanRunRef.current;
@@ -115,10 +142,10 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
         <div>
           <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             <QrCode className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            Decode a QR Code from an Image
+            QR Code Scanner for Screenshots and Images
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Upload any image containing a QR code to extract its underlying text or web link completely client-side.
+            Choose a saved image on your phone or paste a screenshot on your computer. The scan runs in your browser without using the camera.
           </p>
         </div>
       </div>
@@ -151,6 +178,22 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-3">
+            <div tabIndex={0} role="group" aria-label="Paste a QR screenshot"
+              className="flex-1 min-w-40 rounded-xl border border-dashed border-indigo-400 p-3 text-sm focus:ring-2 focus:ring-indigo-500"
+              onPaste={event => {
+                const file = Array.from(event.clipboardData.files).find(item => item.type.startsWith('image/'));
+                event.preventDefault();
+                if (file) decodeQrImage(file);
+                else onShowToast('Copy an image first, then paste here.');
+              }}>
+              Click here and paste a screenshot (Ctrl+V or ⌘V)
+            </div>
+            <button type="button" disabled={scanning} onClick={trySample}
+              className="min-h-11 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">
+              Scan a sample QR
+            </button>
+          </div>
           {imageSrc && (
             <div className="p-4 glass-card rounded-2xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -179,7 +222,7 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
 
         {/* Decoded Output */}
         <div className="space-y-4" aria-busy={scanning} aria-live="polite">
-          <label className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Decoded Payload Content</label>
+          <label className="text-xs font-bold text-indigo-600 dark:text-indigo-400">QR scan result</label>
 
           {scanning && <p role="status" className="text-sm text-slate-500">Reading QR image…</p>}
           {error && (

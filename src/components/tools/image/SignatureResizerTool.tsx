@@ -1,3 +1,4 @@
+import { setGdsJpegDpi } from '../../../lib/gdsJpeg';
 import { GdsResizeGuide, gdsSizes } from '../../seo/GdsResizeGuide';
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -249,7 +250,7 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
     const mime = exportFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
     const encode = (quality: number) => encodeCanvasBlob(finalCanvas, mime, quality);
     const result = exportFormat === 'jpeg' ? encodeSignatureJpeg(encode, maxKbLimit) : encode(1);
-    result.then(blob => {
+    result.then(blob => gdsSignature ? setGdsJpegDpi(blob) : blob).then(blob => {
       if (cancelled) return;
       setOutputBlob(blob);
       previewUrl = URL.createObjectURL(blob);
@@ -261,7 +262,7 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
       cancelled = true;
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [imgElement, targetWidth, targetHeight, cropMargins, backgroundMode, exportFormat, maxKbLimit, preserveShape, cleanPaper, paperThreshold]);
+  }, [imgElement, targetWidth, targetHeight, cropMargins, backgroundMode, exportFormat, maxKbLimit, preserveShape, cleanPaper, paperThreshold, gdsSignature]);
 
   const sizeIssue = signatureSizeIssue(outputBlob?.size ?? 0, minKbLimit, maxKbLimit);
 

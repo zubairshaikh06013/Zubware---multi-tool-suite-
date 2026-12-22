@@ -1,3 +1,4 @@
+import { setGdsJpegDpi } from '../../../lib/gdsJpeg';
 import { GdsResizeGuide, gdsSizes, centeredCrop } from '../../seo/GdsResizeGuide';
 import { encodeCanvasBlob } from '../../../lib/canvasEncoding';
 import { imageExportExtension } from '../../../lib/imageExport';
@@ -268,9 +269,10 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
 
           const expQuality = (exportFormat === 'image/jpeg' || exportFormat === 'image/webp') ? quality / 100 : undefined;
 
-          const blob = targetKb > 0 && expQuality !== undefined
+          const encoded = targetKb > 0 && expQuality !== undefined
             ? await encodeResizeToLimit(q => encodeCanvasBlob(canvas, exportFormat, q), expQuality, targetKb * 1000)
             : await encodeCanvasBlob(canvas, exportFormat, expQuality);
+          const blob = gdsPhoto ? await setGdsJpegDpi(encoded) : encoded;
           const sizeError = imageResizeSizeError(blob.size, minimumKb, targetKb);
           if (sizeError) {
             resolve({...item, resizedBlob:null, resizedSize:undefined, status:'error', errorMessage:sizeError});

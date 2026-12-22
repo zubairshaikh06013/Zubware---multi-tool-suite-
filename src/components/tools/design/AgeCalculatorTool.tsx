@@ -28,9 +28,15 @@ const getTodayString = () => {
   return `${year}-${month}-${day}`;
 };
 
+function readCutoff() {
+  if (typeof window === 'undefined') return '';
+  const date = new URLSearchParams(window.location.hash.slice(1)).get('cutoff') || '';
+  return parseCalendarDate(date) ? date : '';
+}
+
 export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToast }) => {
   const [dob, setDob] = useState<string>('');
-  const [targetDate, setTargetDate] = useState<string>(getTodayString());
+  const [targetDate, setTargetDate] = useState<string>(() => readCutoff() || getTodayString());
   const [comparisonDates, setComparisonDates] = useState<string[]>(['', '', '']);
   const comparisons = compareAgeDates(dob, comparisonDates);
   const [copied, setCopied] = useState<boolean>(false);
@@ -119,6 +125,19 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
   const referenceLabel = parseCalendarDate(targetDate)?.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
   const dateError = dob && !result ? 'Enter valid dates. The reference date must be on or after your date of birth.' : '';
   const setReference = (value: string) => { setTargetDate(value); setCopied(false); };
+  const cutoffYear = /^[0-9]{4}$/.test(targetDate.split('-')[0]) && !targetDate.startsWith('0000')
+    ? targetDate.slice(0, 4) : today.slice(0, 4);
+  const cutoffLink = parseCalendarDate(targetDate)
+    ? 'https://www.zubware.com/age-calculator#cutoff=' + targetDate : '';
+  React.useEffect(() => {
+    const onHashChange = () => {
+      const date = readCutoff();
+      if (date) { setTargetDate(date); setCopied(false); }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const loadExample = () => {
     setDob('1997-05-13');
     setReference('2026-12-31');
@@ -150,7 +169,7 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
             Age Calculator on Any Date
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Find how many days old you are, your age in years and months, and the days until your next birthday. Choose today or another reference date.
+            Enter your date of birth, then choose today or the cutoff date on your form. Your age updates in years, months and days.
           </p>
         </div>
 
@@ -214,8 +233,9 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Reference date shortcuts">
         {[
-          { label: 'Today', value: today },
-          { label: `31 Dec ${today.slice(0, 4)}`, value: `${today.slice(0, 4)}-12-31` },
+          { label: '1 Jan ' + cutoffYear, value: cutoffYear + '-01-01' },
+          { label: '1 Jul ' + cutoffYear, value: cutoffYear + '-07-01' },
+          { label: '31 Dec ' + cutoffYear, value: cutoffYear + '-12-31' },
         ].map(preset => (
           <button key={preset.label} type="button" aria-pressed={targetDate === preset.value}
             onClick={() => setReference(preset.value)}
@@ -227,6 +247,22 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
           Try an example
         </button>
       </div>
+      {cutoffLink && (
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <button type="button" className="min-h-11 rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(cutoffLink);
+                onShowToast('Cutoff link copied for ' + referenceLabel);
+              } catch {
+                window.prompt('Copy the cutoff link', cutoffLink);
+              }
+            }}>
+            Copy cutoff link
+          </button>
+          <span>Shares {referenceLabel} only. Your date of birth stays out of the link.</span>
+        </div>
+      )}
       <p id="age-result-status" role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {dateError || (result ? `Age on ${referenceLabel}: ${result.years} years, ${result.months} months, ${result.days} days.` : 'Enter your date of birth. Results update automatically.')}
       </p>

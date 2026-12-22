@@ -1,3 +1,4 @@
+import { GdsResizeGuide } from '../src/components/seo/GdsResizeGuide';
 import { ToolChoiceGuide } from '../src/components/seo/ToolChoiceGuide';
 import { SearchQuestionGuide } from '../src/components/seo/SearchQuestionGuide';
 import { ToolIcon } from '../src/components/common/ToolIcon';
@@ -522,6 +523,8 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
       </section>
 
       ${renderToStaticMarkup(createElement(SearchQuestionGuide, { toolId: tool.id }))}
+      ${tool.id === 'image-resizer' || tool.id === 'signature-resizer'
+        ? renderToStaticMarkup(createElement(GdsResizeGuide, { kind: tool.id === 'image-resizer' ? 'photo' : 'signature' })) : ''}
       ${getStaticImageToolSectionHtml(tool.id, DOMAIN)}
       ${getStaticVideoBusinessSectionHtml(tool.id, DOMAIN)}
       ${getStaticPdfToolSectionHtml(tool.id, DOMAIN)}

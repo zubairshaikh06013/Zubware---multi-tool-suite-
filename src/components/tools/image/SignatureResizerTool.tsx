@@ -1,3 +1,4 @@
+import { GdsResizeGuide, gdsSizes } from '../../seo/GdsResizeGuide';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Upload,
@@ -52,6 +53,11 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
   const [outputDataUrl, setOutputDataUrl] = useState<string>('');
 
   const [preserveShape, setPreserveShape] = useState(true);
+  const signature = gdsSizes.signature;
+  const gdsSignature = targetWidth === signature.width && targetHeight === signature.height &&
+    minKbLimit === signature.min && maxKbLimit === signature.max && exportFormat === 'jpeg' && preserveShape;
+  const retainGdsSize = useRef(false);
+  retainGdsSize.current = gdsSignature;
   const [cleanPaper, setCleanPaper] = useState(false);
   const [paperThreshold, setPaperThreshold] = useState(235);
 
@@ -87,8 +93,10 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
         setOrigHeight(img.height);
         setOrigSize(selected.size);
 
-        setTargetWidth(img.width);
-        setTargetHeight(img.height);
+        if (!retainGdsSize.current) {
+          setTargetWidth(img.width);
+          setTargetHeight(img.height);
+        }
         onShowToast(`Image loaded: ${img.width} × ${img.height} px`);
       };
       img.src = e.target?.result as string;
@@ -286,6 +294,14 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
+      <GdsResizeGuide kind="signature" active={gdsSignature} onApply={() => {
+        setUnit('px');
+        applyPreset(signature.width, signature.height);
+        setPreserveShape(true);
+        setExportFormat('jpeg');
+        setMinKbLimit(signature.min);
+        setMaxKbLimit(signature.max);
+      }} />
       <section aria-label="Quick signature resize sizes" className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/20 p-4 space-y-3">
         <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">Signature Resize - 10KB, 20KB, 50KB, 100KB</h2>
         <p className="text-xs text-slate-600 dark:text-slate-300">Choose a maximum size (1 KB = 1,000 bytes), then upload your signature. Confirm your form's required pixel dimensions and format before submitting.</p>

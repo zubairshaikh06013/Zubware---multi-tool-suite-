@@ -1,3 +1,4 @@
+import { GdsResizeGuide, gdsSizes, centeredCrop } from '../../seo/GdsResizeGuide';
 import { encodeCanvasBlob } from '../../../lib/canvasEncoding';
 import { imageExportExtension } from '../../../lib/imageExport';
 import { imageResizeDimensions, encodeResizeToLimit, imageResizeSizeError } from '../../../lib/imageResize';
@@ -87,6 +88,9 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
+  const photo = gdsSizes.photo;
+  const gdsPhoto = resizeMode === 'preset' && width === photo.width && height === photo.height &&
+    minimumKb === photo.min && targetKb === photo.max && exportFormat === 'image/jpeg';
   const processingRef = useRef(false);
   const runRef = useRef(0);
   const itemsRef = useRef(items);
@@ -230,7 +234,12 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
             ctx.fillRect(0, 0, finalW, finalH);
           }
 
-          ctx.drawImage(img, 0, 0, finalW, finalH);
+          if (gdsPhoto) {
+            const crop = centeredCrop(img.naturalWidth, img.naturalHeight, finalW / finalH);
+            ctx.drawImage(img, crop.x, crop.y, crop.width, crop.height, 0, 0, finalW, finalH);
+          } else {
+            ctx.drawImage(img, 0, 0, finalW, finalH);
+          }
 
           if (exportFormat === 'image/bmp') {
             try {
@@ -371,6 +380,13 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
+      <GdsResizeGuide kind="photo" active={gdsPhoto} disabled={isProcessing} onApply={() => {
+        applyPreset({ name: 'GDS photo', category: 'India Forms', width: photo.width, height: photo.height });
+        setMinimumKb(photo.min);
+        setTargetKb(photo.max);
+        setQuality(100);
+        setExportFormat('image/jpeg');
+      }} />
       <a href="#photo-visual-guide-title" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 underline underline-offset-4">
         तस्वीरों से सीखें — 3-step photo resize guide ↓
       </a>

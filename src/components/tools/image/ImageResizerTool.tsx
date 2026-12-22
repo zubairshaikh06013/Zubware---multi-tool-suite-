@@ -380,6 +380,82 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
+      <section aria-label="Popular photo resize shortcuts" className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-white/80 dark:bg-slate-900/70 p-4 space-y-3">
+        <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">Photo resizer for 50KB, 20KB and 100KB JPG files</h2>
+        <p className="text-xs text-slate-600 dark:text-slate-400">Choose a JPG size limit, add a photo, then select Resize All Images. Each shortcut keeps the original pixel dimensions. If your form also needs a specific width and height, set them before resizing.</p>
+        <div className="flex flex-wrap gap-2">
+          {[50, 20, 100, 200].map(kb => (
+            <button key={kb} type="button" disabled={isProcessing}
+              onClick={() => {
+                setResizeMode('percentage');
+                setPercentage(100);
+                setQuality(100);
+                setTargetKb(kb);
+                setMinimumKb(0);
+                setExportFormat('image/jpeg');
+              }}
+              aria-pressed={targetKb === kb && minimumKb === 0 && exportFormat === 'image/jpeg' && resizeMode === 'percentage' && percentage === 100}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${targetKb === kb && minimumKb === 0 && exportFormat === 'image/jpeg' && resizeMode === 'percentage' && percentage === 100 ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-indigo-50 dark:bg-slate-800 border-indigo-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300'}`}>
+              Photo under {kb}KB
+            </button>
+          ))}
+          <button type="button" disabled={isProcessing} onClick={() => { setResizeMode('preset'); setIndiaFormsOnly(true); }}
+            className="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+            India Form Photo Sizes
+          </button>
+        </div>
+        <nav aria-label="Related application tools" className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
+          <a href="/signature-resizer" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Resize Signature to 10KB-20KB</a>
+          <a href="/pdf-compressor" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Compress PDF to 200KB</a>
+          <a href="/photo-signature-joiner" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Join Photo and Signature</a>
+        </nav>
+      </section>
+
+      {/* Upload Drag & Drop Area */}
+      <div
+        onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragOver(false);
+          if (e.dataTransfer.files) handleFilesAdded(Array.from(e.dataTransfer.files));
+        }}
+        className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all flex flex-col items-center justify-center gap-3 ${
+          isDragOver
+            ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40'
+            : 'border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50'
+        }`}
+      >
+        <div className="p-3.5 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400">
+          <Upload className="w-8 h-8" />
+        </div>
+        <div className="space-y-1">
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+            Drag & drop images to resize, or paste from clipboard (Ctrl+V)
+          </p>
+          <p className="text-xs text-slate-400">
+            Supports batch resize with multi-file selection. 100% Client-Side Private Processing.
+          </p>
+        </div>
+
+        <label className="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shadow-sm transition-all inline-flex items-center gap-2">
+          <ImageIcon className="w-4 h-4" />
+          <span>Browse Images to Resize</span>
+          <input
+            type="file"
+            disabled={isProcessing}
+            multiple
+            accept="image/*"
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = '';
+              if (files.length) void handleFilesAdded(files);
+            }}
+            className="hidden"
+          />
+        </label>
+      </div>
+
       <GdsResizeGuide kind="photo" active={gdsPhoto} disabled={isProcessing} onApply={() => {
         applyPreset({ name: 'GDS photo', category: 'India Forms', width: photo.width, height: photo.height });
         setMinimumKb(photo.min);
@@ -412,6 +488,97 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
             >
               <Trash2 className="w-5 h-5" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Resize Queue Grid */}
+      {items.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Queue ({items.length} Images) • {items.filter(i => i.status === 'done').length} Resized
+            </span>
+            {items.some(i => i.resizedBlob) && (
+              <button
+                onClick={downloadAllZip}
+                disabled={isProcessing}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <FileArchive className="w-4 h-4" />
+                <span>Download All as ZIP</span>
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="glass-card p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <img
+                    src={item.previewUrl}
+                    alt={item.file.name}
+                    className="w-14 h-14 object-cover rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 shrink-0"
+                  />
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      {item.file.name}
+                    </p>
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <span>{item.origW}×{item.origH}</span>
+                      <ArrowRight className="w-3 h-3 text-indigo-500" />
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                        {item.status === 'done' ? `${item.targetW}×${item.targetH}` : item.status === 'processing' ? 'Resizing…' : 'Not resized'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                      <span>{formatBytes(item.file.size)}</span>
+                      {item.resizedSize !== undefined && (
+                        <>
+                          <span>→</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                            {formatBytes(item.resizedSize)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {item.errorMessage && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{item.errorMessage}</p>}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {item.resizedBlob ? (
+                    <button
+                      onClick={() => downloadSingle(item)}
+                      className="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 text-emerald-600 dark:text-emerald-400 transition-all cursor-pointer"
+                      title="Download Resized Image"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => resizeAll(item.id)}
+                      disabled={isProcessing}
+                      className="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 transition-all cursor-pointer"
+                      title="Resize Image"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => removeItem(item.id)}
+                    disabled={isProcessing}
+                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all cursor-pointer"
+                    title="Remove Image"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -639,164 +806,6 @@ export const ImageResizerTool: React.FC<ImageResizerToolProps> = ({ onShowToast 
         <p className="text-xs text-slate-500 dark:text-slate-400">Output limit: 16,384 pixels per side and 40 megapixels. Change settings and resize again to create a new download.</p>
       </fieldset>
 
-      <section aria-label="Popular photo resize shortcuts" className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-white/80 dark:bg-slate-900/70 p-4 space-y-3">
-        <h2 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">Popular Photo Resize Tasks - 20KB, 50KB, 100KB</h2>
-        <p className="text-xs text-slate-600 dark:text-slate-400">Choose a maximum size, upload a photo, then resize. These limits are examples; follow the exact requirements of your application.</p>
-        <div className="flex flex-wrap gap-2">
-          {[20, 50, 100, 200].map(kb => (
-            <button key={kb} type="button" disabled={isProcessing}
-              onClick={() => { setTargetKb(kb); setMinimumKb(0); setExportFormat('image/jpeg'); }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${targetKb === kb && exportFormat === 'image/jpeg' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-indigo-50 dark:bg-slate-800 border-indigo-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300'}`}>
-              Photo under {kb}KB
-            </button>
-          ))}
-          <button type="button" disabled={isProcessing} onClick={() => { setResizeMode('preset'); setIndiaFormsOnly(true); }}
-            className="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
-            India Form Photo Sizes
-          </button>
-        </div>
-        <nav aria-label="Related application tools" className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
-          <a href="/signature-resizer" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Resize Signature to 10KB-20KB</a>
-          <a href="/pdf-compressor" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Compress PDF to 200KB</a>
-          <a href="/photo-signature-joiner" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Join Photo and Signature</a>
-        </nav>
-      </section>
-
-      {/* Upload Drag & Drop Area */}
-      <div
-        onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-        onDragLeave={() => setIsDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragOver(false);
-          if (e.dataTransfer.files) handleFilesAdded(Array.from(e.dataTransfer.files));
-        }}
-        className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all flex flex-col items-center justify-center gap-3 ${
-          isDragOver
-            ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40'
-            : 'border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50'
-        }`}
-      >
-        <div className="p-3.5 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400">
-          <Upload className="w-8 h-8" />
-        </div>
-        <div className="space-y-1">
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-            Drag & drop images to resize, or paste from clipboard (Ctrl+V)
-          </p>
-          <p className="text-xs text-slate-400">
-            Supports batch resize with multi-file selection. 100% Client-Side Private Processing.
-          </p>
-        </div>
-
-        <label className="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shadow-sm transition-all inline-flex items-center gap-2">
-          <ImageIcon className="w-4 h-4" />
-          <span>Browse Images to Resize</span>
-          <input
-            type="file"
-            disabled={isProcessing}
-            multiple
-            accept="image/*"
-            onChange={(e) => {
-              const files = Array.from(e.target.files || []);
-              e.target.value = '';
-              if (files.length) void handleFilesAdded(files);
-            }}
-            className="hidden"
-          />
-        </label>
-      </div>
-
-      {/* Resize Queue Grid */}
-      {items.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Queue ({items.length} Images) • {items.filter(i => i.status === 'done').length} Resized
-            </span>
-            {items.some(i => i.resizedBlob) && (
-              <button
-                onClick={downloadAllZip}
-                disabled={isProcessing}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-              >
-                <FileArchive className="w-4 h-4" />
-                <span>Download All as ZIP</span>
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="glass-card p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <img
-                    src={item.previewUrl}
-                    alt={item.file.name}
-                    className="w-14 h-14 object-cover rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 shrink-0"
-                  />
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                      {item.file.name}
-                    </p>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                      <span>{item.origW}×{item.origH}</span>
-                      <ArrowRight className="w-3 h-3 text-indigo-500" />
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
-                        {item.status === 'done' ? `${item.targetW}×${item.targetH}` : item.status === 'processing' ? 'Resizing…' : 'Not resized'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                      <span>{formatBytes(item.file.size)}</span>
-                      {item.resizedSize !== undefined && (
-                        <>
-                          <span>→</span>
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                            {formatBytes(item.resizedSize)}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    {item.errorMessage && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{item.errorMessage}</p>}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {item.resizedBlob ? (
-                    <button
-                      onClick={() => downloadSingle(item)}
-                      className="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 text-emerald-600 dark:text-emerald-400 transition-all cursor-pointer"
-                      title="Download Resized Image"
-                    >
-                      <Download className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => resizeAll(item.id)}
-                      disabled={isProcessing}
-                      className="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 transition-all cursor-pointer"
-                      title="Resize Image"
-                    >
-                      <RefreshCw className="w-4 h-4" />
-                    </button>
-                  )}
-                  <button
-                    onClick={() => removeItem(item.id)}
-                    disabled={isProcessing}
-                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all cursor-pointer"
-                    title="Remove Image"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

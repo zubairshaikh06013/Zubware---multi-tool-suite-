@@ -12,7 +12,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'background-remover': 'AI Background Remover - Transparent PNG | Zubware',
   'image-compressor': 'Image Compressor - Reduce Image Size to 20KB, 50KB | Zubware',
   'image-converter': 'Image Converter - JPG, PNG, WebP, SVG & ICO | Zubware',
-  'image-resizer': 'Photo Resize 20KB, 50KB & Pixels Online | Zubware',
+  'image-resizer': 'Photo Resizer to 50KB, 20KB or 100KB – JPG Online | Zubware',
   'crop-image': 'Crop Image Online - Photo Cropper & Aspect Ratios | Zubware',
   'rotate-image': 'Rotate Image Online - Rotate Photos 90° or 180° | Zubware',
   'flip-image': 'Flip Image Online - Mirror Photos Horizontally | Zubware',

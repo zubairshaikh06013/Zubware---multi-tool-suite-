@@ -1943,6 +1943,9 @@ function injectMetadataIntoHtml(
   const escapedUrl = escapeHtml(canonicalUrl);
 
   let html = templateHtml;
+  if (options.toolSeo?.id === 'gemini-watermark-remover') {
+    html = html.replace(/<link\s+rel="icon"[^>]*>/i, '<link rel="icon" type="image/svg+xml" href="/icons/gemini-watermark-remover.svg" />');
+  }
   const moduleFile = pageModuleHint(new URL(canonicalUrl).pathname, pageHints);
   if (moduleFile) {
     html = html.replace('</head>', `<link rel="modulepreload" crossorigin href="${escapeHtml(moduleFile)}" data-route-preload />\n</head>`);

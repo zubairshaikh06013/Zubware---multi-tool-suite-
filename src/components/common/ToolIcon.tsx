@@ -596,6 +596,10 @@ export const ToolIcon: React.FC<ToolIconProps> = React.memo(({
   size = 'md',
   showBackground = true
 }) => {
+  if (toolId === 'gemini-watermark-remover') {
+    const dimensions = SIZE_MAP[size];
+    return <img src="/icons/gemini-watermark-remover.svg" alt="" aria-hidden="true" className={`object-contain shrink-0 ${showBackground ? dimensions.container : dimensions.icon} ${className} ${iconClassName}`} />;
+  }
   let selectedIcon: LucideIcon | null = null;
   let selectedColor = 'indigo';
 

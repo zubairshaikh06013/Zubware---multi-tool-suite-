@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Trash2, ExternalLink, Image as ImageIcon, Sparkles, CheckCircle2, Crosshair, Upload, ShieldCheck, Loader2 } from 'lucide-react';
+import { Download, Trash2, ExternalLink, Sparkles, CheckCircle2, Crosshair, Upload, ShieldCheck, Loader2 } from 'lucide-react';
 
 type Hint = { x: number; y: number };
 type Item = {
@@ -71,8 +71,7 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
   const [busy, setBusy] = useState(false);
   const idRef = useRef(0);
   const urlsRef = useRef(new Set<string>());
-  const inputRef = useRef<HTMLInputElement>(null);
-  const batchInputRef = useRef<HTMLInputElement>(null);
+  const [batchMode, setBatchMode] = useState(false);
   const busyRef = useRef(false);
   const mountedRef = useRef(true);
   const registerUrl = (blob: Blob) => {
@@ -153,19 +152,6 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
     void addFiles(files);
   };
 
-  // The real, visible native HTML file input is the primary control. The
-  // optional button invokes the same picker synchronously from a user tap.
-  const openNativePicker = () => {
-    const input = inputRef.current;
-    if (!input) return;
-    try {
-      if (typeof input.showPicker === 'function') input.showPicker();
-      else input.click();
-    } catch {
-      input.click();
-    }
-  };
-
   const manuallyPick = async (event: React.MouseEvent<HTMLImageElement>, item: Item) => {
     if (!item.manual || busyRef.current || !item.width || !item.height) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -195,30 +181,24 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
   };
 
   const ready = items.filter(i => i.output).length;
-  const inputStyle = "block w-full min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:font-bold file:text-white hover:file:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500";
+  const inputStyle = "mx-auto block w-[220px] max-w-full min-h-[48px] rounded-xl bg-indigo-600 p-0 text-[0px] text-transparent cursor-pointer shadow-sm file:w-full file:mr-0 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-5 file:py-3.5 file:text-sm file:font-bold file:leading-6 file:text-white file:cursor-pointer hover:file:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50";
   return <div className="space-y-4">
     <section className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 sm:p-6"
       onDragOver={e => e.preventDefault()}
       onDrop={e => { e.preventDefault(); void addFiles(Array.from(e.dataTransfer.files)); }}>
-      <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><Upload className="w-6 h-6" /></div>
-        <div className="min-w-0">
-          <h2 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{items.length ? 'Add another image' : 'Choose an image'}</h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the Gemini star and preview your result.</p>
-        </div>
+      <div className="text-center flex flex-col items-center gap-2">
+        <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/70 text-indigo-600 dark:text-indigo-200 flex items-center justify-center"><Upload className="w-6 h-6" /></div>
+        <h2 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{items.length ? 'Add another image' : 'Choose an image'}</h2>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the Gemini star and preview your result.</p>
       </div>
-      <div className="mt-4">
-        <input id="gemini-image-file-input" ref={inputRef} type="file" accept="image/*" aria-label="Choose an image" onChange={change} className={inputStyle} />
-        <div className="mt-2 flex items-center flex-wrap justify-between gap-2 text-xs">
-          <button type="button" onClick={openNativePicker} className="inline-flex items-center gap-1 min-h-[36px] text-indigo-700 dark:text-indigo-300 font-semibold"><ImageIcon className="w-4 h-4" /> Phone gallery</button>
-          <span className="text-slate-500 dark:text-slate-400">JPG · PNG · WebP</span>
-        </div>
-        <details className="text-xs text-slate-600 dark:text-slate-300">
-          <summary className="cursor-pointer min-h-[34px] leading-8 font-medium">Batch upload</summary>
-          <input ref={batchInputRef} type="file" id="gemini-image-batch-input" accept="image/*" multiple aria-label="Select multiple photos" onChange={change} className={inputStyle} />
-        </details>
+      <div className="mt-4 text-center space-y-2">
+        <input id="gemini-image-file-input" type="file" accept="image/*" multiple={batchMode} aria-label={batchMode ? "Choose multiple images" : "Choose an image"} onChange={change} disabled={busy} className={inputStyle} />
+        <p className="text-xs text-slate-500 dark:text-slate-400">JPG · PNG · WebP · or drag and drop</p>
+        <label className="inline-flex items-center justify-center gap-2 min-h-[36px] text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" checked={batchMode} disabled={busy} onChange={e => setBatchMode(e.target.checked)} className="w-4 h-4 accent-indigo-600" /> Select multiple images
+        </label>
       </div>
-      <div className="mt-3 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300" role="status">{busy ? <Loader2 className="size-4 animate-spin text-indigo-600" /> : <ShieldCheck className="size-4 text-emerald-600" />}{busy ? 'Processing locally. Your image is not uploaded.' : 'Private, on-device processing. Original resolution.'}</div>
+      <div className="mt-2 flex items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-300" role="status">{busy ? <Loader2 className="size-4 animate-spin text-indigo-600" /> : <ShieldCheck className="size-4 text-emerald-600" />}{busy ? 'Processing locally. Your image is not uploaded.' : 'Private, on-device processing. Original resolution.'}</div>
     </section>
     {ready > 1 && <button type="button" onClick={zip} disabled={busy} className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-white font-semibold text-sm"><Download className="w-4 h-4" /> Download all as ZIP ({ready})</button>}
     {items.map(item => <article key={item.id} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">

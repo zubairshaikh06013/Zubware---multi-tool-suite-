@@ -112,6 +112,24 @@ export function GeminiWatermarkRemoverTool({
 }: {
   onShowToast: (msg: string) => void;
 }) {
+  // Only this tool uses the custom browser-tab icon. Restore the site's
+  // original favicon when the user navigates away in the SPA.
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!icon) return;
+    const custom = '/icons/gemini-watermark-remover.svg';
+    const previous = icon.getAttribute('href') === custom ? '/apple-touch-icon.png?v=4' : icon.getAttribute('href');
+    const previousType = icon.getAttribute('href') === custom ? 'image/png' : icon.getAttribute('type');
+    icon.setAttribute('href', custom);
+    icon.setAttribute('type', 'image/svg+xml');
+    return () => {
+      if (previous) icon.setAttribute('href', previous);
+      else icon.removeAttribute('href');
+      if (previousType) icon.setAttribute('type', previousType);
+      else icon.removeAttribute('type');
+    };
+  }, []);
+
   const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -498,14 +516,12 @@ export function GeminiWatermarkRemoverTool({
             const f = e.dataTransfer.files?.[0];
             if (f) void handleVideoFile(f);
           }}
-          className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 sm:p-6 space-y-3"
+          className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 sm:p-6 space-y-3 text-center"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><Upload className="w-6 h-6" /></div>
-            <div className="min-w-0">
-              <h2 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{videoFile ? 'Choose another video' : 'Choose a video'}</h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the star and export a clean MP4.</p>
-            </div>
+          <div className="flex flex-col items-center gap-2">
+            <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/70 text-indigo-600 dark:text-indigo-200 flex items-center justify-center"><Upload className="w-6 h-6" /></div>
+            <h2 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{videoFile ? 'Choose another video' : 'Choose a video'}</h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the star and export a clean MP4.</p>
           </div>
           <input
             id="gemini-video-file-input"
@@ -518,11 +534,14 @@ export function GeminiWatermarkRemoverTool({
               if (file) void handleVideoFile(file).finally(() => { input.value = ''; });
             }}
             aria-label="Select a video"
-            className="block w-full min-h-[48px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:font-semibold file:text-white"
+            className="mx-auto block w-[220px] max-w-full min-h-[48px] rounded-xl bg-indigo-600 p-0 text-[0px] text-transparent cursor-pointer shadow-sm file:w-full file:mr-0 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-5 file:py-3.5 file:text-sm file:font-bold file:leading-6 file:text-white file:cursor-pointer hover:file:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
           />
           <p className="text-xs text-slate-600 dark:text-slate-300 break-all" role="status">
-            {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatBytes(videoFile.size)}` : 'MP4, WebM, MOV · Up to 150 MB · No uploads'}
+            {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatBytes(videoFile.size)}` : 'MP4 · WebM · MOV · Up to 150 MB · or drag and drop'}
           </p>
+          <div className="mx-auto max-w-xl rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+            <strong>Larger and longer videos take more time.</strong> Processing speed also depends on resolution and your device. Keep this tab open until the MP4 is ready.
+          </div>
           {isReadingVideo && <div className="flex items-center gap-2 text-sm font-semibold text-indigo-600"><RefreshCw className="w-4 h-4 animate-spin" /> Please wait while your file is read.</div>}
           {errorMessage && !videoMeta && <p role="alert" className="rounded-xl bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-200">{errorMessage}</p>}
         </div>

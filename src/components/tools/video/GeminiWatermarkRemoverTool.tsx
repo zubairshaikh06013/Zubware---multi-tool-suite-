@@ -27,6 +27,7 @@ import {
 } from '../../../lib/video/geminiVideoProcessor';
 
 import { GeminiImageRemoverTool } from './GeminiImageRemoverTool';
+import { GeminiWatermarkDemo } from './GeminiWatermarkDemo';
 
 type ActiveTab = 'image' | 'video';
 const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
@@ -762,6 +763,8 @@ export function GeminiWatermarkRemoverTool({
           </div>
         )}
       </div>
+
+      <GeminiWatermarkDemo />
 
       {/* Original Developer Credits & MIT License */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 sm:p-5 text-xs text-slate-600 dark:text-slate-400 space-y-2">

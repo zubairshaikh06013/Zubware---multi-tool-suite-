@@ -1,5 +1,77 @@
 [
   {
+    "slug": "gemini-video-watermark-remover-android",
+    "title": "How to Remove the Gemini Video Watermark on Android",
+    "description": "Use the local Gemini video remover on Android. Select an original clip, check the visible star, export MP4 and fix gallery file-access errors.",
+    "canonicalPath": "/blog/gemini-video-watermark-remover-android",
+    "publishedTime": "2026-12-25T20:25:00Z",
+    "author": {
+      "name": "Zubware"
+    },
+    "category": "Video Guides",
+    "readingTime": "4 min read",
+    "tags": [
+      "Gemini video watermark remover",
+      "Android",
+      "MP4",
+      "On-device video"
+    ],
+    "excerpt": "A practical Android workflow for your own Gemini-generated videos, including what to do if the gallery picker or MP4 export fails.",
+    "relatedToolIds": [
+      "gemini-watermark-remover",
+      "video-trimmer",
+      "video-compressor"
+    ]
+  },
+  {
+    "slug": "gemini-watermark-remover-not-working",
+    "title": "Gemini Watermark Remover Not Working? Troubleshooting Guide",
+    "description": "Troubleshoot Gemini star detection, Android file permissions, preview issues and MP4 export errors in a local browser watermark remover.",
+    "canonicalPath": "/blog/gemini-watermark-remover-not-working",
+    "publishedTime": "2026-12-25T20:25:00Z",
+    "author": {
+      "name": "Zubware"
+    },
+    "category": "Image Guides",
+    "readingTime": "4 min read",
+    "tags": [
+      "Gemini watermark remover not working",
+      "Gemini sparkle",
+      "Troubleshooting",
+      "File picker"
+    ],
+    "excerpt": "Is the star still visible, or does MP4 export fail? Find the cause by checking the source file, detection, browser permissions and output.",
+    "relatedToolIds": [
+      "gemini-watermark-remover",
+      "image-info-viewer",
+      "video-trimmer"
+    ]
+  },
+  {
+    "slug": "bulk-gemini-watermark-remover-guide",
+    "title": "How to Remove Gemini Watermarks from Multiple Images",
+    "description": "Process multiple authorized Gemini images locally, review individual results and save full-resolution PNGs or a ZIP without uploading your files.",
+    "canonicalPath": "/blog/bulk-gemini-watermark-remover-guide",
+    "publishedTime": "2026-12-25T20:25:00Z",
+    "author": {
+      "name": "Zubware"
+    },
+    "category": "Image Guides",
+    "readingTime": "3 min read",
+    "tags": [
+      "Bulk Gemini watermark remover",
+      "Batch images",
+      "PNG ZIP",
+      "Local image cleanup"
+    ],
+    "excerpt": "A practical batch image workflow: select several images, inspect each result, and download a ZIP of successful outputs.",
+    "relatedToolIds": [
+      "gemini-watermark-remover",
+      "batch-image-converter",
+      "image-compressor"
+    ]
+  },
+  {
     "slug": "calculate-age-on-cutoff-date",
     "title": "How to Calculate Age on a Cutoff Date: Completed Years and Examples",
     "description": "Calculate age on a specific date from DOB, compare three reference dates, and distinguish completed years from running age with birthday-boundary examples.",

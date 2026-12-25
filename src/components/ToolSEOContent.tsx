@@ -107,7 +107,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
   const relatedTools = getRelatedTools(tool, allTools, 6);
 
   // Find matching blog articles / guides
-  const matchingGuides = getMatchingGuidesForTool(tool, BLOG_ARTICLES, 2);
+  const matchingGuides = getMatchingGuidesForTool(tool, BLOG_ARTICLES, tool.id === 'gemini-watermark-remover' ? 3 : 2);
 
   return (
     <div className="mt-12 space-y-12">

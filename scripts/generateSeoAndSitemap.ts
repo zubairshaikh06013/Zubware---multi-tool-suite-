@@ -1,3 +1,4 @@
+import { GeminiWatermarkDemo } from '../src/components/tools/video/GeminiWatermarkDemo';
 import { GdsResizeGuide } from '../src/components/seo/GdsResizeGuide';
 import { ToolChoiceGuide } from '../src/components/seo/ToolChoiceGuide';
 import { SearchQuestionGuide } from '../src/components/seo/SearchQuestionGuide';
@@ -464,7 +465,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
   const relatedTools = getRelatedTools(tool, allTools, 6);
 
   // Matching guides
-  const matchingGuides = getMatchingGuidesForTool(tool, BLOG_ARTICLES, 2);
+  const matchingGuides = getMatchingGuidesForTool(tool, BLOG_ARTICLES, tool.id === 'gemini-watermark-remover' ? 3 : 2);
 
   return `
     <main class="static-tool-seo" style="max-width: 56rem; margin-left: auto; margin-right: auto; padding: 2rem 1rem; color: #1e293b; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
@@ -482,6 +483,8 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
         </p>
         ${tool.id === 'gst-invoice-generator' ? renderToStaticMarkup(createElement(GstInvoiceIntro)) : ''}
       </header>
+
+      ${tool.id === 'gemini-watermark-remover' ? renderToStaticMarkup(createElement(GeminiWatermarkDemo)) : ''}
 
       <section style="margin-bottom: 2rem; padding: 1.5rem; background-color: #f8fafc; border-radius: 1rem; border: 1px solid #e2e8f0;">
         <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.75rem;">

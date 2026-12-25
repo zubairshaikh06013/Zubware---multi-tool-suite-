@@ -1095,7 +1095,7 @@ export default function App() {
                       className="shadow-md hover:scale-105 transition-transform"
                     />
                   </div>
-                  <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
+                  <h1 className={`font-black text-slate-900 dark:text-white ${activeTool.id === 'gemini-watermark-remover' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
                     {activeTool.title}
                   </h1>
                   <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">

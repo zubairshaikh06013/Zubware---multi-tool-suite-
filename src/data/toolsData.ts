@@ -9,10 +9,10 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
 {
   "id": "gemini-watermark-remover",
   "featured": true,
-  "title": "Gemini Image & Video Watermark Remover — Remove Corner Star Locally",
+  "title": "Gemini Watermark Remover",
   "navTitle": "Gemini Watermark Remover",
   "seoTitle": "Gemini Image & Video Watermark Remover — Free Local Tool | Zubware",
-  "description": "Remove the visible Gemini sparkle star watermark from your own images and MP4 videos locally in your browser using exact reverse alpha blending. Keeps the original resolution and frame rate for standard MP4 clips and retains the audio track.",
+  "description": "Remove the visible Gemini star from your own images and videos. Private, on-device processing with PNG and MP4 export.",
   "icon": "✨",
   "path": "/gemini-watermark-remover",
   "filename": "gemini-watermark-remover.html",

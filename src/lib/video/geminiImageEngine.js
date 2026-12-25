@@ -12,7 +12,8 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Unmodified image processing functions extracted from the supplied Sparkle Cleaner HTML.
+Image processing functions extracted from the supplied Sparkle Cleaner HTML.
+Zubware adds an adaptive-scale retry for resized images.
 */
 
 // ---- Exact removal: undo Gemini's alpha blend pixel by pixel (no blur) ----
@@ -57,7 +58,7 @@ function wmTemplate(base, size, fx, fy) {
     if (x >= 0 && Math.abs(av - a0) > 0.004) P.push(x, y, x, y + 1, a0, av);
   }
   const t = { a, W, P: Float32Array.from(P) };
-  if (wmCache.size > 4000) wmCache.clear();
+  if (wmCache.size > 320) wmCache.clear();
   wmCache.set(key, t); return t;
 }
 // How much star edge is left after undoing it here. 0 = star fully gone, 1 = nothing changed.
@@ -71,7 +72,7 @@ function wmScore(G, s, t, x0, y0, g) {
   }
   return { r: num / (den + 1e-6), den: den / (P.length / 6 + 1e-6) };
 }
-function exactRemove(px, w, h, bx, by, s, G, seeds, lossy) {
+function exactRemove(px, w, h, bx, by, s, G, seeds, lossy, maxResidual = 0.45) {
   const evalAt = (base, size, X, Y, g) => { // X,Y = fractional top-left in image coords
     const ix = Math.floor(X), iy = Math.floor(Y), fx = +(X - ix).toFixed(3), fy = +(Y - iy).toFixed(3);
     if (size < 14 || ix - bx < 1 || iy - by < 1) return null;
@@ -110,7 +111,7 @@ function exactRemove(px, w, h, bx, by, s, G, seeds, lossy) {
     }
     if (!best || c.r < best.r) best = c;
   }
-  if (best.r > 0.45) return null;
+  if (best.r > maxResidual) return null;
   const { t, ix, iy, g } = best, W = t.W;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const raw = t.a[y * W + x] * g; if (raw < 0.012) continue; // skip capture noise
@@ -119,7 +120,7 @@ function exactRemove(px, w, h, bx, by, s, G, seeds, lossy) {
   }
   if (lossy || best.size % 48 !== 0 && best.size % 96 !== 0) wmOutlineFix(px, w, h, t.a, W, ix, iy, g);
   const size = Math.round(best.size);
-  return { ok: true, exact: true, x: Math.round(best.X + best.size / 2), y: Math.round(best.Y + best.size / 2), size, box: [ix, iy, ix + W - 1, iy + W - 1] };
+  return { ok: true, exact: true, x: Math.round(best.X + best.size / 2), y: Math.round(best.Y + best.size / 2), size, box: [ix, iy, ix + W - 1, iy + W - 1], model: { baseId: best.base.id, size: best.size, X: best.X, Y: best.Y, gain: best.g, residual: best.r } };
 }
 // JPEG or resizing softens the star's sharp edge, so a hair-thin outline can stay after the exact undo.
 // Clean ONLY that thin edge line, with an edge-keeping average (real edges in the picture stay sharp).
@@ -343,7 +344,7 @@ function bigTemplate(m, k, fx, fy) {
   const E = []; // neighbour pairs across the star's edge
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = y * W + x;
     for (const j of [x + 1 < W ? i + 1 : -1, y + 1 < W ? i + W : -1]) if (j >= 0 && (Math.abs(a[j] - a[i]) > 0.012 || Math.abs(p[j] - p[i]) > 3)) E.push(i, j); }
-  const t = { a, p, R, W, E: Int32Array.from(E) }; if (bigCache.size > 600) bigCache.clear(); bigCache.set(key, t); return t;
+  const t = { a, p, R, W, E: Int32Array.from(E) }; if (bigCache.size > 96) bigCache.clear(); bigCache.set(key, t); return t;
 }
 // Does the picture step up and down where the star would make it? g = 1: a full star, 0: none. c: how clean the match is.
 function bigScore(px, w, h, t, cx, cy) {
@@ -380,4 +381,60 @@ function removeSparkle(px, w, h, hint, lossy) {
   return removeSmallStar(px, w, h, hint, lossy);
 }
 
-export { removeSparkle };
+// A native-resolution image can defeat the strict edge matcher when its star
+// has been resized or softened. Detect on a normalized proxy, then verify
+// the mapped position with the original pixels. Never export a resized image.
+function removeSparkleAdaptive(px, w, h, hint, lossy) {
+  const first = removeSparkle(px, w, h, hint, lossy);
+  if (first?.ok || hint || w < 1050) return first;
+  wmCache.clear(); bigCache.clear();
+  const pw = 852, ph = Math.max(1, Math.round(h * pw / w));
+  if (ph > 2200 || ph < 80) return first;
+  const sx = w / pw, sy = h / ph;
+  const proxy = new Uint8ClampedArray(pw * ph * 4);
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+    const ox = (x + .5) * sx - .5, oy = (y + .5) * sy - .5;
+    const i = Math.max(0, Math.min(w - 2, Math.floor(ox))), j = Math.max(0, Math.min(h - 2, Math.floor(oy)));
+    const u = ox - i, v = oy - j, out = (y * pw + x) * 4;
+    const a = (j * w + i) * 4, b = a + w * 4;
+    for (let c = 0; c < 4; c++) proxy[out + c] =
+      (px[a + c] * (1 - u) + px[a + 4 + c] * u) * (1 - v) +
+      (px[b + c] * (1 - u) + px[b + 4 + c] * u) * v;
+  }
+  const retry = removeSparkle(proxy, pw, ph, null, true);
+  if (!retry?.exact || !retry.model) return first;
+  const model = retry.model;
+  const cx = (retry.x + .5) * sx - .5, cy = (retry.y + .5) * sy - .5;
+  const m = model.size * (sx + sy) / 2;
+  const s = wmBoxSize(w, h), bx = w - s, by = h - s;
+  if (cx - m / 2 < bx + 2 || cy - m / 2 < by + 2 || cx + m / 2 >= w - 2 || cy + m / 2 >= h - 2) return first;
+  const G = new Float32Array(s * s);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const i = ((by + y) * w + bx + x) * 4;
+    G[y * s + x] = .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2];
+  }
+  // Only relax the native-resolution match after the independent proxy
+  // found a strong, template-confirmed star at this exact location.
+  const result = exactRemove(px, w, h, bx, by, s, G,
+    [{ cx, cy, m0: Math.max(14, Math.floor(m - 3)), m1: Math.ceil(m + 3), d: Math.max(2, Math.ceil(sx)) }],
+    true, 0.70);
+  if (result) return { ...result, adaptive: true };
+  // If the true image has soft/resampled edges, the native strict edge
+  // score may still reject the same star. Transfer only the high-confidence
+  // proxy alpha map, not its pixels, onto the full-resolution image.
+  if (model.residual > .43) return first;
+  const base = WM_BASE.find(b => b.id === model.baseId);
+  const X = model.X * sx, Y = model.Y * sy, ix = Math.floor(X), iy = Math.floor(Y);
+  const t = wmTemplate(base, m, X - ix, Y - iy);
+  if (ix < 1 || iy < 1 || ix + t.W >= w || iy + t.W >= h) return first;
+  for (let y = 0; y < t.W; y++) for (let x = 0; x < t.W; x++) {
+    const a = Math.min(.99, t.a[y * t.W + x] * model.gain);
+    if (a < .012) continue;
+    const p = ((iy + y) * w + ix + x) * 4;
+    for (let c = 0; c < 3; c++) px[p + c] = Math.max(0, Math.min(255, Math.round((px[p + c] - 255 * a) / (1 - a))));
+  }
+  wmOutlineFix(px, w, h, t.a, t.W, ix, iy, model.gain);
+  return { ok: true, exact: false, adaptive: true, x: Math.round(cx), y: Math.round(cy), size: Math.round(m), box: [ix, iy, ix + t.W - 1, iy + t.W - 1] };
+}
+
+export { removeSparkle, removeSparkleAdaptive };

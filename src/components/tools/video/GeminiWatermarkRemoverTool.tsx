@@ -379,10 +379,10 @@ export function GeminiWatermarkRemoverTool({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Privacy & Authorized Use Banner */}
-      <div className="rounded-2xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
-        <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+        <ShieldCheck className="w-4 h-4 mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
         <p className="leading-relaxed">
           <strong>Files stay on your device.</strong> Use only media you own or are authorized to edit. This targets visible marks only; hidden SynthID preservation cannot be verified.
         </p>
@@ -406,7 +406,7 @@ export function GeminiWatermarkRemoverTool({
           }`}
         >
           <ImageIcon className="w-4 h-4 text-amber-500" />
-          <span>Image Remover</span>
+          <span>Image</span>
         </button>
         <button
           type="button"
@@ -420,7 +420,7 @@ export function GeminiWatermarkRemoverTool({
           }`}
         >
           <VideoIcon className="w-4 h-4 text-indigo-500" />
-          <span>Video Remover (MP4)</span>
+          <span>Video</span>
         </button>
       </div>
 
@@ -716,7 +716,7 @@ export function GeminiWatermarkRemoverTool({
           </button>
         </div>
         <p className="leading-relaxed">
-          Image remover preserved unmodified from the original Sparkle Cleaner tool shared free by{' '}
+          Image processing is adapted from the original Sparkle Cleaner tool shared free by{' '}
           <a
             href="https://www.instagram.com/rohitkunte.ai/"
             target="_blank"

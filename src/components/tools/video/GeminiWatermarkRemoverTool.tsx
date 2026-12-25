@@ -29,6 +29,31 @@ import {
 import { GeminiImageRemoverTool } from './GeminiImageRemoverTool';
 
 type ActiveTab = 'image' | 'video';
+const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
+
+// Android gallery/document-provider Files may have a short-lived permission
+// or backing content URI. Snapshot the bytes while the native picker still
+// owns the selection, before clearing the input, creating the preview or
+// waiting for FFmpeg's engine download. Both preview and export use this
+// independent in-memory File, never the original provider reference.
+async function snapshotVideoFile(file: File): Promise<File> {
+  const readWithFileReader = () => new Promise<ArrayBuffer>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => reader.result instanceof ArrayBuffer ? resolve(reader.result) : reject(new Error('Could not read video bytes.'));
+    reader.onerror = () => reject(reader.error || new Error('Could not read video bytes.'));
+    reader.onabort = () => reject(new Error('Video reading was cancelled.'));
+    reader.readAsArrayBuffer(file);
+  });
+  let bytes: ArrayBuffer;
+  try {
+    bytes = typeof file.arrayBuffer === 'function' ? await file.arrayBuffer() : await readWithFileReader();
+  } catch {
+    // Some Android document providers work through FileReader instead.
+    bytes = await readWithFileReader();
+  }
+  if (!bytes.byteLength || bytes.byteLength !== file.size) throw new Error('The selected video was empty or could not be read completely.');
+  return new File([bytes], file.name, { type: file.type, lastModified: file.lastModified });
+}
 
 interface VideoMetaState {
   width: number;
@@ -96,6 +121,8 @@ export function GeminiWatermarkRemoverTool({
   });
 
   // --- Video Tab State ---
+  const [isReadingVideo, setIsReadingVideo] = useState(false);
+  const readingVideoRef = useRef(false);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoMeta, setVideoMeta] = useState<VideoMetaState | null>(null);
@@ -280,26 +307,43 @@ export function GeminiWatermarkRemoverTool({
     [captureCurrentFrame, paintPreviewCanvas, previewTime],
   );
 
-  const handleVideoFile = (file: File) => {
-    if (isProcessing) return;
+  const handleVideoFile = async (file: File) => {
+    if (isProcessing || isScanning || readingVideoRef.current) return;
     if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
       onShowToast('Please select a video file (MP4, WebM, or MOV).');
       return;
     }
+    if (!file.size || file.size > MAX_VIDEO_BYTES) {
+      onShowToast('Choose a video between 1 byte and 150 MB.');
+      return;
+    }
+    readingVideoRef.current = true;
+    setIsReadingVideo(true);
     setErrorMessage('');
     setStatusMessage('');
-    setExportResult(null);
-    if (exportUrl) {
-      URL.revokeObjectURL(exportUrl);
-      setExportUrl(null);
+    try {
+      const localFile = await snapshotVideoFile(file);
+      setExportResult(null);
+      if (exportUrl) setExportUrl(null);
+      setDetected(null);
+      setVideoMeta(null);
+      beforeFrameRef.current = null;
+      afterFrameRef.current = null;
+      setScanMessage('');
+      setProgress(0);
+      setVideoFile(localFile);
+      setVideoUrl(URL.createObjectURL(localFile));
+      onShowToast(`Loaded video: ${localFile.name}`);
+    } catch (err) {
+      const message = err instanceof DOMException && ['NotReadableError', 'NotFoundError', 'SecurityError'].includes(err.name)
+        ? 'Your phone did not allow access to this video. Save it to Downloads or internal storage, then select it again.'
+        : err instanceof Error ? err.message : 'Could not read this video from your device.';
+      setErrorMessage(message);
+      onShowToast(message);
+    } finally {
+      readingVideoRef.current = false;
+      setIsReadingVideo(false);
     }
-    setDetected(null);
-    setVideoMeta(null);
-    setProgress(0);
-    setVideoFile(file);
-    const nextUrl = URL.createObjectURL(file);
-    setVideoUrl(nextUrl);
-    onShowToast(`Loaded video: ${file.name}`);
   };
 
   const handleVideoLoadedMetadata = async () => {
@@ -325,7 +369,7 @@ export function GeminiWatermarkRemoverTool({
   };
 
   const handleStartVideoRemoval = async () => {
-    if (!videoFile || !videoMeta || !detected || isProcessing) return;
+    if (!videoFile || !videoMeta || !detected || isProcessing || isReadingVideo || isScanning) return;
     setIsProcessing(true);
     setErrorMessage('');
     setProgress(0);
@@ -452,39 +496,35 @@ export function GeminiWatermarkRemoverTool({
           onDrop={e => {
             e.preventDefault();
             const f = e.dataTransfer.files?.[0];
-            if (f) handleVideoFile(f);
+            if (f) void handleVideoFile(f);
           }}
-          className="relative rounded-2xl border-2 border-dashed border-slate-300 focus-within:ring-2 focus-within:ring-amber-500 dark:border-slate-700 hover:border-amber-500 dark:hover:border-amber-400 bg-slate-50/70 dark:bg-slate-900/60 p-6 sm:p-10 text-center transition-colors"
+          className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/20 p-4 sm:p-6 space-y-3"
         >
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0"><Upload className="w-6 h-6" /></div>
+            <div className="min-w-0">
+              <h2 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{videoFile ? 'Choose another video' : 'Choose a video'}</h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the star and export a clean MP4.</p>
+            </div>
+          </div>
           <input
             id="gemini-video-file-input"
             type="file"
             accept="video/*"
-            disabled={isProcessing}
+            disabled={isProcessing || isScanning || isReadingVideo}
             onChange={e => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) handleVideoFile(f);
+              const input = e.currentTarget;
+              const file = input.files?.[0];
+              if (file) void handleVideoFile(file).finally(() => { input.value = ''; });
             }}
             aria-label="Select a video"
             className="block w-full min-h-[48px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:font-semibold file:text-white"
           />
-          <label
-            htmlFor="gemini-video-file-input"
-            className="mt-3 cursor-pointer flex flex-col items-center gap-3"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <Upload className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                {videoFile ? `Selected: ${videoFile.name}` : 'Select or Drop Your Video'}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                MP4, WebM, or MOV · Up to 150 MB · Preserves original resolution, frame rate &amp; audio
-              </p>
-            </div>
-          </label>
+          <p className="text-xs text-slate-600 dark:text-slate-300 break-all" role="status">
+            {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatBytes(videoFile.size)}` : 'MP4, WebM, MOV · Up to 150 MB · No uploads'}
+          </p>
+          {isReadingVideo && <div className="flex items-center gap-2 text-sm font-semibold text-indigo-600"><RefreshCw className="w-4 h-4 animate-spin" /> Please wait while your file is read.</div>}
+          {errorMessage && !videoMeta && <p role="alert" className="rounded-xl bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-200">{errorMessage}</p>}
         </div>
 
         {/* Video Frame Preview & Detection Controls */}
@@ -604,7 +644,7 @@ export function GeminiWatermarkRemoverTool({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                disabled={!detected || isScanning || isProcessing}
+                disabled={!detected || isScanning || isProcessing || isReadingVideo}
                 onClick={handleStartVideoRemoval}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white shadow-sm transition-colors min-h-[44px]"
               >
@@ -679,6 +719,10 @@ export function GeminiWatermarkRemoverTool({
               </div>
             </div>
 
+            {videoFile && <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Input video</span><strong className="text-sm text-slate-900 dark:text-white">{formatBytes(videoFile.size)}</strong></div>
+              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Output MP4</span><strong className="text-sm text-slate-900 dark:text-white">{formatBytes(exportResult.blob.size)}</strong></div>
+            </div>}
             <video
               src={exportUrl}
               controls

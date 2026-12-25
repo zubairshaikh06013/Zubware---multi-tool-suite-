@@ -18,7 +18,7 @@ type Item = {
 };
 
 type DetectionResult = { ok: boolean; exact?: boolean; adaptive?: boolean };
-async function detectInWorker(pixels: ImageData, hint: Hint | undefined, lossy: boolean): Promise<{ result: DetectionResult; pixels: ImageData }> {
+async function detectInWorker(pixels: ImageData, hint: Hint | undefined, lossy: boolean): Promise<{ result: DetectionResult; pixels?: ImageData; png?: Blob }> {
   let worker: Worker;
   try { worker = new Worker(new URL('../../../lib/video/geminiImageWorker.js', import.meta.url), { type: 'module' }); }
   catch {
@@ -32,6 +32,7 @@ async function detectInWorker(pixels: ImageData, hint: Hint | undefined, lossy: 
     worker.onmessage = ({ data }) => {
       cleanup();
       if (data.error) reject(new Error(data.error));
+      else if (data.png) resolve({ result: data.result, png: data.png });
       else resolve({ result: data.result, pixels: new ImageData(new Uint8ClampedArray(data.buffer), width, height) });
     };
     worker.onerror = () => { cleanup(); reject(new Error('Image processing could not start. Please retry.')); };
@@ -106,13 +107,17 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
       if (!ctx) throw Error('Canvas is unavailable on this device.');
       ctx.drawImage(image, 0, 0);
       const pixels = ctx.getImageData(0, 0, width, height);
-      const { result, pixels: processedPixels } = await detectInWorker(pixels, hint, item.file.type !== 'image/png');
+      const { result, pixels: processedPixels, png } = await detectInWorker(pixels, hint, item.file.type !== 'image/png');
       if (!result?.ok) {
         patch(item.id, { width, height, showOriginal: true, manual: true, processing: false, status: 'No confident match. Tap the visible star to select it manually.' });
         return;
       }
-      ctx.putImageData(processedPixels, 0, 0);
-      const output = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export is unavailable.')), 'image/png'));
+      let output = png;
+      if (!output) {
+        if (!processedPixels) throw Error('PNG export is unavailable.');
+        ctx.putImageData(processedPixels, 0, 0);
+        output = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export is unavailable.')), 'image/png'));
+      }
       canvas.width = canvas.height = 1;
       if (!mountedRef.current) return;
       patch(item.id, {

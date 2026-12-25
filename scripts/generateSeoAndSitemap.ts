@@ -2330,6 +2330,8 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
         loc: canonicalUrl,
         priority: '0.8',
         changefreq: 'weekly',
+        // Actual substantial content update, not the build time.
+        lastmod: tool.id === 'gemini-watermark-remover' ? '2026-12-25' : undefined,
       });
     }
   }

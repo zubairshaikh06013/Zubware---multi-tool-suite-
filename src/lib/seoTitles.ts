@@ -16,7 +16,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'crop-image': 'Crop Image Online - Photo Cropper & Aspect Ratios | Zubware',
   'rotate-image': 'Rotate Image Online - Rotate Photos 90° or 180° | Zubware',
   'flip-image': 'Flip Image Online - Mirror Photos Horizontally | Zubware',
-  'gemini-watermark-remover': 'Gemini Image & Video Watermark Remover - Free Local Tool | Zubware',
+  'gemini-watermark-remover': 'Gemini Watermark Remover – Free Images & Videos | Zubware',
   'image-watermark': 'Watermark Images - Add Text & Logos | Zubware',
   'blur-image': 'Blur Image Online - Blur Faces & Backgrounds Free | Zubware',
   'pixelate-image': 'Pixelate Image Online - Censor Photos & Face Blur | Zubware',

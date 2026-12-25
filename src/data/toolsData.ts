@@ -11,20 +11,80 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   "featured": true,
   "title": "Gemini Watermark Remover",
   "navTitle": "Gemini Watermark Remover",
-  "seoTitle": "Gemini Image & Video Watermark Remover — Free Local Tool | Zubware",
-  "description": "Remove the visible Gemini star from your own images and videos. Private, on-device processing with PNG and MP4 export.",
+  "seoTitle": "Gemini Watermark Remover – Free Images & Videos | Zubware",
+  "description": "Free Gemini watermark remover for your images and videos. Remove the visible corner star locally and download PNG or MP4 without media uploads.",
   "icon": "✨",
   "path": "/gemini-watermark-remover",
   "filename": "gemini-watermark-remover.html",
   "category": "🖼️ Image Tools",
   "badge": "New",
   "features": [
-    "Combined Image & Video tabs on one page",
+    "Free image and video watermark remover in one browser tool",
     "Reverse alpha blending for detected standard marks; manual fallback available",
-    "Retains video resolution, frame rate & audio for standard MP4 clips",
-    "Lossless PNG image export, batch ZIP & MP4 video export",
-    "100% local browser processing with zero server uploads",
-    "Targets visible marks only · MIT License credits preserved"
+    "Preserves resolution, frame rate and audio for supported standard MP4 clips",
+    "Full-resolution PNG image export, batch ZIP and MP4 video download",
+    "Local browser processing without media uploads",
+    "Input and output size comparison; visible marks only"
+  ],
+  "howTo": [
+    {
+      "title": "Choose the Image or Video tab",
+      "desc": "Use the Gemini image watermark remover for JPG, PNG or WebP files, or the Gemini video watermark remover for supported MP4, WebM or MOV clips."
+    },
+    {
+      "title": "Choose the original file",
+      "desc": "Select your own image or video using Choose File. Images support up to 40 MB each (up to 25 megapixels); videos support up to 150 MB, subject to browser memory and codec support. Files are processed on-device."
+    },
+    {
+      "title": "Review the visible star detection",
+      "desc": "The tool looks for the familiar corner sparkle. Compare Original and Result on images, or hold the video preview to compare frames. Use the manual target if automatic detection misses the mark."
+    },
+    {
+      "title": "Download the processed file",
+      "desc": "Save a PNG or batch ZIP for images. For a video, select Remove Watermark & Export MP4, keep this tab open, and download when ready. Check input and output sizes before saving."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the Gemini watermark remover free and online?",
+      "answer": "Yes. Zubware offers free browser-based removal of supported visible Gemini corner sparkles from your own images and videos, with PNG and MP4 downloads and no media upload."
+    },
+    {
+      "question": "Can I use the Gemini image and video watermark remover on my phone?",
+      "answer": "Yes, on recent compatible mobile browsers. Use Choose File to select the original downloaded image or video. If Android restricts access to a gallery file, save it to internal storage or Downloads and select it again. Larger videos may work better on a computer with more memory."
+    },
+    {
+      "question": "How does reverse alpha blending remove the Gemini star without blurring?",
+      "answer": "For a supported translucent corner sparkle, the tool estimates the mark's opacity and reverses its white alpha blend. Resized or heavily compressed files can require an estimated cleanup or manual targeting; compare the preview before downloading."
+    },
+    {
+      "question": "Does the Video tab preserve original resolution, frame rate, and audio?",
+      "answer": "For supported standard constant-frame-rate MP4 clips, the engine preserves resolution and frame rate and retains the audio track. Odd dimensions may be padded and incompatible audio may be converted to AAC. Video is re-encoded, not lossless."
+    },
+    {
+      "question": "How long does it take to remove the watermark from a video?",
+      "answer": "Processing time depends on file size, duration, resolution, codec and your device. The video engine downloads on first use, then runs locally. Larger or longer videos take more time; keep the tab open until the MP4 is ready."
+    },
+    {
+      "question": "Why is the output file size different?",
+      "answer": "Images are exported as optimized lossless PNG files, and video is re-encoded to MP4. The output size can be smaller or larger than the source, depending on the source format and content. Zubware shows both sizes before download."
+    },
+    {
+      "question": "Are my images or videos uploaded to a server?",
+      "answer": "No media is uploaded for processing. Both tabs use your browser's Canvas and local WebAssembly video engine. The website may load its software, fonts and measurement services."
+    },
+    {
+      "question": "Does this tool remove Google's hidden SynthID watermark?",
+      "answer": "No such claim is made. This tool targets visible corner marks only and does not detect or intentionally modify SynthID. Hidden watermark preservation cannot be verified. Disclose AI-generated content when required."
+    },
+    {
+      "question": "Who is allowed to use this Gemini watermark remover?",
+      "answer": "Use it only on images and videos you created, own, or are authorized to edit. Respect applicable rights and platform disclosure rules."
+    },
+    {
+      "question": "Who created the underlying open-source algorithm?",
+      "answer": "The original Sparkle Cleaner image tool was shared by @rohitkunte.ai and builds on MIT-licensed work by AllenK (Kwyshell, GeminiWatermarkTool) and Jad (gemini-watermark-remover). Zubware keeps the original HTML intact and retains the credits and MIT notices."
+    }
   ],
   "tags": [
     "gemini watermark remover",

@@ -141,6 +141,11 @@ export const CATEGORY_AUTHORITY_MAP: Record<string, CategoryAuthorityItem> = {
         title: 'Viral Puzzle Shorts Creation',
         description: 'Generate high-retention split-video puzzles designed specifically for YouTube Shorts, Instagram Reels, and TikTok.',
         toolIds: ['matching-parts-video-maker']
+      },
+      {
+        title: 'Gemini video watermark cleanup',
+        description: 'Review the visible corner sparkle on an authorized AI-generated clip, process the supported mark locally, and download an MP4. For longer clips, keep the browser tab open until export completes.',
+        toolIds: ['gemini-watermark-remover']
       }
     ],
     faqs: [

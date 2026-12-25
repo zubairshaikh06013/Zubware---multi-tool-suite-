@@ -16,6 +16,7 @@ const TASKS = [
     ['qr-generator', 'Create a QR code with a logo'],
     ['barcode-generator', 'Generate a barcode'],
     ['background-remover', 'Remove a photo background'],
+    ['gemini-watermark-remover', 'Remove Gemini star from images & videos'],
   ] },
   { title: 'Check dates and percentages', description: 'Calculate a cutoff age or plan your attendance.', links: [
     ['age-calculator', 'Calculate age on a specific date'],

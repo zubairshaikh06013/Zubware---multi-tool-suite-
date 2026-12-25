@@ -12,6 +12,52 @@ export interface ToolSeoData {
 }
 
 export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
+  "gemini-watermark-remover": {
+    "howTo": [
+      {
+        "title": "Choose Image or Video Mode",
+        "desc": "Switch between the Image Remover tab (lossless PNG & batch ZIP) and the Video Remover tab (MP4 export) on the same page."
+      },
+      {
+        "title": "Add Your Own Gemini Image or Video",
+        "desc": "Drop or select your authorized PNG, JPG, WebP photo or MP4, WebM, MOV video. Files stay strictly on your device."
+      },
+      {
+        "title": "Verify Automatic Star Detection",
+        "desc": "The tool attempts to locate the Gemini corner star and previews the result. Hold the preview to compare before and after, or tap the star to target manually."
+      },
+      {
+        "title": "Download Clean PNG or MP4",
+        "desc": "Export lossless PNG images (or a ZIP archive for multiple photos) or a clean MP4 video preserving original resolution, frame rate, and audio."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How does reverse alpha blending remove the Gemini star without blurring?",
+        "answer": "Gemini composites a known white sparkle opacity map on top of the corner pixels. Using the exact alpha map, the tool solves for each underlying pixel's original RGB value mathematically instead of smearing or blurring nearby pixels."
+      },
+      {
+        "question": "Does the Video tab preserve original resolution, frame rate, and audio?",
+        "answer": "For standard constant-frame-rate MP4 clips, the engine preserves resolution and frame rate and retains the audio track. Odd dimensions may be padded and incompatible audio may be converted to AAC. Video is re-encoded, not lossless."
+      },
+      {
+        "question": "Are my images or videos uploaded to a server?",
+        "answer": "No. Both the Image and Video tabs run 100% locally in your web browser using HTML5 Canvas and Zubware's local WebAssembly video engine. Your media never leaves your device."
+      },
+      {
+        "question": "Does this tool remove Google's hidden SynthID watermark?",
+        "answer": "This tool targets only visible corner marks; it does not detect or intentionally modify SynthID. We cannot verify whether a hidden watermark survives editing or re-encoding. Disclose AI-generated content when publishing."
+      },
+      {
+        "question": "Who is allowed to use this Gemini watermark remover?",
+        "answer": "Use this tool strictly on images and videos that you created yourself, own, or have explicit authorization to edit. Always respect platform policies and disclose AI-generated content when publishing."
+      },
+      {
+        "question": "Who created the underlying open-source reverse alpha blending algorithm?",
+        "answer": "The original single-file Sparkle Cleaner image tool was shared free by @rohitkunte.ai and builds on MIT-licensed open-source work by AllenK (Kwyshell, GeminiWatermarkTool) and Jad (gemini-watermark-remover). Zubware preserves the original HTML unmodified and retains all credits and MIT license notices."
+      }
+    ]
+  },
   "image-splitter-merger": {
     "howTo": [
       {

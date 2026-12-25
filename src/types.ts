@@ -332,7 +332,8 @@ export type ToolId =
   | 'video-compressor'
   | 'video-to-audio'
   | 'video-to-gif'
-  | 'video-trimmer';
+  | 'video-trimmer'
+  | 'gemini-watermark-remover';
 
 export interface ToolHowToStep {
   title: string;

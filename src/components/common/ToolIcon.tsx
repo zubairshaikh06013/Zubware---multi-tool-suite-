@@ -224,6 +224,7 @@ const TOOL_CONFIGS: Record<string, { icon: LucideIcon; color: string }> = {
   'crop-image': { icon: Crop, color: 'emerald' },
   'rotate-image': { icon: RotateCw, color: 'indigo' },
   'flip-image': { icon: FlipHorizontal2, color: 'cyan' },
+  'gemini-watermark-remover': { icon: Sparkles, color: 'amber' },
   'image-watermark': { icon: Stamp, color: 'teal' },
   'blur-image': { icon: EyeOff, color: 'slate' },
   'pixelate-image': { icon: Grid, color: 'orange' },

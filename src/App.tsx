@@ -62,6 +62,7 @@ const BulkImageRenamerResizerTool = lazy(() => import('./components/tools/image/
 const PassportPhotoMakerTool = lazy(() => import('./components/tools/image/PassportPhotoMakerTool').then(m => ({ default: m.PassportPhotoMakerTool })));
 const AnimatedAvatarVideoMakerTool = lazy(() => import('./components/tools/video/AnimatedAvatarVideoMakerTool').then(m => ({ default: m.AnimatedAvatarVideoMakerTool })));
 const MatchingPartsPuzzleVideoMakerTool = lazy(() => import('./components/tools/video/MatchingPartsPuzzleVideoMakerTool').then(m => ({ default: m.MatchingPartsPuzzleVideoMakerTool })));
+const GeminiWatermarkRemoverTool = lazy(() => import('./components/tools/video/GeminiWatermarkRemoverTool').then(m => ({ default: m.GeminiWatermarkRemoverTool })));
 const LofiMusicStudioTool = lazy(() => import('./components/tools/audio/LofiMusicStudioTool').then(m => ({ default: m.LofiMusicStudioTool })));
 const LofiMakerTool = lazy(() => import('./components/tools/audio/LofiMakerTool').then(m => ({ default: m.LofiMakerTool })));
 const SlowedAndReverbTool = lazy(() => import('./components/tools/audio/SlowedAndReverbTool').then(m => ({ default: m.SlowedAndReverbTool })));
@@ -1421,6 +1422,7 @@ export default function App() {
                   {activeTool.id === 'video-to-audio' && <VideoToAudioTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-to-gif' && <VideoToGifTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-trimmer' && <VideoTrimmerTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'gemini-watermark-remover' && <GeminiWatermarkRemoverTool onShowToast={triggerToast} />}
                   </Suspense>
                 </ToolErrorBoundary>
               </div>

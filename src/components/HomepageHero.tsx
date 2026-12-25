@@ -17,6 +17,7 @@ interface HomepageHeroProps {
 const POPULAR_TOOLS_CONFIG = [
   { id: 'age-calculator', label: 'Age Calculator' },
   { id: 'image-splitter-merger', label: 'Image Split & Combine' },
+  { id: 'gemini-watermark-remover', label: 'Gemini Watermark Remover' },
   { id: 'image-compressor', label: 'Image Compressor' },
   { id: 'pdf-merge', label: 'PDF Merge Tool' },
   { id: 'resume-builder', label: 'Resume Builder' },

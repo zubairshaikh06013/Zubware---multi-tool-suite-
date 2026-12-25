@@ -7,6 +7,36 @@ import { getToolCanonicalPath } from '../lib/paths';
 
 const RAW_TOOLS_DATA: ToolMeta[] = [
 {
+  "id": "gemini-watermark-remover",
+  "featured": true,
+  "title": "Gemini Image & Video Watermark Remover — Remove Corner Star Locally",
+  "navTitle": "Gemini Watermark Remover",
+  "seoTitle": "Gemini Image & Video Watermark Remover — Free Local Tool | Zubware",
+  "description": "Remove the visible Gemini sparkle star watermark from your own images and MP4 videos locally in your browser using exact reverse alpha blending. Keeps the original resolution and frame rate for standard MP4 clips and retains the audio track.",
+  "icon": "✨",
+  "path": "/gemini-watermark-remover",
+  "filename": "gemini-watermark-remover.html",
+  "category": "🖼️ Image Tools",
+  "badge": "New",
+  "features": [
+    "Combined Image & Video tabs on one page",
+    "Reverse alpha blending for detected standard marks; manual fallback available",
+    "Retains video resolution, frame rate & audio for standard MP4 clips",
+    "Lossless PNG image export, batch ZIP & MP4 video export",
+    "100% local browser processing with zero server uploads",
+    "Targets visible marks only · MIT License credits preserved"
+  ],
+  "tags": [
+    "gemini watermark remover",
+    "gemini star remover",
+    "gemini video watermark remover",
+    "remove gemini sparkle watermark",
+    "nano banana watermark remover",
+    "reverse alpha blending watermark remover",
+    "local mp4 watermark remover"
+  ]
+},
+{
   "id": "partnership-profit-sharing-calculator",
   "title": "Partnership Profit Sharing Calculator — Salary, Bonus & Investor Split",
   "navTitle": "Partnership Profit Sharing Calculator",

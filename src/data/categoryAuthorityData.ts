@@ -89,7 +89,7 @@ export const CATEGORY_AUTHORITY_MAP: Record<string, CategoryAuthorityItem> = {
       {
         title: 'Backgrounds & Creative Enhancements',
         description: 'Remove backgrounds using local modes or optional Cloudflare AI after consent. Inspect the edges before using the result.',
-        toolIds: ['background-remover', 'background-color-changer', 'blur-image', 'pixelate-image', 'image-watermark']
+        toolIds: ['gemini-watermark-remover', 'background-remover', 'background-color-changer', 'blur-image', 'pixelate-image', 'image-watermark']
       }
     ],
     faqs: [

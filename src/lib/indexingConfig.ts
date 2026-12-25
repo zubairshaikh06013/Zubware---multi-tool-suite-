@@ -4,6 +4,7 @@ export const FOCUSED_INDEXING_ENABLED = true;
 // Top ~100 proven Global (US/UK/CA/AU/DE) + High-CPC Finance/STEM + India winners
 // covering 91%+ of GSC impressions, all click-generating tools, and redirect targets.
 export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
+  'gemini-watermark-remover',
   // Top Global & Tier-1 High-Impression Winners
   'age-calculator',
   'currency-calculator',

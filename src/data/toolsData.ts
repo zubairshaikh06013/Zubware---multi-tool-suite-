@@ -2158,7 +2158,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "id": "ats-resume-checker",
     "title": "ATS Resume Checker — Check Your Resume ATS Score Online",
     "navTitle": "ATS Checker",
-    "description": "Free online ATS resume checker. Scan your resume against job postings to calculate your ATS match score, detect missing keywords, and verify formatting in your browser.",
+    "description": "Free online ATS resume checker. Compare resume text with a job description or selected skills. Review matched and missing terms locally. Not an employer ATS or visual layout test.",
     "icon": "🎯",
     "path": "/ats-resume-checker",
     "filename": "ats-resume-checker.html",
@@ -7825,9 +7825,9 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   },
   {
     "id": "random-name-picker",
-    "title": "Random Name Picker — Lucky Draw & Raffle Winner Wheel",
+    "title": "Random Name Picker — Choose a Name from a List",
     "navTitle": "Random Name Picker",
-    "description": "Pick random winners from any list of names or entries. Perfect for classroom activities, sweepstakes, giveaways, and raffles.",
+    "description": "Pick a random name from a list, remove duplicate lines, optionally eliminate the selected entry, and copy draw history. Free browser tool.",
     "icon": "🎯",
     "path": "/random-name-picker",
     "filename": "random-name-picker.html",
@@ -7835,8 +7835,8 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "features": [
       "Custom Name Lists",
       "Unique Winner Elimination",
-      "Multi-winner Drawing",
-      "Sound & Confetti FX",
+      "Remove Exact Duplicate Lines",
+      "Copy Session Draw History",
       "Client-Side Processing"
     ],
     "tags": [
@@ -8019,18 +8019,18 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   },
   {
     "id": "name-picker-wheel",
-    "title": "Name Picker Wheel — Random Raffle & Prize Spinner Online",
+    "title": "Name Picker Wheel — Spin a Random Choice Online",
     "navTitle": "Picker Wheel",
-    "description": "Spin the customizable lucky wheel to pick a random name, winner, or raffle choice online. Enjoy smooth spin animations, sound, and winner celebration.",
+    "description": "Spin an interactive wheel with names or choices, remove duplicate lines or selected entries, and review completed spins. No account required.",
     "icon": "🎡",
     "path": "/name-picker-wheel",
     "filename": "name-picker-wheel.html",
     "category": "🎨 Design & Utility Tools",
     "features": [
       "Customizable Wheel Slices with Vibrant Colors and Labels",
-      "Bulk Name Input with Comma or Newline List Pasting",
-      "Smooth Wheel Deceleration Physics & Ticking Sound Effects",
-      "Winner Confetti Celebration Animation & Highlight Modal",
+      "Name Input with One Entry per Line",
+      "Smooth Animated Wheel Deceleration",
+      "Winner Highlight and Spin History",
       "Optional \"Remove Winner on Draw\" Mode for Multi-Round Raffles",
       "100% In-Browser Execution with No Registration Required"
     ],

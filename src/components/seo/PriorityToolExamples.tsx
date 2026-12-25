@@ -2,6 +2,60 @@ import React from 'react';
 
 export function PriorityToolExamples({toolId}: {toolId: string}) {
   const examples: Record<string, {title:string; intro:string; rows:{task:string; settings:string; result:string}[]; note:string}> = {
+    'ats-resume-checker': {
+      title: 'Resume keyword match: test a non-technical job',
+      intro: 'Try the fictional retail example, which has customer service and inventory experience in the resume, but not cash handling or Excel. Enter those four required skills yourself. The result is simple selected-term coverage, not an employer score.',
+      rows:[
+        {task:'Customer service',settings:'Listed in sample resume',result:'Matched'},
+        {task:'Inventory',settings:'Listed in sample resume',result:'Matched'},
+        {task:'Cash handling and Excel',settings:'Not listed',result:'Two missing terms; review actual experience'},
+        {task:'Coverage calculation',settings:'2 matched ÷ 4 selected',result:'50% selected keyword coverage'},
+      ],
+      note:'Without custom terms, the software-focused heuristic remains available. Neither mode tests an employer system, reads visual layout reliably, or verifies whether someone has a skill. Use the checklist to improve truthful wording.',
+    },
+    'xml-validator': {
+      title: 'XML syntax checker examples: valid, incorrect and mixed text',
+      intro: 'Paste one example at a time. This tool checks well-formedness in your browser and reports parser errors; it does not validate a destination-specific schema, sitemap policy, or service contract.',
+      rows:[
+        {task:'Valid nested element',settings:'<root><item>42</item></root>',result:'Well-formed'},
+        {task:'Mismatched closing tag',settings:'<root><item>42</root>',result:'Syntax error; close item before root'},
+        {task:'Escaped ampersand',settings:'<root>Tea &amp; coffee</root>',result:'Well-formed; use &amp; instead of bare &'},
+        {task:'Mixed text',settings:'<p>Hello <b>world</b> !</p>',result:'Formatting keeps the existing mixed text spaces'},
+      ],
+      note:'Format and Minify only adjust inter-element whitespace where possible, and serialization can normalize syntax. CDATA, mixed text and xml:space="preserve" are protected. Keep the original; never reformat a digital signature or whitespace-sensitive document blindly.',
+    },
+    'random-name-picker': {
+      title: 'Random name picker: choose one entry per person or per line',
+      intro: 'Paste one name or item on each line, then pick a name. Review the count and remove duplicates first if each exact name should occur only once; a repeated line otherwise represents another entry.',
+      rows:[
+        {task:'Three different names',settings:'Asha / Ben / Chen, one per line',result:'Each line has a one-in-three chance'},
+        {task:'Duplicate line',settings:'Asha / Asha / Ben',result:'Asha: two of three entries'},
+        {task:'Remove duplicate lines',settings:'Asha / Asha / Ben → remove duplicates',result:'Asha / Ben, each one entry'},
+        {task:'Draw without replacement',settings:'Turn on remove chosen entry',result:'Selected entry removed once; session history retained'},
+      ],
+      note:'Final selection uses rejection sampling over the Web Crypto random number source. Animation is for display. This is a casual classroom and decision tool, not an independently audited drawing service.',
+    },
+    'name-picker-wheel': {
+      title: 'Spin a wheel with equal-size entries',
+      intro: 'One nonempty line creates one slice. The wheel selects an entry first, then animates so the pointer stops in that slice. It requires at least two entries to spin.',
+      rows:[
+        {task:'Pick a classroom topic',settings:'Reading / Science / Art',result:'Three equal slices'},
+        {task:'Duplicate detection',settings:'Red / Red / Blue → remove duplicate lines',result:'Two equal slices'},
+        {task:'Choose without replacement',settings:'Enable automatic removal',result:'The selected entry disappears after the spin'},
+        {task:'Review results',settings:'Spin again and inspect history',result:'A numbered record of completed spins in this session'},
+      ],
+      note:'A duplicate line represents a separate chance, not a distinct person. Long lists make labels small. Use the text-based Random Name Picker for large lists. Not designed for paid or regulated prize drawings.',
+    },
+    'handwriting-to-text': {
+      title: 'Handwriting OCR: check your image before trusting the transcription',
+      intro: 'Try the original printed OCR test sample to see if the English recognition engine loads. It is a printed baseline, not evidence of cursive accuracy. Upload your own clear handwritten note for a real handwriting test.',
+      rows:[
+        {task:'Baseline',settings:'Try printed OCR test sample',result:'Expected text includes MEETING NOTES and Review the sample text.'},
+        {task:'Clear black pen on white paper',settings:'Crop unnecessary margins and try High Contrast',result:'Review each recognized word and punctuation mark'},
+        {task:'Faint pencil or shadows',settings:'Try contrast off and improve lighting',result:'Compare both outputs; mistakes are possible'},
+      ],
+      note:'English text recognition runs in the browser; model files are hosted on Zubware and downloaded on first use. Maximum image size is 15 MB and 24 megapixels. Engine confidence is an estimate, not measured accuracy. Keep the image and edit the output before copying or downloading.',
+    },
     'currency-calculator': {
       title: 'Currency conversion example: compare a quoted rate, not a market prediction',
       intro: 'Suppose a provider quotes 90 INR per USD. Enter 100 USD and 90 as the direct quote, then add only the fees the provider deducts from the sent amount. These are invented practice rates, not current exchange rates.',

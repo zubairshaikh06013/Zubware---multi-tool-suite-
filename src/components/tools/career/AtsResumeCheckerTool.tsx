@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { jsPDF } from 'jspdf';
 import { extractTextFromPdf } from '../../../lib/pdfUtils';
-import { hasResumeKeyword, resumeWordCount } from '../../../lib/resumeKeywordMatch';
+import { hasResumeKeyword, resumeWordCount, matchSelectedKeywords } from '../../../lib/resumeKeywordMatch';
 import { getActiveResume } from '../../../lib/resumeStore';
 import { 
   Target, 
@@ -33,6 +33,7 @@ interface AtsResumeCheckerToolProps {
 
 interface AtsMatchResult {
   matchScore: number;
+  customCoverage?: number;
   hardSkillsScore: number;
   softSkillsScore: number;
   experienceScore: number;
@@ -92,13 +93,16 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
   const [jobTitle, setJobTitle] = useState<string>('Senior Full Stack Engineer');
   const [jobDescription, setJobDescription] = useState<string>('');
   const [resumeSource, setResumeSource] = useState<string>('');
+  const [customKeywords, setCustomKeywords] = useState('');
   
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [matchResult, setMatchResult] = useState<AtsMatchResult | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
-  const runAtsScan = (customResume?: string, customJob?: string, customTitle?: string) => {
+  useEffect(()=>{setMatchResult(null);},[resumeText,jobDescription,jobTitle,customKeywords]);
+
+  const runAtsScan = (customResume?: string, customJob?: string, customTitle?: string, customTerms?: string) => {
     setMatchResult(null);
     const resume = (customResume !== undefined ? customResume : resumeText).trim();
     const job = (customJob !== undefined ? customJob : jobDescription).trim();
@@ -108,7 +112,8 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
       return;
     }
 
-    if (!job) {
+    const chosen = matchSelectedKeywords(resume, customTerms ?? customKeywords);
+    if (!job && !chosen.terms.length) {
       onShowToast('Please provide the target Job Description to compare against.');
       return;
     }
@@ -152,7 +157,8 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
       const matchedKeywords: string[] = [];
       const missingKeywords: string[] = [];
 
-      allTarget.forEach(kw => {
+      const termsToMatch = chosen.terms.length ? chosen.terms : allTarget;
+      termsToMatch.forEach(kw => {
         if (hasResumeKeyword(resumeLower, kw)) {
           matchedKeywords.push(kw);
         } else {
@@ -220,10 +226,11 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
       if (titleMatches < titleWords.length) {
         tailoringTips.push(`Align your headline or professional summary title to reflect the target role "${targetTitle}".`);
       }
-      tailoringTips.push('Ensure experience descriptions use the exact acronyms and tool names mentioned in the job description (e.g., CI/CD, AWS, TypeScript).');
+      tailoringTips.push(chosen.terms.length ? 'Use selected terms only where they accurately describe your real responsibilities. Review the source job posting for any requirements not in your list.' : 'Use the exact acronyms and tool names from the job posting only when they describe your genuine experience.');
 
       setMatchResult({
-        matchScore,
+        matchScore: chosen.coverage ?? matchScore,
+        customCoverage: chosen.coverage ?? undefined,
         hardSkillsScore,
         softSkillsScore,
         experienceScore,
@@ -235,7 +242,7 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
       });
 
       setIsScanning(false);
-      onShowToast(`ATS Scan Completed: ${matchScore}% Match!`);
+      onShowToast(`Text comparison complete: ${chosen.coverage ?? matchScore}% match`);
     }, 450);
   };
 
@@ -266,11 +273,20 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
   };
 
   const loadSamplePair = () => {
+    setCustomKeywords('');
     setResumeText(SAMPLE_RESUME_TEXT);
     setJobTitle('Senior Full Stack Engineer');
     setJobDescription(SAMPLE_JOB_DESCRIPTION);
     setResumeSource('Sample_Senior_Engineer_Resume.pdf');
-    runAtsScan(SAMPLE_RESUME_TEXT, SAMPLE_JOB_DESCRIPTION, 'Senior Full Stack Engineer');
+    runAtsScan(SAMPLE_RESUME_TEXT, SAMPLE_JOB_DESCRIPTION, 'Senior Full Stack Engineer', '');
+  };
+
+  const loadNonTechnicalSample = () => {
+    const resume = 'Fictional sample: managed inventory and customer service. Prepared weekly sales records.';
+    const job = 'Fictional retail assistant role: customer service, inventory, cash handling, Excel.';
+    const terms = 'customer service, inventory, cash handling, Excel';
+    setResumeText(resume);setJobDescription(job);setJobTitle('Retail assistant');setCustomKeywords(terms);setResumeSource('Fictional sample');
+    runAtsScan(resume,job,'Retail assistant',terms);
   };
 
   const loadActiveBuilderResume = () => {
@@ -304,14 +320,19 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
 
     doc.setFontSize(14);
     doc.setTextColor(79, 70, 229);
-    doc.text(`Overall ATS Match Score: ${matchResult.matchScore}%`, 14, 42);
+    doc.text(`Tool-specific text match: ${matchResult.matchScore}%`, 14, 42);
 
     doc.setFontSize(10);
     doc.setTextColor(51, 65, 85);
-    doc.text(`• Hard Technical Skills Match: ${matchResult.hardSkillsScore}%`, 14, 52);
-    doc.text(`• Soft Skills & Competencies: ${matchResult.softSkillsScore}%`, 14, 58);
-    doc.text(`• Experience & Title Match: ${matchResult.experienceScore}%`, 14, 64);
-    doc.text(`• Formatting & Parsing Safety: ${matchResult.formattingScore}%`, 14, 70);
+    if (matchResult.customCoverage !== undefined) {
+      doc.text('Selected keywords found / selected keywords. Not an employer ATS score.', 14, 52);
+      doc.text('Exact mentions are not proof of skills or experience.', 14, 58);
+    } else {
+      doc.text(`Technical skills estimate: ${matchResult.hardSkillsScore}%`,14,52);
+      doc.text(`Soft skills estimate: ${matchResult.softSkillsScore}%`,14,58);
+      doc.text(`Title wording estimate: ${matchResult.experienceScore}% | Contact checks: ${matchResult.formattingScore}%`,14,64);
+      doc.text('Heuristic only; not an employer ATS result or layout check.',14,70);
+    }
 
     doc.setFontSize(12);
     doc.setTextColor(16, 185, 129);
@@ -348,12 +369,11 @@ export const AtsResumeCheckerTool: React.FC<AtsResumeCheckerToolProps> = ({ onSh
     onShowToast('ATS Match Report downloaded!');
   };
 
-  const copyAtsSummary = () => {
+  const copyAtsSummary = async () => {
     if (!matchResult) return;
-    const summary = `Zubware ATS Compatibility Score: ${matchResult.matchScore}%
+    const summary = `Zubware tool-specific text match: ${matchResult.matchScore}% (not an employer ATS score)
 Target Role: ${jobTitle}
-• Hard Skills Match: ${matchResult.hardSkillsScore}%
-• Experience Match: ${matchResult.experienceScore}%
+${matchResult.customCoverage !== undefined ? "Selected keyword coverage only" : `Technical skills estimate: ${matchResult.hardSkillsScore}% | Title wording estimate: ${matchResult.experienceScore}%`}
 
 Matched Keywords (${matchResult.matchedKeywords.length}): ${matchResult.matchedKeywords.join(', ')}
 Missing Keywords (${matchResult.missingKeywords.length}): ${matchResult.missingKeywords.join(', ')}
@@ -361,7 +381,7 @@ Missing Keywords (${matchResult.missingKeywords.length}): ${matchResult.missingK
 Top Tailoring Recommendations:
 ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
 
-    navigator.clipboard.writeText(summary);
+    try { await navigator.clipboard.writeText(summary); } catch { onShowToast("Clipboard unavailable."); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     onShowToast('ATS summary copied to clipboard!');
@@ -385,8 +405,9 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="px-3 py-2 rounded-xl border text-xs font-bold" disabled={isScanning} onClick={loadNonTechnicalSample}>Try retail example</button>
+          <button disabled={isScanning}
             onClick={loadSamplePair}
             className="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 border border-indigo-200/50 dark:border-indigo-800/50 transition-all flex items-center gap-1.5 cursor-pointer"
           >
@@ -410,7 +431,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
               <span>1. Your Resume</span>
             </h3>
             <button
-              onClick={loadActiveBuilderResume}
+              disabled={isScanning} onClick={loadActiveBuilderResume}
               className="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline cursor-pointer"
             >
               Use Builder Draft
@@ -423,14 +444,14 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
               <span>{resumeSource || 'Upload PDF / Text Resume'}</span>
               <input
                 type="file"
-                accept=".pdf,.txt,.md,application/pdf"
+                accept=".pdf,.txt,.md,application/pdf" disabled={isScanning}
                 onChange={handleFileUpload}
                 className="hidden"
               />
             </label>
             {resumeText && (
               <button
-                onClick={() => { setResumeText(''); setResumeSource(''); }}
+                disabled={isScanning} onClick={() => { setResumeText(''); setResumeSource(''); }}
                 className="p-2 text-slate-400 hover:text-rose-500 transition-colors"
                 title="Clear Resume"
               >
@@ -440,7 +461,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
           </div>
 
           <textarea
-            value={resumeText}
+            aria-label="Resume text" disabled={isScanning} value={resumeText}
             onChange={(e) => setResumeText(e.target.value)}
             placeholder="Or paste your resume text here (Summary, Experience, Education, Skills)..."
             rows={8}
@@ -466,7 +487,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
             </label>
             <input
               type="text"
-              value={jobTitle}
+              aria-label="Target job title" disabled={isScanning} value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="e.g. Senior Full Stack Engineer"
               className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none"
@@ -478,7 +499,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
               Job Description / Requirements
             </label>
             <textarea
-              value={jobDescription}
+              aria-label="Job description" disabled={isScanning} value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the full job posting, required qualifications, and responsibilities here..."
               rows={6}
@@ -486,9 +507,13 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
             />
           </div>
 
+          <label className="block text-sm font-semibold">Your selected required skills (optional)
+            <textarea aria-label="Selected required skills" value={customKeywords} disabled={isScanning} onChange={e=>setCustomKeywords(e.target.value)} rows={3} placeholder="e.g. inventory, customer service, cash handling, Excel" className="mt-1 w-full p-3 rounded-xl border bg-white dark:bg-slate-900 text-sm"/>
+          </label>
+          <p className="text-xs text-slate-600 dark:text-slate-300">Enter up to 50 terms, separated by commas or new lines. When supplied, the main score is simply the percentage of your unique selected terms found in resume text, for any job category. It is not evidence of experience or an employer decision.</p>
           <button
             onClick={() => runAtsScan()}
-            disabled={!resumeText.trim() || !jobDescription.trim() || isScanning}
+            disabled={!resumeText.trim() || (!jobDescription.trim() && !customKeywords.trim()) || isScanning}
             className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer shadow-sm transition-all flex items-center justify-center gap-2"
           >
             <Target className="w-4 h-4" />
@@ -504,7 +529,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
           <div className="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div className="flex flex-col items-center justify-center text-center space-y-2 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 pb-6 md:pb-0 md:pr-6">
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                ATS Compatibility Match
+                {matchResult.customCoverage !== undefined ? "Selected Keyword Coverage" : "Tool-specific ATS Text Estimate"}
               </span>
               <div className="text-6xl font-black text-slate-900 dark:text-white flex items-baseline gap-1">
                 {matchResult.matchScore}%
@@ -516,11 +541,11 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
                   ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                   : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
               }`}>
-                {matchResult.matchScore >= 80 ? '🎯 High Match Rate' : matchResult.matchScore >= 60 ? '⚡ Moderate Match' : '⚠️ Low Match - Needs Tailoring'}
+                {matchResult.customCoverage !== undefined ? `${matchResult.matchedKeywords.length} of ${matchResult.matchedKeywords.length+matchResult.missingKeywords.length} selected terms found` : "Heuristic only"}
               </span>
             </div>
 
-            <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {matchResult.customCoverage !== undefined ? <div className="md:col-span-2 p-4 rounded-xl border text-sm">Exact text coverage only. Review the matched and missing terms below and add only skills you genuinely possess. No employer ATS or eligibility decision is represented.</div> : <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
                 <div className="text-[11px] text-slate-500">Technical Skills</div>
                 <div className="text-lg font-black text-slate-900 dark:text-white">{matchResult.hardSkillsScore}%</div>
@@ -538,7 +563,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
-                <div className="text-[11px] text-slate-500">Title & Experience</div>
+                <div className="text-[11px] text-slate-500">Title Wording</div>
                 <div className="text-lg font-black text-slate-900 dark:text-white">{matchResult.experienceScore}%</div>
                 <div className="w-full h-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-cyan-500 rounded-full" style={{ width: `${matchResult.experienceScore}%` }} />
@@ -546,13 +571,13 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
-                <div className="text-[11px] text-slate-500">Format Safety</div>
+                <div className="text-[11px] text-slate-500">Contact Checks</div>
                 <div className="text-lg font-black text-slate-900 dark:text-white">{matchResult.formattingScore}%</div>
                 <div className="w-full h-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-amber-500 rounded-full" style={{ width: `${matchResult.formattingScore}%` }} />
                 </div>
               </div>
-            </div>
+            </div>}
           </div>
 
           {/* Action Bar */}
@@ -606,7 +631,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
                   <XCircle className="w-4 h-4 text-rose-500" />
                   <span>Missing Keywords ({matchResult.missingKeywords.length})</span>
                 </h4>
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Target to add</span>
+                <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Review only if applicable</span>
               </div>
               <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
                 {matchResult.missingKeywords.length > 0 ? (
@@ -616,7 +641,7 @@ ${matchResult.tailoringTips.map(t => `- ${t}`).join('\n')}`;
                     </span>
                   ))
                 ) : (
-                  <p className="text-xs text-emerald-600 font-bold">Incredible! All core job posting keywords detected.</p>
+                  <p className="text-xs text-emerald-600 font-bold">No missing terms were detected in the checked list. Review the original job requirements.</p>
                 )}
               </div>
             </div>

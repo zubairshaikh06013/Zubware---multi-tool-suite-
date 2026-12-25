@@ -576,7 +576,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 An <strong>Applicant Tracking System (ATS)</strong> is recruitment software utilized by enterprise companies, startups, and recruitment agencies (such as Workday, Taleo, Greenhouse, iCIMS, and Lever) to organize, filter, and rank incoming job applicants. Before a human hiring manager reads your resume, the ATS scans the document for specific job qualifications, technical skills, and educational thresholds.
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                An ATS resume checker evaluates how well automated parsers can read your document, highlights missing core keywords from the job description, and identifies formatting pitfalls (such as missing contact details or sparse content density) that cause applications to be filtered out prematurely.
+                An ATS resume checker evaluates how well automated parsers can read your document, highlights missing core keywords from the job description, and identifies text-based checks such as missing contact details or short extracted text. It does not check visual layout or reproduce employer filtering.
               </p>
             </div>
 
@@ -594,7 +594,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 <li><strong>Formatting &amp; Contact Safety (15%):</strong> Verifies legible email formatting, phone numbers, and sufficient text volume.</li>
               </ul>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                A score of 80%+ represents high keyword alignment, 60%–79% indicates moderate coverage, and below 60% highlights critical gaps needing tailoring.
+                These weights are a tool-specific heuristic, not employer thresholds. Enter your own selected skills for a direct matched-term percentage in any career. The retail example checks four terms and demonstrates 50% coverage; not a hiring prediction.
               </p>
             </div>
           </div>
@@ -612,7 +612,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 <li><strong>Step 2:</strong> Target job vacancy ka title aur full requirements description paste karein.</li>
                 <li><strong>Step 3:</strong> <strong>Scan ATS Match Compatibility</strong> button par tap karein.</li>
                 <li><strong>Step 4:</strong> Apna ATS score, <strong>Matched Keywords</strong>, aur <strong>Missing Keywords</strong> review karein.</li>
-                <li><strong>Step 5:</strong> Missing skills ko resume bullet points mein add karein aur <strong>Export ATS Match Report</strong> par click karein.</li>
+                <li><strong>Step 5:</strong> Sirf wohi skills resume mein add karein jo aap sach mein rakhte hain aur <strong>Export ATS Match Report</strong> par click karein.</li>
               </ul>
             </div>
 
@@ -624,7 +624,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 Your resume contains sensitive personally identifiable information (PII) including your full legal name, home address, personal phone number, email, and detailed employment record.
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Unlike commercial resume scanners that store your career history on remote cloud servers or sell candidate databases to third-party headhunters, <strong>Zubware ATS Resume Checker operates 100% locally inside your web browser</strong>. All PDF text parsing, keyword tokenization, and match calculations occur in device memory. No data is ever transmitted to Zubware servers.
+                <strong>Zubware ATS Resume Checker processes the resume text in your browser.</strong> All PDF text parsing, keyword tokenization, and match calculations occur in device memory. No data is ever transmitted to Zubware servers.
               </p>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { parseNameEntries, removeExactDuplicateEntries, removeEntryAt, uniformIndex, wheelTargetAngle, wheelIndexAtPointer } from '../../../lib/nameDraw';
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, RotateCcw, Trash2, Trophy, Sparkles, Check } from 'lucide-react';
 
@@ -17,16 +18,15 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
   );
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
   const [winner, setWinner] = useState<string | null>(null);
+  const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
   const [removeWinnerOnPick, setRemoveWinnerOnPick] = useState<boolean>(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const currentAngleRef = useRef<number>(0);
   const animationFrameRef = useRef<number | null>(null);
 
-  const items = itemsText
-    .split('\n')
-    .map(i => i.trim())
-    .filter(i => i.length > 0);
+  const items = parseNameEntries(itemsText);
 
   const drawWheel = (angle: number) => {
     const canvas = canvasRef.current;
@@ -102,8 +102,10 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
     drawWheel(currentAngleRef.current);
   }, [itemsText]);
 
+  useEffect(() => () => { if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current); }, []);
+
   const spinWheel = () => {
-    if (isSpinning || items.length < 2) {
+    if (animationFrameRef.current !== null || isSpinning || items.length < 2) {
       if (items.length < 2) onShowToast('Add at least 2 names to spin!');
       return;
     }
@@ -111,11 +113,11 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
     setIsSpinning(true);
     setWinner(null);
 
-    // Random spin target between 5 and 10 full rotations plus random slice
-    const extraRotations = 5 + Math.random() * 4;
-    const totalSpinAngle = extraRotations * 2 * Math.PI;
+    setWinnerIndex(null);
+    // Pick the entry before animation. Land the pointer in the selected slice's center.
+    const selectedIndex = uniformIndex(items.length);
     const startAngle = currentAngleRef.current;
-    const endAngle = startAngle + totalSpinAngle;
+    const endAngle = wheelTargetAngle(startAngle, selectedIndex, items.length);
 
     const startTime = performance.now();
     const duration = 4500; // 4.5 seconds spin duration
@@ -136,17 +138,16 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
       } else {
         setIsSpinning(false);
 
-        // Pointer is at the top (angle = 3*PI/2 or 270 deg)
-        const normalized = (2 * Math.PI - (currentAngle % (2 * Math.PI)) + (3 * Math.PI) / 2) % (2 * Math.PI);
-        const arc = (2 * Math.PI) / items.length;
-        const winnerIndex = Math.floor(normalized / arc) % items.length;
-        const chosen = items[winnerIndex];
-
+        animationFrameRef.current = null;
+        const selected = wheelIndexAtPointer(currentAngle, items.length);
+        const chosen = items[selected];
+        setWinnerIndex(removeWinnerOnPick ? null : selected);
+        setHistory(prev=>[...prev, chosen]);
         setWinner(chosen);
         onShowToast(`🎉 Winner: ${chosen}!`);
 
         if (removeWinnerOnPick) {
-          const updated = items.filter((_, idx) => idx !== winnerIndex);
+          const updated = removeEntryAt(items, selected);
           setItemsText(updated.join('\n'));
         }
       }
@@ -156,10 +157,10 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
   };
 
   const removeWinner = () => {
-    if (!winner) return;
-    const updated = items.filter(item => item !== winner);
+    if (!winner || winnerIndex === null) return;
+    const updated = removeEntryAt(items, winnerIndex);
     setItemsText(updated.join('\n'));
-    setWinner(null);
+    setWinner(null); setWinnerIndex(null);
     onShowToast(`Removed "${winner}" from the wheel.`);
   };
 
@@ -215,7 +216,7 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
               <span className="text-xs font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
                 <Trophy className="w-4 h-4 text-amber-500" /> Winner Selected!
               </span>
-              <div className="text-3xl font-black text-slate-900 dark:text-white">
+              <div aria-live="polite" className="text-3xl font-black text-slate-900 dark:text-white break-all">
                 {winner}
               </div>
               <div className="flex justify-center gap-2 pt-1">
@@ -226,6 +227,7 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
                   Spin Again
                 </button>
                 <button
+                  disabled={winnerIndex === null}
                   onClick={removeWinner}
                   className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs hover:bg-slate-300"
                 >
@@ -235,6 +237,7 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
             </div>
           )}
 
+          {history.length > 0 && <div className="glass-card p-4 rounded-xl"><h3 className="font-bold text-sm">Spin history ({history.length})</h3><ol className="list-decimal ml-5 text-sm max-h-32 overflow-y-auto">{history.map((name,i)=><li key={i}>{name}</li>)}</ol><button type="button" className="px-2 py-1 border rounded-lg mt-2 text-xs" onClick={()=>setHistory([])}>Clear history</button></div>}
           {/* Entries Form */}
           <div className="glass-card p-6 rounded-3xl space-y-4">
             <div className="flex justify-between items-center">
@@ -242,7 +245,7 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
                 Wheel Entries ({items.length})
               </span>
               <button
-                onClick={() => setItemsText('')}
+                disabled={isSpinning} onClick={() => { setItemsText(''); setWinner(null); setWinnerIndex(null); }}
                 className="text-xs text-rose-500 hover:text-rose-600 font-semibold"
               >
                 Clear
@@ -251,15 +254,18 @@ export const NamePickerWheelTool: React.FC<NamePickerWheelToolProps> = ({ onShow
 
             <textarea
               rows={7}
-              value={itemsText}
-              onChange={e => setItemsText(e.target.value)}
+              aria-label="Wheel entries" disabled={isSpinning} value={itemsText}
+              onChange={e => {setItemsText(e.target.value); setWinner(null); setWinnerIndex(null);}}
               placeholder="Enter one name per line..."
               className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-medium text-xs outline-none focus:ring-2 focus:ring-indigo-500"
             />
 
+            <button type="button" disabled={isSpinning} className="px-3 py-2 border rounded-xl text-xs" onClick={()=>{setItemsText(removeExactDuplicateEntries(items).join('\n'));setWinner(null);setWinnerIndex(null);}}>Remove duplicate lines</button>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Each line is a separate equally likely slice. Repeated names have more than one entry. Removal eliminates the selected entry, not all copies of that name.</p>
             <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
+                disabled={isSpinning}
                 checked={removeWinnerOnPick}
                 onChange={e => setRemoveWinnerOnPick(e.target.checked)}
                 className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"

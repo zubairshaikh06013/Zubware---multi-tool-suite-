@@ -1,3 +1,4 @@
+import { parseXml, formatXmlDocument } from '../../../lib/xmlFormatting';
 import { ShieldCheck as UiShieldCheck } from 'lucide-react';
 import React, { useState } from 'react';
 import { 
@@ -86,6 +87,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [stats, setStats] = useState<{ nodes: number; attributes: number; rootTag: string; depth: number } | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [previousXml, setPreviousXml] = useState<string | null>(null);
 
   const validateXml = (input: string) => {
     setXmlInput(input);
@@ -98,9 +100,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
     }
 
     try {
-      const parser = new DOMParser();
-      const dom = parser.parseFromString(input, 'application/xml');
-      const parserError = dom.querySelector('parsererror');
+      const {doc: dom,error: parserError} = parseXml(input);
 
       if (parserError) {
         setIsValid(false);
@@ -125,17 +125,8 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
         let attrCount = 0;
         let maxDepth = 0;
 
-        const calcDepth = (node: Element, depth: number) => {
-          if (depth > maxDepth) maxDepth = depth;
-          for (let i = 0; i < node.children.length; i++) {
-            calcDepth(node.children[i], depth + 1);
-          }
-        };
-
-        if (dom.documentElement) {
-          calcDepth(dom.documentElement, 1);
-        }
-
+        const pending: Array<[Element,number]> = dom.documentElement ? [[dom.documentElement,1]] : [];
+        while (pending.length) { const [node,depth] = pending.pop()!; maxDepth = Math.max(maxDepth,depth); for(const child of node.children) pending.push([child,depth+1]); }
         for (let i = 0; i < allElements.length; i++) {
           attrCount += allElements[i].attributes.length;
         }
@@ -155,50 +146,14 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
     }
   };
 
-  const formatXml = (spaces: number = 2) => {
-    if (!xmlInput.trim() || isValid === false) return;
+  const reformat = (kind: 'pretty' | 'compact') => {
+    if (!xmlInput.trim() || !isValid) return;
     try {
-      const PADDING = ' '.repeat(spaces);
-      const reg = /(>)(<)(\/*)/g;
-      let xml = xmlInput.replace(reg, '$1\r\n$2$3');
-      let pad = 0;
-      let formatted = '';
-      const lines = xml.split('\r\n');
-
-      lines.forEach((line) => {
-        let indent = 0;
-        if (line.match(/.+<\/\w[^>]*>$/)) {
-          indent = 0;
-        } else if (line.match(/^<\/\w/)) {
-          if (pad !== 0) pad -= 1;
-        } else if (line.match(/^<\w[^>]*[^\/]>.*$/)) {
-          indent = 1;
-        } else {
-          indent = 0;
-        }
-
-        formatted += PADDING.repeat(pad) + line + '\r\n';
-        pad += indent;
-      });
-
-      const cleaned = formatted.trim();
-      setXmlInput(cleaned);
-      validateXml(cleaned);
-      onShowToast(`Formatted XML with ${spaces} spaces indentation!`);
-    } catch {
-      onShowToast('Could not format XML.');
-    }
-  };
-
-  const minifyXml = () => {
-    if (!xmlInput.trim()) return;
-    const minified = xmlInput
-      .replace(/>[\r\n\t ]+</g, '><')
-      .replace(/[\r\n\t ]+/g, ' ')
-      .trim();
-    setXmlInput(minified);
-    validateXml(minified);
-    onShowToast('Minified XML into single compact stream!');
+      const transformed = formatXmlDocument(xmlInput, kind);
+      setPreviousXml(xmlInput);
+      validateXml(transformed);
+      onShowToast(kind === 'pretty' ? 'Formatted XML' : 'Compacted XML');
+    } catch (err) { onShowToast(err instanceof Error ? err.message : 'Could not format XML.'); }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -208,15 +163,15 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
     reader.onload = (event) => {
       const content = event.target?.result as string;
       if (content) {
-        validateXml(content);
+        setPreviousXml(null); validateXml(content);
         onShowToast(`Uploaded ${file.name}!`);
       }
     };
     reader.readAsText(file);
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(xmlInput);
+  const copyToClipboard = async () => {
+    try { await navigator.clipboard.writeText(xmlInput); } catch { onShowToast("Clipboard unavailable. Select the XML manually."); return; }
     setCopied(true);
     onShowToast('Copied XML to clipboard!');
     setTimeout(() => setCopied(false), 2000);
@@ -265,7 +220,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
           {SAMPLE_XML_PRESETS.map((sample) => (
             <button
               key={sample.name}
-              onClick={() => validateXml(sample.code)}
+              onClick={() => {setPreviousXml(null);validateXml(sample.code);}}
               className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition-all"
             >
               {sample.name}
@@ -281,7 +236,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
           </label>
 
           <button
-            onClick={() => formatXml(2)}
+            onClick={() => reformat('pretty')}
             disabled={!isValid}
             className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all"
           >
@@ -290,7 +245,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
           </button>
 
           <button
-            onClick={minifyXml}
+            onClick={() => reformat('compact')}
             disabled={!isValid}
             className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 disabled:opacity-50 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
           >
@@ -315,7 +270,7 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
           </button>
 
           <button
-            onClick={() => validateXml('')}
+            onClick={() => {setPreviousXml(null);validateXml('');}}
             className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition-colors"
             title="Clear Editor"
           >
@@ -326,9 +281,12 @@ export const XmlValidatorTool: React.FC<XmlValidatorToolProps> = ({ onShowToast 
 
       {/* Editor & Stats */}
       <div className="space-y-4">
+        <p className="text-sm text-slate-600 dark:text-slate-300">This checks XML syntax, not an XSD schema. Format and Minify may change inter-element whitespace and serialization; mixed text, CDATA and xml:space="preserve" content are kept. Do not reformat digitally signed XML. Keep the original if whitespace is significant.</p>
+        {previousXml !== null && <button type="button" className="px-3 py-2 border rounded-xl text-sm" onClick={()=>{validateXml(previousXml);setPreviousXml(null);}}>Undo last format</button>}
         <textarea
+          aria-label="XML input"
           value={xmlInput}
-          onChange={(e) => validateXml(e.target.value)}
+          onChange={(e) => {setPreviousXml(null); validateXml(e.target.value);}}
           placeholder="Paste or upload XML document markup here..."
           rows={14}
           className={`w-full p-4 rounded-3xl bg-slate-950 font-mono text-xs leading-relaxed outline-none border transition-all ${

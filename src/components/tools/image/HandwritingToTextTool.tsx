@@ -11,6 +11,8 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
   const [extractedText, setExtractedText] = useState<string>('');
   const [copied, setCopied] = useState(false);
   const [contrastBoost, setContrastBoost] = useState<boolean>(true);
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Canvas drawing refs
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -85,24 +87,29 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
   };
 
   const handleFileUpload = (file: File) => {
+    if (loading) return;
     if (!file.type.startsWith('image/')) {
       onShowToast('Please upload an image file');
       return;
     }
+    if (file.size > 15 * 1024 * 1024) { setError('Choose an image under 15 MB.'); return; }
     const reader = new FileReader();
     reader.onload = (e) => {
-      setImageSrc(e.target?.result as string);
+      setImageSrc(e.target?.result as string); setExtractedText(''); setConfidence(null); setError(null);
     };
+    reader.onerror = () => setError('Could not read the image. Try PNG or JPG.');
     reader.readAsDataURL(file);
   };
 
   // Preprocess image to enhance handwriting contrast (binarization / high contrast)
   const preprocessImage = async (dataUrl: string): Promise<string> => {
-    if (!contrastBoost) return dataUrl;
-
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const img = new Image();
+      img.onerror = () => reject(new Error('Could not decode the image. Try PNG or JPG.'));
       img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 24_000_000) { reject(new Error('Image exceeds the 24 megapixel safety limit. Resize it first.')); return; }
+        if (!contrastBoost) { resolve(dataUrl); return; }
+        try {
         const offscreen = document.createElement('canvas');
         offscreen.width = img.width;
         offscreen.height = img.height;
@@ -112,6 +119,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
           return;
         }
 
+        ctx.fillStyle = '#ffffff';ctx.fillRect(0,0,offscreen.width,offscreen.height);
         ctx.drawImage(img, 0, 0);
         const imgData = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
         const d = imgData.data;
@@ -127,6 +135,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
         }
         ctx.putImageData(imgData, 0, 0);
         resolve(offscreen.toDataURL('image/png'));
+        } catch(e) { reject(e); }
       };
       img.src = dataUrl;
     });
@@ -142,15 +151,22 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
       sourceDataUrl = imageSrc;
     }
 
-    setLoading(true);
+    if (loading) return;
+    setLoading(true); setError(null); setConfidence(null); setExtractedText('');
     setProgress(0);
     setStatusText('Enhancing handwriting contrast...');
 
+    let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
     try {
       const processed = await preprocessImage(sourceDataUrl);
 
       setStatusText('Initializing recognition model...');
-      const worker = await createWorker('eng', 1, {
+      const assets = new URL('/ocr-engine/7.0.0/', window.location.origin).href;
+      worker = await createWorker('eng', 1, {
+        workerPath: assets + 'worker.min.js',
+        workerBlobURL: false,
+        corePath: assets + 'tesseract-core-lstm.wasm.js',
+        langPath: assets,
         logger: (m) => {
           if (m.status === 'recognizing text') {
             setProgress(Math.round(m.progress * 100));
@@ -161,19 +177,27 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
 
       const ret = await worker.recognize(processed);
       setExtractedText(ret.data.text);
-      await worker.terminate();
-      onShowToast('Handwriting converted to digital text!');
+      setConfidence(Number.isFinite(ret.data.confidence) ? Math.round(ret.data.confidence) : null);
+      if (!ret.data.text.trim()) {setError('No text recognized. Try larger, clearer English print or disable contrast boost.');}
+      else onShowToast('OCR complete. Review the text for mistakes.');
     } catch (err: unknown) {
-      console.error(err);
-      onShowToast('Could not recognize handwriting. Try writing more clearly.');
+      setError(err instanceof Error ? err.message : 'Could not recognize handwriting. Try writing more clearly.');
+      onShowToast('Could not complete OCR. Check the error message.');
     } finally {
+      if (worker) { try { await worker.terminate(); } catch {} }
       setLoading(false);
     }
   };
 
-  const handleCopy = () => {
+  const usePrintedSample = () => {
+    const sample=document.createElement('canvas'); sample.width=720; sample.height=260; const ctx=sample.getContext('2d'); if(!ctx)return;
+    ctx.fillStyle='white';ctx.fillRect(0,0,sample.width,sample.height);ctx.fillStyle='#111';ctx.font='bold 46px Arial, sans-serif';ctx.fillText('MEETING NOTES',36,85);ctx.font='32px Arial, sans-serif';ctx.fillText('Review the sample text.',36,153);ctx.fillText('Next steps: read and check.',36,210);
+    setMode('upload');setImageSrc(sample.toDataURL('image/png'));setExtractedText('');setConfidence(null);setError(null);
+  };
+
+  const handleCopy = async () => {
     if (!extractedText) return;
-    navigator.clipboard.writeText(extractedText);
+    try { await navigator.clipboard.writeText(extractedText); } catch { onShowToast('Could not copy. Select the output manually.'); return; }
     setCopied(true);
     onShowToast('Copied text!');
     setTimeout(() => setCopied(false), 2000);
@@ -206,10 +230,13 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
         </div>
       </div>
 
+      <p className="text-sm text-slate-600 dark:text-slate-300">English OCR works best with clear, separated block letters. Cursive and faint writing can be inaccurate; it cannot reliably interpret medical notes or math. The recognition model downloads from Zubware on first use; your image is processed locally.</p>
+      <button type="button" disabled={loading} className="px-3 py-2 border rounded-xl text-sm font-semibold" onClick={usePrintedSample}>Try printed OCR test sample</button>
+      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       {/* Mode Switcher */}
       <div className="flex rounded-2xl bg-slate-100 dark:bg-slate-900 p-1.5 border border-slate-200 dark:border-slate-800 max-w-sm">
         <button
-          onClick={() => setMode('draw')}
+          disabled={loading} onClick={() => {setMode('draw');setConfidence(null);setExtractedText('');setError(null);}}
           className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             mode === 'draw' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
@@ -217,7 +244,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
           <PenTool className="w-3.5 h-3.5" /> Draw on Pad
         </button>
         <button
-          onClick={() => setMode('upload')}
+          disabled={loading} onClick={() => {setMode('upload');setConfidence(null);setExtractedText('');setError(null);}}
           className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
             mode === 'upload' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
@@ -248,7 +275,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
                 </div>
 
                 <button
-                  onClick={clearCanvas}
+                  disabled={loading} onClick={()=>{clearCanvas();setConfidence(null);setExtractedText('');}}
                   className="px-3 py-1.5 text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded-xl transition-all cursor-pointer flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Clear Canvas
@@ -278,7 +305,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
                 e.preventDefault();
                 if (e.dataTransfer.files?.[0]) handleFileUpload(e.dataTransfer.files[0]);
               }}
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {if(!loading)fileInputRef.current?.click()}}
               className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 rounded-3xl p-6 text-center cursor-pointer transition-all bg-slate-50/50 dark:bg-slate-900/50 flex flex-col items-center justify-center min-h-[320px]"
             >
               <input
@@ -286,7 +313,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
                 ref={fileInputRef}
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
+                disabled={loading} onChange={(e) => {const file=e.target.files?.[0]; if(file)handleFileUpload(file);}}
               />
 
               {imageSrc ? (
@@ -323,7 +350,7 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
                 onChange={(e) => setContrastBoost(e.target.checked)}
                 className="rounded text-indigo-600 focus:ring-indigo-500"
               />
-              <span>High Contrast Ink Optimization (Improves Accuracy)</span>
+              <span>High Contrast (try it on or off)</span>
             </label>
 
             <button
@@ -372,8 +399,9 @@ export function HandwritingToTextTool({ onShowToast }: { onShowToast: (msg: stri
             </span>
           </div>
 
+          {confidence !== null && <p className="text-sm text-slate-600 dark:text-slate-300">Engine confidence: {confidence}% (estimate, not measured transcription accuracy). Check against the original image.</p>}
           <textarea
-            rows={14}
+            aria-label="OCR output" rows={14}
             value={extractedText}
             onChange={(e) => setExtractedText(e.target.value)}
             placeholder="Converted text will appear here. For best results, write clearly with good spacing between letters..."

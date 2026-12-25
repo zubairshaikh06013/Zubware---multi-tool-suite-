@@ -753,7 +753,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               What Does an ATS Resume Score Mean?
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Your overall ATS Match Score (0–100%) represents a multi-pillar calculation: Hard Technical Skills (45%), Title &amp; Experience Alignment (25%), Soft Skills &amp; Leadership (15%), and Contact &amp; Formatting Safety (15%). Achieving 80%+ indicates strong keyword alignment with the job description.
+              Your overall ATS Match Score (0–100%) represents a multi-pillar calculation: Hard Technical Skills (45%), Title &amp; Experience Alignment (25%), Soft Skills &amp; Leadership (15%), and Contact &amp; Formatting Safety (15%). The weights are a tool-specific heuristic, not employer thresholds. Enter selected skills to calculate direct text coverage for any role. The retail example matches two of four selected terms (50%), not a hiring prediction.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -769,7 +769,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               100% Client-Side Privacy (Zero Server Storage)
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Your resume contains confidential contact details, phone numbers, and career history. Unlike third-party resume platforms that upload your documents to cloud databases, Zubware executes all PDF text extraction, parsing, and scoring 100% locally in your device browser with zero server uploads.
+              Your resume contains confidential contact details, phone numbers, and career history. Zubware executes all PDF text extraction, parsing, and scoring 100% locally in your device browser with zero server uploads.
             </p>
           </div>
         </div>
@@ -2336,7 +2336,7 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
         priority: '0.8',
         changefreq: 'weekly',
         // Actual substantial content update, not the build time.
-        lastmod: tool.id === 'gemini-watermark-remover' ? '2026-12-25' : undefined,
+        lastmod: new Set(['gemini-watermark-remover','age-calculator','currency-calculator','random-letter-generator','qr-code-decoder','text-reverser','csv-to-json','crop-image','youtube-title-generator','ats-resume-checker','xml-validator','random-name-picker','name-picker-wheel','handwriting-to-text']).has(tool.id) ? '2026-12-25' : undefined,
       });
     }
   }

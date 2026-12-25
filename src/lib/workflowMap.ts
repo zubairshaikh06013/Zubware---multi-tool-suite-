@@ -130,6 +130,9 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   // QR, Security & Productivity Clusters
   'qr-generator': ['qr-code-decoder', 'qr-code-safety-checker', 'qr-business-card-generator', 'barcode-generator'],
   'barcode-generator': ['qr-generator', 'barcode-scanner', 'qr-business-card-generator'],
+  'random-name-picker': ['name-picker-wheel', 'random-letter-generator', 'random-number-generator'],
+  'name-picker-wheel': ['random-name-picker', 'random-letter-generator', 'random-number-generator'],
+  'xml-validator': ['xml-formatter', 'xml-to-json', 'json-validator'],
   'qr-code-decoder': ['qr-generator', 'barcode-scanner', 'barcode-generator', 'qr-code-safety-checker'],
   'barcode-scanner': ['barcode-generator', 'qr-code-decoder'],
   'random-password-generator': ['password-strength-checker', 'hash-generator', 'passphrase-generator', 'text-encrypt-decrypt'],

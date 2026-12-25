@@ -2374,15 +2374,15 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Enter Target Job Title & Description",
-        "desc": "Paste the full job listing, required qualifications, and key responsibilities for the target role you want to apply for."
+        "desc": "Paste the job listing and title. Optionally enter up to 50 selected skills separated by comma or line: this works for any career."
       },
       {
         "title": "Run the ATS Match Scan",
-        "desc": "Click 'Scan ATS Match Compatibility' to analyze keyword frequency, technical skills, soft skills, title alignment, and contact information completeness."
+        "desc": "Click 'Scan ATS Match Compatibility' to compare text. With selected skills, the primary score is matched selected terms divided by total selected terms. Otherwise the built-in software-focused heuristic applies."
       },
       {
         "title": "Review Missing Keywords & Export Report",
-        "desc": "Inspect your overall ATS match score, review matched vs missing keywords, implement tailoring recommendations, and download a PDF match report or copy the summary."
+        "desc": "Inspect your overall ATS match score, review matched vs missing keywords, review truthful wording suggestions, and download a PDF match report or copy the summary."
       }
     ],
     "faq": [
@@ -2394,7 +2394,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "What does the ATS resume score mean?",
-        "answer": "The ATS match score (0-100%) represents the mathematical alignment between your resume and the target job description. It is calculated from four dimensions: Technical Skills Match (45%), Title & Experience Alignment (25%), Soft Skills & Competencies (15%), and Formatting & Contact Safety (15%). This is a tool-specific heuristic, not an employer score or a validated hiring threshold. Its built-in skill list focuses on software roles, so results may be less useful for other careers."
+        "answer": "The ATS match score (0-100%) represents the mathematical alignment between your resume and the target job description. Without selected skills it is calculated from four dimensions: Technical Skills Match (45%), Title & Experience Alignment (25%), Soft Skills & Competencies (15%), and Formatting & Contact Safety (15%). This is a tool-specific heuristic, not an employer score or a validated hiring threshold. Its built-in skill list focuses on software roles. For any role, enter your own selected terms; the main result then reports literal coverage, not the four-part estimate."
       },
       {
         "question": "How do I check if my resume is ATS friendly?",
@@ -5147,7 +5147,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "How does the validator report syntax errors?",
-        "answer": "It uses the browser's native DOMParser engine to return the exact line number, column, and description of the invalid token."
+        "answer": "It uses the browser's native DOMParser engine to report a parser message, often with a line number depending on the browser."
       },
       {
         "question": "Does it check for illegal unescaped characters like < and &?",
@@ -5155,11 +5155,11 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Can I validate XML sitemaps and RSS feeds?",
-        "answer": "Yes. You can paste XML sitemaps or RSS feeds to confirm they are error-free before publishing."
+        "answer": "Yes. You can paste XML sitemaps or RSS feeds to check XML syntax; this does not validate sitemap or RSS-specific requirements or XSD schemas."
       },
       {
         "question": "Is my XML content private?",
-        "answer": "Yes. Validation executes entirely in your browser session with zero server tracking."
+        "answer": "Yes. Validation executes in your browser without uploading XML input to Zubware servers."
       }
     ]
   },
@@ -9657,25 +9657,25 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
     "howTo": [
       {
         "title": "Enter Candidate Names",
-        "desc": "Type or paste participant names into the list area (one name per line or separated by commas)."
+        "desc": "Type or paste participant names into the list area (one entry per line)."
       },
       {
         "title": "Configure Draw Settings",
-        "desc": "Choose whether to remove picked names from subsequent draws, set animation duration, and select winner count."
+        "desc": "Choose whether to remove picked names from subsequent draws, or remove exact duplicate lines before drawing. Each remaining line represents one chance."
       },
       {
         "title": "Pick Winner & View History",
-        "desc": "Click Pick Name to launch the randomized draw animation and reveal the winner."
+        "desc": "Click Pick a Name to launch the randomized draw animation and reveal the winner."
       }
     ],
     "faq": [
       {
         "question": "How is the winner selected to ensure fairness?",
-        "answer": "Winner selection uses the Web Crypto API (crypto.getRandomValues) to select a mathematically unbiased index across the participant pool."
+        "answer": "The final index uses Web Crypto random values with rejection sampling. Each line is an equally likely entry; duplicates count as additional entries. This is a casual draw, not an independently audited process."
       },
       {
         "question": "Can I remove winners so they cannot be selected twice?",
-        "answer": "Yes. Enabling the 'Remove Winner on Draw' toggle eliminates picked participants from subsequent rounds."
+        "answer": "Yes. Enabling the 'Remove Winner on Draw' toggle removes one selected entry from subsequent rounds. Remove duplicate names before drawing for one chance per exact name."
       },
       {
         "question": "Can I import a large list of names from a spreadsheet?",
@@ -9683,7 +9683,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Is there a draw history log?",
-        "answer": "Yes. A chronological winner log records each successful pick along with timestamps during your session."
+        "answer": "Yes. A chronological winner log records each successful pick in this session; use Copy Draw History to copy the ordered results."
       },
       {
         "question": "Are participant names stored or sent to a server?",
@@ -9885,17 +9885,17 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Click to Spin the Wheel",
-        "desc": "Click Spin to initiate the spinning animation and listen to the ticking indicator."
+        "desc": "Click Spin Wheel to animate the selection. No sound playback is required."
       },
       {
         "title": "Celebrate and Select Next Winner",
-        "desc": "View the winning selection in the celebration pop-up, with the option to remove the winner before spinning again."
+        "desc": "View the winning selection in the winner panel, with the option to remove the winner before spinning again."
       }
     ],
     "faq": [
       {
         "question": "How does the name picker wheel select a winner fairly?",
-        "answer": "When you click Spin, the tool generates a random rotational angle with physics-based deceleration. Every slice has an equal chance proportional to its size."
+        "answer": "A Web Crypto random index selects one entry with equal probability, and the animation stops the pointer in that slice. Each nonempty line is one entry; duplicates add entries."
       },
       {
         "question": "Can I paste a long list of students or raffle entries at once?",
@@ -9903,11 +9903,11 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Can I eliminate winners after each round so they cannot win twice?",
-        "answer": "Yes. Enable the \"Remove Winner\" setting, and the selected person will be taken off the wheel for subsequent spins."
+        "answer": "Yes. Enable the \"Remove Winner\" setting, and the selected entry is removed. Other copies of the same name stay unless you remove duplicate lines first."
       },
       {
         "question": "Is there a limit on how many names I can put on the wheel?",
-        "answer": "You can comfortably add dozens of names; the wheel dynamically adjusts slice angles and label typography."
+        "answer": "You can comfortably add dozens of names; the wheel adjusts slice angles. Long labels may be truncated and dense slices difficult to read; use Random Name Picker for long lists."
       }
     ]
   },
@@ -12519,15 +12519,15 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Adjust Adaptive Contrast & Ink Sharpness",
-        "desc": "Fine-tune the contrast boost slider to darken faint pencil or pen strokes and brighten background paper, eliminating shadows and notebook ruled lines."
+        "desc": "Try the High Contrast checkbox on or off. It thresholds the image; faint writing and shadows may worsen rather than improve."
       },
       {
         "title": "Run Client-Side Neural Network OCR",
-        "desc": "Click Extract Handwritten Text to initialize the browser-based Tesseract.js neural recognition engine with real-time progress tracking."
+        "desc": "Click Convert Handwriting to Text to initialize the browser-based Tesseract.js English OCR engine with progress tracking. Recognition files are served by Zubware and downloaded on first use."
       },
       {
         "title": "Review Confidence Score & Edit Transcription",
-        "desc": "Inspect the overall confidence percentage rating and polish transcribed text inside the built-in rich editor."
+        "desc": "Inspect engine confidence if available and correct the output in the plain-text editor. Confidence is not measured transcription accuracy."
       },
       {
         "title": "Copy Clean Text or Download TXT File",
@@ -12540,16 +12540,16 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
         "answer": "Neatly printed handwriting or semi-cursive script with clear spacing between letters produces the highest recognition accuracy. Writing with high-contrast dark blue or black ink on unlined or light-grid paper yields substantially better results than faint pencil on heavily ruled sheets."
       },
       {
-        "question": "How does the adaptive contrast boost slider improve handwriting recognition?",
-        "answer": "Handwritten notes on smartphone camera photos often have uneven shadows, yellowish room lighting, and faint pencil strokes. The contrast slider binarizes the image, darkening the ink strokes while pushing the paper background to pure white, giving the OCR engine crisp letter contours."
+        "question": "How does the adaptive High Contrast option improve handwriting recognition?",
+        "answer": "Handwritten notes on smartphone camera photos often have uneven shadows, yellowish room lighting, and faint pencil strokes. The High Contrast option converts pixels to black or white; try both settings because shadows and faint handwriting can produce worse results."
       },
       {
         "question": "Can I draw notes or math equations directly on screen using an iPad or stylus?",
-        "answer": "Yes. Switch to Draw Canvas mode to handwrite notes, diagrams, numbers, or letters directly on your screen using an Apple Pencil, Samsung S-Pen, touchscreen finger, or mouse."
+        "answer": "Yes. Switch to Draw Canvas mode to write English letters or numbers; the tool does not reliably interpret equations or diagrams directly on your screen using an Apple Pencil, Samsung S-Pen, touchscreen finger, or mouse."
       },
       {
         "question": "Does handwriting OCR work on cursive and script handwriting?",
-        "answer": "Yes. The Tesseract.js LSTM neural network model recognizes connected cursive strokes; however, extremely stylized signatures, shorthand, or overlapping doctor scripts may require minor manual review in the built-in editor."
+        "answer": "Cursive and connected handwriting can be inaccurate. The English model is best with clear separated print; it is not a reliable medical-note, signature, or shorthand reader. Always review the transcription."
       },
       {
         "question": "Can I edit the transcribed text before copying or downloading it?",
@@ -12557,7 +12557,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "What is the OCR confidence score and how is it calculated?",
-        "answer": "The confidence score (0%–100%) represents the statistical certainty of the neural network across all identified words in the document, giving you an immediate gauge of transcription quality."
+        "answer": "The OCR engine reports an estimated confidence value. It is not a measured percentage of correct words and must not replace reviewing the original."
       },
       {
         "question": "Are my private notebook pages, meeting notes, or journal entries uploaded to the cloud?",

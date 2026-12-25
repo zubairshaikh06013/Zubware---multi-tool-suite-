@@ -51,3 +51,8 @@
 /tools/gemini-star-remover.html
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex, nofollow
+
+# Pages redirects extension-bearing HTML routes to extensionless URLs.
+/tools/gemini-star-remover
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex, nofollow

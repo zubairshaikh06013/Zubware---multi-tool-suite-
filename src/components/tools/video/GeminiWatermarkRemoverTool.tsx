@@ -26,6 +26,8 @@ import {
   type VideoRemovalResult,
 } from '../../../lib/video/geminiVideoProcessor';
 
+import { GeminiImageRemoverTool } from './GeminiImageRemoverTool';
+
 type ActiveTab = 'image' | 'video';
 
 interface VideoMetaState {
@@ -92,118 +94,6 @@ export function GeminiWatermarkRemoverTool({
     }
     return 'image';
   });
-
-  // Keep the supplied HTML byte-for-byte intact. File selection happens in
-  // the top-level document so Android Chrome and in-app browsers do not need
-  // to open a file chooser from an iframe.
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const iframeResizeRef = useRef<ResizeObserver | null>(null);
-  const [iframeHeight, setIframeHeight] = useState(320);
-  const [imageReady, setImageReady] = useState(false);
-  const [imageBusy, setImageBusy] = useState(false);
-
-  const getImageEngine = useCallback(() => {
-    const frameWindow = iframeRef.current?.contentWindow as (Window & {
-      addFiles?: (files: File[]) => Promise<void>;
-    }) | null;
-    return frameWindow && typeof frameWindow.addFiles === 'function'
-      ? frameWindow : null;
-  }, []);
-
-  const syncIframeThemeAndHeight = useCallback(() => {
-    try {
-      const doc = iframeRef.current?.contentDocument;
-      if (!doc?.documentElement) return;
-      doc.documentElement.setAttribute('data-theme',
-        document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-      const main = doc.querySelector('main');
-      // Measure the actual content instead of document.scrollHeight, which
-      // includes the iframe's own viewport and can grow on every resize.
-      const height = main?.getBoundingClientRect().height || 0;
-      if (height > 0) setIframeHeight(Math.max(180, Math.ceil(height + 8)));
-    } catch {
-      // The standalone link remains usable if the embedded page is blocked.
-    }
-  }, []);
-
-  useEffect(() => {
-    const observer = new MutationObserver(syncIframeThemeAndHeight);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => {
-      observer.disconnect();
-      iframeResizeRef.current?.disconnect();
-    };
-  }, [syncIframeThemeAndHeight]);
-
-  const handleIframeLoad = useCallback(() => {
-    iframeResizeRef.current?.disconnect();
-    try {
-      const doc = iframeRef.current?.contentDocument;
-      const engine = getImageEngine();
-      setImageReady(Boolean(engine));
-      if (!doc?.body || !engine) return;
-      // Hide the duplicate heading and old iframe-only picker in embedded
-      // mode. The original standalone document and its source stay unchanged.
-      for (const selector of ['main > h1', 'main > .lede', '#drop']) {
-        const element = doc.querySelector<HTMLElement>(selector);
-        if (element) element.hidden = true;
-      }
-      const main = doc.querySelector<HTMLElement>('main');
-      if (main) {
-        main.style.paddingTop = '12px';
-        main.style.paddingBottom = '16px';
-        const ro = new ResizeObserver(syncIframeThemeAndHeight);
-        ro.observe(main);
-        iframeResizeRef.current = ro;
-      }
-      syncIframeThemeAndHeight();
-    } catch {
-      setImageReady(false);
-      // A standalone fallback is always shown below.
-    }
-  }, [getImageEngine, syncIframeThemeAndHeight]);
-
-  useEffect(() => {
-    if (activeTab === 'image') {
-      const frame = requestAnimationFrame(syncIframeThemeAndHeight);
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [activeTab, syncIframeThemeAndHeight]);
-
-  const handleImageFiles = async (selected: File[]) => {
-    if (imageBusy || !selected.length) return;
-    const engine = getImageEngine();
-    if (!engine?.addFiles) {
-      onShowToast('Image tool is still loading. Try again or open the standalone tool below.');
-      return;
-    }
-    // Some Android providers omit the MIME type. Supply it from the
-    // supported filename extension so the original engine accepts the file.
-    const imageTypes: Record<string, string> = {
-      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
-    };
-    const files = selected.flatMap(file => {
-      const ext = file.name.split('.').pop()?.toLowerCase() || '';
-      const type = imageTypes[ext];
-      if (file.type.startsWith('image/')) return [file];
-      return type ? [new File([file], file.name, { type })] : [];
-    });
-    if (!files.length) {
-      onShowToast('Choose a PNG, JPG or WebP photo.');
-      return;
-    }
-    setImageBusy(true);
-    try {
-      // The supplied HTML exposes addFiles as a classic-script function.
-      // Pass File objects directly, not URLs or network uploads.
-      await engine.addFiles(files);
-      syncIframeThemeAndHeight();
-    } catch {
-      onShowToast('Could not open the photos. Try the standalone image tool below.');
-    } finally {
-      setImageBusy(false);
-    }
-  };
 
   // --- Video Tab State ---
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -392,7 +282,7 @@ export function GeminiWatermarkRemoverTool({
 
   const handleVideoFile = (file: File) => {
     if (isProcessing) return;
-    if (!file.type.startsWith('video/')) {
+    if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
       onShowToast('Please select a video file (MP4, WebM, or MOV).');
       return;
     }
@@ -534,62 +424,9 @@ export function GeminiWatermarkRemoverTool({
         </button>
       </div>
 
-      {/* TAB 1: IMAGE WATERMARK REMOVER (Unmodified original HTML preserved verbatim) */}
-      <div
-        role="tabpanel"
-        aria-label="Image Watermark Remover"
-        className={activeTab === 'image' ? 'block space-y-3' : 'hidden'}
-      >
-        <label
-          className="relative flex min-h-[112px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/60 px-4 py-5 text-center focus-within:ring-2 focus-within:ring-amber-500 dark:bg-amber-950/20"
-          onDragOver={event => event.preventDefault()}
-          onDrop={event => {
-            event.preventDefault();
-            void handleImageFiles(Array.from(event.dataTransfer.files));
-          }}
-        >
-          <input
-            id="gemini-image-file-input"
-            type="file"
-            aria-label="Choose photos"
-            accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
-            multiple
-            disabled={!imageReady || imageBusy}
-            className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait"
-            onChange={event => {
-              const files = Array.from(event.currentTarget.files || []);
-              event.currentTarget.value = '';
-              void handleImageFiles(files);
-            }}
-          />
-          <Upload className="h-6 w-6 text-amber-600" />
-          <span className="font-bold text-slate-900 dark:text-white">
-            {imageBusy ? 'Processing photos…' : imageReady ? 'Choose photos' : 'Loading image tool…'}
-          </span>
-          <span className="text-xs text-slate-600 dark:text-slate-300">PNG, JPG, WebP · select one or many</span>
-        </label>
-        <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-[#EDF0F5] dark:bg-[#121826] shadow-xs">
-          <iframe
-            ref={iframeRef}
-            src="/tools/gemini-star-remover.html"
-            title="Gemini Star Remover — Image Watermark Remover"
-            onLoad={handleIframeLoad}
-            style={{ height: `${iframeHeight}px` }}
-            className="w-full border-0 block transition-[height] duration-200"
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1">
-          <span>Original single-file image remover preserved unmodified for lossless PNG &amp; batch ZIP export.</span>
-          <a
-            href="/tools/gemini-star-remover.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-          >
-            <span>Open standalone image tool</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
+      {/* Native image tab; original standalone HTML remains unchanged. */}
+      <div role="tabpanel" aria-label="Image Watermark Remover" className={activeTab === 'image' ? 'block' : 'hidden'}>
+        <GeminiImageRemoverTool onShowToast={onShowToast} />
       </div>
 
       {/* TAB 2: VIDEO WATERMARK REMOVER (Reuses Exact Reverse Alpha Blending Engine) */}
@@ -622,18 +459,19 @@ export function GeminiWatermarkRemoverTool({
           <input
             id="gemini-video-file-input"
             type="file"
-            accept="video/mp4,video/webm,video/quicktime,video/*"
+            accept="video/*"
             disabled={isProcessing}
             onChange={e => {
               const f = e.target.files?.[0];
               e.target.value = '';
               if (f) handleVideoFile(f);
             }}
-            className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-wait"
+            aria-label="Select a video"
+            className="block w-full min-h-[48px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100 cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:font-semibold file:text-white"
           />
           <label
             htmlFor="gemini-video-file-input"
-            className="cursor-pointer flex flex-col items-center gap-3"
+            className="mt-3 cursor-pointer flex flex-col items-center gap-3"
           >
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <Upload className="w-6 h-6" />

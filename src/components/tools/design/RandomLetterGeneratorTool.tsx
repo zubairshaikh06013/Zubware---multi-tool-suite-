@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ALPHABETS, randomLetters } from '../../../lib/priorityToolLogic';
 import { Shuffle, Copy, Check, Sparkles, RotateCcw } from 'lucide-react';
 
 interface RandomLetterGeneratorToolProps {
@@ -15,58 +16,23 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
-  const getAlphabet = () => {
-    const vowels = 'AEIOU';
-    const consonants = 'BCDFGHJKLMNPQRSTVWXYZ';
-
-    let pool = '';
-    if (filterType === 'vowels') pool = vowels;
-    else if (filterType === 'consonants') pool = consonants;
-    else pool = vowels + consonants;
-
-    return pool;
+  const maxQuantity = allowDuplicates ? 100 : ALPHABETS[filterType].length;
+  const applyPreset = (filter: 'all' | 'vowels' | 'consonants', count: number, duplicates: boolean) => {
+    setFilterType(filter); setQuantity(count); setAllowDuplicates(duplicates);
+    setCaseType('upper'); setDelimiter(' ');
+    setGeneratedLetters(randomLetters(filter, 'upper', count, duplicates));
   };
-
   const generate = () => {
-    setIsGenerating(true);
-
-    setTimeout(() => {
-      const pool = getAlphabet();
-      const chars = pool.split('');
-      const results: string[] = [];
-
-      const targetCount = allowDuplicates ? quantity : Math.min(quantity, chars.length);
-
-      if (allowDuplicates) {
-        for (let i = 0; i < targetCount; i++) {
-          const char = chars[Math.floor(Math.random() * chars.length)];
-          results.push(formatChar(char));
-        }
-      } else {
-        const available = [...chars];
-        for (let i = 0; i < targetCount; i++) {
-          const randIdx = Math.floor(Math.random() * available.length);
-          results.push(formatChar(available[randIdx]));
-          available.splice(randIdx, 1);
-        }
-      }
-
-      setGeneratedLetters(results);
-      setIsGenerating(false);
-      onShowToast(`Generated ${results.length} random letters!`);
-    }, 200);
-  };
-
-  const formatChar = (char: string) => {
-    if (caseType === 'upper') return char.toUpperCase();
-    if (caseType === 'lower') return char.toLowerCase();
-    return Math.random() < 0.5 ? char.toUpperCase() : char.toLowerCase();
+    const results = randomLetters(filterType, caseType, quantity, allowDuplicates);
+    setGeneratedLetters(results);
+    setIsGenerating(false);
+    onShowToast(`Generated ${results.length} random letters!`);
   };
 
   const outputString = generatedLetters.join(delimiter);
 
-  const copyOutput = () => {
-    navigator.clipboard.writeText(outputString);
+  const copyOutput = async () => {
+    try { await navigator.clipboard.writeText(outputString); } catch { onShowToast("Could not copy. Select the output manually."); return; }
     setCopied(true);
     onShowToast('Copied letters to clipboard!');
     setTimeout(() => setCopied(false), 2000);
@@ -122,6 +88,18 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2 items-center">
+        <span className="text-sm font-semibold">Try a draw:</span>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => applyPreset('all', 1, false)}>One letter</button>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => applyPreset('vowels', 5, false)}>All 5 vowels</button>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => applyPreset('all', 26, false)}>Shuffle A–Z</button>
+      </div>
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" checked={allowDuplicates} onChange={e => { setAllowDuplicates(e.target.checked); if (!e.target.checked) setQuantity(q => Math.min(q, ALPHABETS[filterType].length)); }} />
+        Allow repeated letters
+      </label>
+      <p className="text-sm text-slate-600 dark:text-slate-300">{allowDuplicates ? 'With repeats, draw up to 100 letters.' : `Without repeats, draw up to ${maxQuantity} distinct letters from this alphabet, ignoring case.`}</p>
+      <output aria-live="polite" className="block break-all whitespace-pre-wrap text-sm font-mono text-slate-600 dark:text-slate-300">{outputString}</output>
       {/* Settings Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Quantity */}
@@ -132,7 +110,8 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
           <input
             type="range"
             min="1"
-            max="30"
+            max={maxQuantity}
+            aria-label="Quantity of letters"
             value={quantity}
             onChange={e => setQuantity(Number(e.target.value))}
             className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-indigo-600 bg-slate-200 dark:bg-slate-800 mt-2"
@@ -143,6 +122,7 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
         <div className="glass-card p-5 rounded-2xl space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">Letter Case</label>
           <select
+            aria-label="Letter case"
             value={caseType}
             onChange={e => setCaseType(e.target.value as any)}
             className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border font-bold text-xs"
@@ -157,8 +137,9 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
         <div className="glass-card p-5 rounded-2xl space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">Alphabet Filter</label>
           <select
+            aria-label="Alphabet filter"
             value={filterType}
-            onChange={e => setFilterType(e.target.value as any)}
+            onChange={e => { const filter = e.target.value as keyof typeof ALPHABETS; setFilterType(filter); if (!allowDuplicates) setQuantity(q => Math.min(q, ALPHABETS[filter].length)); }}
             className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border font-bold text-xs"
           >
             <option value="all">All Letters (A–Z)</option>
@@ -171,6 +152,7 @@ export const RandomLetterGeneratorTool: React.FC<RandomLetterGeneratorToolProps>
         <div className="glass-card p-5 rounded-2xl space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">Delimiter</label>
           <select
+            aria-label="Delimiter"
             value={delimiter}
             onChange={e => setDelimiter(e.target.value as any)}
             className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border font-bold text-xs"

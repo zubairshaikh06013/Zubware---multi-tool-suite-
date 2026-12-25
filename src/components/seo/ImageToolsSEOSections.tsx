@@ -379,10 +379,10 @@ export const ImageToolsSEOSection: React.FC<ImageToolsSEOSectionProps> = ({ tool
                 Interactive Zoom &amp; 90° Rotation
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Take full control over framing with smooth <strong>50% to 200% zoom controls</strong>. Center in on subtle details, face portraits, or product tags without losing pixel sharpness.
+                Take full control over framing with smooth <strong>50% to 200% zoom controls</strong>. Inspect faces, product tags or text while adjusting the crop. Zoom changes the preview, not source resolution.
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Fix crooked horizon lines or sideways mobile captures instantly using 90-degree clockwise and counter-clockwise rotation buttons before finalizing your crop boundary.
+                Rotation turns the selected crop output in 90-degree increments. For a full source-image rotation, use Rotate Image first. Check the exported dimensions; manually resizing a preset can change its ratio.
               </p>
             </div>
           </div>

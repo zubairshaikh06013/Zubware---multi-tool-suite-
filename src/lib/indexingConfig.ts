@@ -113,6 +113,11 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'script-to-video-maker',
   'slowed-and-reverb',
   'resume-version-manager',
+
+  // Quality-tested pilot: December 26, 2026; measure before expanding.
+  'csv-to-json',
+  'crop-image',
+  'youtube-title-generator',
 ]);
 
 export function isToolIndexed(toolSlugOrId: string): boolean {

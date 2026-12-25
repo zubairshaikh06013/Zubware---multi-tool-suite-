@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { quoteEstimate } from '../../../lib/priorityToolLogic';
 import { 
   ArrowLeftRight, 
   Settings, 
@@ -75,6 +76,9 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
   const [fromCurr, setFromCurr] = useState<string>('USD');
   const [toCurr, setToCurr] = useState<string>('EUR');
   const [showRateSettings, setShowRateSettings] = useState<boolean>(false);
+  const [quotedRate, setQuotedRate] = useState('');
+  const [feePercent, setFeePercent] = useState('0');
+  const [fixedFee, setFixedFee] = useState('0');
   const [copied, setCopied] = useState<boolean>(false);
 
   const fromRate = rates[fromCurr] || 1;
@@ -85,6 +89,7 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
   // Single unit rates
   const unitFromTo = (1 / fromRate) * toRate;
   const unitToFrom = (1 / toRate) * fromRate;
+  const quote = quoteEstimate(amount, quotedRate === '' ? unitFromTo : Number(quotedRate), Number(feePercent), Number(fixedFee));
 
   const updateRate = (curr: string, val: number) => {
     if (!Number.isFinite(val) || val <= 0) { onShowToast('Enter a positive exchange rate.'); return; }
@@ -108,6 +113,7 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
     const temp = fromCurr;
     setFromCurr(toCurr);
     setToCurr(temp);
+    setQuotedRate('');
   };
 
   const copyResult = () => {
@@ -146,7 +152,7 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
       </div>
 
       <p className="text-sm text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 rounded-xl p-4">
-        Manual-rate calculator: the starting rates are illustrative examples, not current market quotes. Set your own provider’s rates before using a result. Rates do not refresh automatically; fees and spreads are not included.
+        Manual-rate calculator: the starting rates are illustrative examples, not current market quotes. Set your own provider’s rates before using a result. Rates do not refresh automatically. The main conversion excludes fees; use the quote calculator below to model a fee deducted before conversion.
       </p>
       {/* Main Conversion Dashboard */}
       <div className="glass-card p-6 sm:p-8 rounded-3xl space-y-6 border border-indigo-500/20 bg-gradient-to-br from-indigo-50/20 to-purple-50/10 dark:from-slate-900/60 dark:to-indigo-950/20">
@@ -161,13 +167,15 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
                 type="number"
                 min="0"
                 step="any"
+                aria-label="Conversion amount"
                 value={amount}
                 onChange={e => setAmount(Math.max(0, Number(e.target.value)))}
                 className="w-full px-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-xl font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
               />
               <select
                 value={fromCurr}
-                onChange={e => setFromCurr(e.target.value)}
+                aria-label="Source currency"
+                onChange={e => { setFromCurr(e.target.value); setQuotedRate(''); }}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
               >
                 {BENCHMARK_CURRENCIES.map(c => (
@@ -210,7 +218,8 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
               </div>
               <select
                 value={toCurr}
-                onChange={e => setToCurr(e.target.value)}
+                aria-label="Target currency"
+                onChange={e => { setToCurr(e.target.value); setQuotedRate(''); }}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700"
               >
                 {BENCHMARK_CURRENCIES.map(c => (
@@ -248,6 +257,27 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
         </div>
       </div>
 
+      <section className="glass-card p-5 sm:p-6 rounded-3xl space-y-4 border border-indigo-200 dark:border-indigo-900" aria-labelledby="quote-title">
+        <h3 id="quote-title" className="text-lg font-bold">Estimate a provider's quoted rate and fees</h3>
+        <p className="text-sm text-slate-600 dark:text-slate-300">Enter the rate your provider offers (destination currency per 1 source currency). This optional estimate deducts a percentage and/or fixed fee in {fromCurr} from the amount entered above before converting. Do not add a fee already included in the quoted rate.</p>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="text-sm font-semibold">Quoted rate (1 {fromCurr} = X {toCurr})
+            <input aria-label="Quoted exchange rate" type="number" min="0" step="any" value={quotedRate} placeholder={unitFromTo.toFixed(6)} onChange={e=>setQuotedRate(e.target.value)} className="w-full p-3 mt-1 rounded-xl border bg-white dark:bg-slate-900" />
+          </label>
+          <label className="text-sm font-semibold">Fee (% of sent amount)
+            <input aria-label="Percentage fee" type="number" min="0" max="100" step="any" value={feePercent} onChange={e=>setFeePercent(e.target.value)} className="w-full p-3 mt-1 rounded-xl border bg-white dark:bg-slate-900" />
+          </label>
+          <label className="text-sm font-semibold">Fixed fee ({fromCurr})
+            <input aria-label="Fixed source currency fee" type="number" min="0" step="any" value={fixedFee} onChange={e=>setFixedFee(e.target.value)} className="w-full p-3 mt-1 rounded-xl border bg-white dark:bg-slate-900" />
+          </label>
+        </div>
+        {quote && !quote.exceedsAmount ? <div className="grid sm:grid-cols-2 gap-3" aria-live="polite">
+          <div className="rounded-xl p-4 bg-slate-100 dark:bg-slate-800"><span className="text-sm">Fee deducted</span><output className="block font-bold">{quote.fee.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} {fromCurr}</output></div>
+          <div className="rounded-xl p-4 bg-indigo-50 dark:bg-indigo-950"><span className="text-sm">Estimated amount received</span><output className="block font-bold text-xl">{quote.converted.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} {toCurr}</output></div>
+        </div> : <p role="alert" className="text-rose-600">Enter a positive rate and valid fees no greater than the amount sent.</p>}
+        <p className="text-xs text-slate-500">Manual estimate only. An empty quote field uses the editable illustrative rate above. Check the provider’s actual rate, fee currency, and fee method before a transaction.</p>
+        <button type="button" className="px-3 py-2 rounded-xl border text-sm" onClick={()=>{setQuotedRate('');setFeePercent('0');setFixedFee('0');}}>Reset quote and fees</button>
+      </section>
       {/* Multi-Currency Matrix Benchmark */}
       <div className="glass-card p-6 rounded-3xl space-y-4">
         <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center justify-between">
@@ -263,7 +293,7 @@ export const CurrencyCalculatorTool: React.FC<CurrencyCalculatorToolProps> = ({ 
             return (
               <div
                 key={curr.code}
-                onClick={() => setToCurr(curr.code)}
+                onClick={() => { setToCurr(curr.code); setQuotedRate(''); }}
                 className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                   toCurr === curr.code
                     ? 'bg-indigo-600 text-white border-indigo-500 shadow-md scale-[1.02]'

@@ -7,7 +7,7 @@ import { TOOLS_DATA } from '../src/data/toolsData';
 import { CORE_INDEXED_TOOL_SLUGS, FOCUSED_INDEXING_ENABLED, isToolIndexed } from '../src/lib/indexingConfig';
 import { BLOG_ARTICLES } from '../src/data/blogArticles';
 
-assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 104, 'Focused indexing allowlist must contain exactly 104 unique slugs');
+assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 107, 'Focused indexing allowlist must contain exactly 107 unique slugs');
 for (const slug of ['gemini-watermark-remover', 'script-to-video-maker', 'slowed-and-reverb', 'resume-version-manager']) assert.equal(isToolIndexed(slug), true, `${slug} must remain indexed`);
 assert.equal(isToolIndexed('age-calculator'), true);
 assert.equal(isToolIndexed('a-non-core-tool'), !FOCUSED_INDEXING_ENABLED);

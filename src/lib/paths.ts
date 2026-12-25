@@ -275,7 +275,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
     'image-converter':
       'Zubware Image Converter reads supported photos and SVG inputs and exports JPG, PNG, WebP, BMP or a single-size ICO in your browser. AVIF export appears only when supported by the browser. Adjust shared quality settings, fill transparent backgrounds for JPEG/BMP and resize output. SVG is an input format, not a vector output option.',
     'crop-image':
-      'Zubware Crop Image trims photos to custom pixel bounds or standardized aspect ratio presets (1:1 square, 4:3, 16:9 widescreen, 9:16 vertical, and A4 document ratio) directly in your browser. Inspect composition with smooth 50%–200% zoom and 90-degree rotation controls, and export pristine crops in PNG, JPG, or WebP format with zero server uploads.',
+      'Zubware Crop Image trims photos to custom pixel bounds or standardized aspect ratio presets (1:1 square, 4:3, 16:9 widescreen, 9:16 vertical, and A4 document ratio) directly in your browser. Use presets to initialize the crop rectangle, adjust the bounds and check its dimensions. Rotate the crop output, then save PNG, JPG or WebP locally. JPG and WebP may change image quality when re-encoded.',
     'image-watermark':
       'Zubware Watermark Image protects your photography, digital artwork, and confidential documents by stamping custom text autographs or transparent PNG logos directly onto your images. Customize rotation angles, opacity levels, font styles, drop shadows, and full-image diagonal tiled repeat patterns. All rendering executes locally on an HTML5 canvas with zero remote tracking.',
     'exif-remover':
@@ -369,7 +369,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
     'emi-calculator':
       'Zubware EMI Calculator computes equated monthly installments for home mortgages, auto loans, and personal loans using standard monthly reducing balance formulas. Input principal, annual interest rate, and tenure to evaluate monthly payments, total interest payable, annual amortization schedules, and interest saved through extra monthly prepayments.',
     'currency-calculator':
-      'Convert amounts between 24 currencies using exchange rates you enter. Choose your source and destination currency, then set the rates in Edit Custom Rates. Starting rates are illustrative and do not update automatically. The result excludes provider fees and is not a live bank or card-network quote.',
+      'Convert amounts between 24 currencies using exchange rates you enter. Choose a source and destination currency, adjust the reference rates or enter a direct provider quote, and estimate a percentage or fixed source-currency fee deducted before conversion. Starting rates are illustrative, not live market quotes. Check the provider’s actual rates and fee method before paying.',
     'loan-calculator':
       'Zubware Loan & Mortgage Calculator provides comprehensive financial amortization modeling for residential home loans, commercial mortgages, and fixed-rate borrowing. Analyze monthly principal and interest payments, total lifetime financing costs, and accelerated payoff schedules achieved through recurring extra principal contributions.',
     'roi-calculator':
@@ -389,7 +389,10 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
     'cement-calculator':
       'Zubware Cement Concrete Calculator estimates volumetric concrete requirements and raw material batches for slabs, footings, retaining walls, and columns. Supports Metric and Imperial units, standard nominal mix ratios (M15, M20, M25), dry volume void coefficients (1.54 factor), and wastage contingency buffers with complete in-browser calculation.',
     'random-letter-generator':
-      'Zubware Random Letter Generator draws randomized letters from the English alphabet for word games, classroom phonics, vocabulary drills, and creative prompts. Configure uppercase, lowercase, or mixed casing, filter by vowels or consonants, control duplicate sampling, and choose custom delimiters with instant client-side generation.',
+      'Draw one or up to 100 random English letters for games and classroom practice. Choose vowels, consonants or the full alphabet; disable repeats for a unique draw or use the one-letter, five-vowel and alphabet-shuffle presets. Choose letter case and separators, then copy the generated text.',
+    'csv-to-json': 'Convert delimited text to a JSON array of objects using the first record as field names. For example, id,active followed by 00123,true gives an object with the strings 00123 and true by default. Optional type inference converts simple booleans and safe numbers but preserves leading-zero and large integer IDs. Review parser errors and choose the delimiter before exporting.',
+    'qr-code-decoder': 'Read QR codes from a screenshot or saved PNG, JPEG or WebP image without a camera. Upload or paste a screenshot, then inspect and copy the raw text. Try the locally generated plain-text, website or fictional Wi-Fi sample to see how each payload appears. Decoding a link does not verify that it is safe.',
+    'text-reverser': 'Reverse letters, words or line order in text without uploading it. Keep line breaks when reversing characters or words, try the built-in examples, and copy or download the result as TXT. Modern browsers keep combined accents and joined emoji together in character mode. Older browsers use code-point reversal.',
     'qr-code-safety-checker':
       'Zubware QR Code Safety Checker inspects QR code payloads safely inside an isolated browser sandbox before you open links. Decode QR codes via image upload, device camera, or text input, and evaluate structural security flags including insecure protocols, IP hostnames, URL shorteners, and credential phishing indicators with zero cloud data transmission.',
     'typing-speed-test':

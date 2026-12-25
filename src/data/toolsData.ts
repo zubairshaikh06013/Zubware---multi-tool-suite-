@@ -4830,9 +4830,9 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "category": "👨‍💻 Developer Tools",
     "badge": "New",
     "features": [
-      "Image Drag & Drop",
+      "Image Drag & Drop or Clipboard Paste",
       "PNG, JPG, WEBP",
-      "jsQR Local Engine",
+      "Locally Generated Text, Website and Wi-Fi Samples",
       "Open URL Link",
       "Copy Decoded Text"
     ],
@@ -5380,6 +5380,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "badge": "New",
     "features": [
       "Offline Processing",
+      "Manual Provider Rate and Fee Estimate",
       "Custom Rate Editing",
       "Major World Currencies",
       "Instant Calculation",
@@ -8479,7 +8480,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "features": [
       "Vowel & Consonant Filtering",
       "Unique Letter Drawings",
-      "Scrabble Letter Frequencies",
+      "One-Letter, Vowels and Alphabet Shuffle Presets",
       "Batch Letter Output",
       "One-Click Clipboard Copy"
     ],
@@ -9186,8 +9187,8 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "features": [
       "Reverse Character Order (Reverses Letters Completely Backwards)",
       "Reverse Word Order (Maintains Letter Spelling, Reverses Sequence)",
-      "Flip Text Upside Down Using Unicode Inverted Glyphs",
-      "Reverse Each Line Individually for Code and Data Lists",
+      "Unicode Grapheme-Aware Character Reversal in Modern Browsers",
+      "Reverse Line Order or Preserve Line Breaks",
       "Instant Real-Time Reversal as You Type",
       "One-Click Clipboard Copying with Character Counter"
     ],

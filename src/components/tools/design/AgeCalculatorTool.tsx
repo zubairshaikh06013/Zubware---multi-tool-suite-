@@ -145,6 +145,11 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
     onShowToast('Example loaded: 13 May 1997 to 31 December 2026');
   };
 
+  const loadLeapExample = () => {
+    setDob('2004-02-29'); setReference('2026-03-01');
+    setComparisonDates(['2026-02-27','2026-02-28','2026-03-01']);
+    onShowToast('Leap-day example loaded');
+  };
   const copyAgeSummary = async () => {
     if (!result) return;
     const comparisonText = comparisons.filter(row => row.age).map(row => `Age on ${row.date}: ${row.age!.years} years, ${row.age!.months} months, ${row.age!.days} days; completed years: ${row.age!.years}`).join(' | ');
@@ -246,6 +251,7 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
         <button type="button" onClick={loadExample} className="min-h-11 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200">
           Try an example
         </button>
+        <button type="button" className="min-h-11 px-3 rounded-xl border text-sm font-semibold" onClick={loadLeapExample}>Try leap-day example</button>
       </div>
       {cutoffLink && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">

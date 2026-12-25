@@ -334,11 +334,11 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Select Aspect Ratio Preset or Freeform Crop",
-        "desc": "Choose Freeform, 1:1 Square (Instagram), 4:3, 16:9 (YouTube), 9:16 (Reels/Shorts), or A4 document ratio to lock the selection bounds."
+        "desc": "Choose Freeform, 1:1 Square (Instagram), 4:3, 16:9 (YouTube), 9:16 (Reels/Shorts), or A4 document ratio to initialize the selection at that ratio. Manually changing the rectangle can change its ratio; check the resulting dimensions."
       },
       {
         "title": "Adjust Position, Zoom & Rotation",
-        "desc": "Drag the crop frame handles to reposition your crop. Use 90° rotation buttons or zoom controls to frame the subject perfectly."
+        "desc": "Drag the crop frame handles to reposition your crop. Use zoom to inspect the selection, and Rotate 90° to rotate the crop output."
       },
       {
         "title": "Export Cropped Image in PNG, JPG, or WebP",
@@ -348,15 +348,15 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
     "faq": [
       {
         "question": "How do I crop an image into a 1:1 square online?",
-        "answer": "Upload your photo into Zubware Crop Image and click the '1:1 (Square)' preset button. The selection box locks to equal width and height. Drag the box over your subject and click 'Download' to get a crisp square photo perfect for Instagram or profile avatars."
+        "answer": "Upload your photo into Zubware Crop Image and click the '1:1 (Square)' preset button. The preset creates equal width and height. If you resize the rectangle, check the resulting dimensions. Drag the box over your subject and click 'Download' to get a crisp square photo perfect for Instagram or profile avatars."
       },
       {
         "question": "What aspect ratio should I use for YouTube video thumbnails?",
-        "answer": "YouTube thumbnails require a 16:9 widescreen aspect ratio (standard resolution is 1280×720 pixels). Click the '16:9' preset button in Zubware Crop Image to ensure your thumbnail crops without black sidebars."
+        "answer": "YouTube thumbnails require a 16:9 widescreen aspect ratio (standard resolution is 1280×720 pixels). Select 16:9, inspect the crop dimensions, then resize separately to your required pixel size if needed."
       },
       {
-        "question": "Can I rotate my image before cropping?",
-        "answer": "Yes. Use the Rotate 90° button to orient sideways or upside-down photos correctly before finalizing your crop boundary."
+        "question": "Can I rotate the cropped image?",
+        "answer": "Yes. Use the rotation control to rotate the selected crop output. To rotate the complete source before cropping, use the separate Rotate Image tool."
       },
       {
         "question": "Can I crop photos into vertical 9:16 for TikTok and Instagram Reels?",
@@ -364,7 +364,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Does cropping reduce the resolution or clarity of my picture?",
-        "answer": "Cropping extracts original pixels from inside the selection area without re-scaling or pixel degradation. The exported image maintains 100% of the original sensor clarity within the cropped boundary."
+        "answer": "Cropping removes pixels outside the selection. PNG export preserves the cropped canvas pixel values; JPG and WebP re-encode the result and can change quality or introduce artifacts."
       },
       {
         "question": "Is my photo uploaded to any cloud server?",
@@ -5459,7 +5459,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Can this tool decode QR codes from screenshots and saved images?",
-        "answer": "Yes. Choose a saved PNG, JPG, WebP, or GIF image containing a QR code. Clipboard image paste is not currently supported."
+        "answer": "Yes. Choose a saved PNG, JPG or WebP image containing a QR code. You can also paste an image from your clipboard on a compatible browser, or scan one of the built-in sample QR codes. Choose an image under 15 MB and no more than 24 million pixels."
       },
       {
         "question": "Can it decode blurry, angled, or low-contrast QR codes?",
@@ -11649,7 +11649,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Select Reversal Mode",
-        "desc": "Choose to reverse all characters, reverse word order, flip upside down, or reverse lines."
+        "desc": "Choose Reverse Characters, Reverse Words or Reverse Line Order. Keep line breaks for the first two modes if you want each line reversed separately."
       },
       {
         "title": "Copy Transformed Text",
@@ -11662,16 +11662,16 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
         "answer": "Reversing characters inverts every letter (\"hello world\" becomes \"dlrow olleh\"), while reversing word order maintains individual word spelling but flips sentence order (\"world hello\")."
       },
       {
-        "question": "How does the upside-down text mode work?",
-        "answer": "It maps standard Latin letters to equivalent upside-down Unicode characters (e.g. \"a\" becomes \"ɐ\", \"e\" becomes \"ǝ\") and reverses character direction."
+        "question": "Will reversed text keep emoji and accented characters intact?",
+        "answer": "In current browsers, character mode reverses Unicode grapheme clusters, keeping accents and joined emoji together. Older browsers fall back to code-point reversal. There is no upside-down font mode."
       },
       {
         "question": "Can this tool be used for testing palindromes?",
-        "answer": "Yes. If a word or phrase produces the exact same string when reversed (ignoring spaces), it is a valid palindrome."
+        "answer": "Yes. Compare the result with the input. To check a phrase ignoring punctuation, case or spaces, normalize those manually first."
       },
       {
         "question": "Are my private text inputs uploaded to a remote server?",
-        "answer": "No. All string manipulations execute strictly within your browser runtime with zero network requests."
+        "answer": "No. All string manipulations are processed in your browser without uploading the input text."
       }
     ]
   },

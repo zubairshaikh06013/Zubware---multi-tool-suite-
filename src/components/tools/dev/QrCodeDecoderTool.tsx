@@ -8,6 +8,7 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [sampleType, setSampleType] = useState<'text' | 'url' | 'wifi'>('text');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -106,7 +107,8 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
       const { default: QRCode } = await import('qrcode');
       if (run !== scanRunRef.current) return;
       const sample = document.createElement('canvas');
-      await QRCode.toCanvas(sample, 'Zubware sample: QR code read successfully', { width: 320, margin: 4 });
+      const payloads = { text: 'Zubware sample: QR code read successfully', url: 'https://example.com/', wifi: 'WIFI:T:WPA;S:SampleNetwork;P:example-only;;' };
+      await QRCode.toCanvas(sample, payloads[sampleType], { width: 320, margin: 4 });
       sample.toBlob(blob => {
         if (run !== scanRunRef.current) return;
         if (blob) decodeQrImage(new File([blob], 'sample.png', { type: 'image/png' }));
@@ -189,6 +191,11 @@ export const QrCodeDecoderTool: React.FC<{ onShowToast: (msg: string) => void }>
               }}>
               Click here and paste a screenshot (Ctrl+V or ⌘V)
             </div>
+            <label className="text-sm font-semibold">Sample QR type
+              <select aria-label="Sample QR type" value={sampleType} onChange={e=>setSampleType(e.target.value as typeof sampleType)} className="ml-2 p-2 rounded-lg border bg-white dark:bg-slate-900">
+                <option value="text">Plain text</option><option value="url">Example website</option><option value="wifi">Fictional Wi-Fi data</option>
+              </select>
+            </label>
             <button type="button" disabled={scanning} onClick={trySample}
               className="min-h-11 px-4 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">
               Scan a sample QR

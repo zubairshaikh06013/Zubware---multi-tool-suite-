@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { reverseText } from '../../../lib/priorityToolLogic';
 import { Copy, Check, Download, Trash2, ArrowLeftRight, Sparkles } from 'lucide-react';
 
 interface TextReverserToolProps {
@@ -13,41 +14,11 @@ export const TextReverserTool: React.FC<TextReverserToolProps> = ({ onShowToast 
   const [preserveLineBreaks, setPreserveLineBreaks] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
 
-  const getReversedText = (): string => {
-    if (!inputText) return '';
+  const outputText = reverseText(inputText, mode, preserveLineBreaks);
 
-    if (mode === 'char') {
-      if (preserveLineBreaks) {
-        return inputText
-          .split('\n')
-          .map(line => Array.from(line).reverse().join(''))
-          .join('\n');
-      }
-      return Array.from(inputText).reverse().join('');
-    }
-
-    if (mode === 'word') {
-      if (preserveLineBreaks) {
-        return inputText
-          .split('\n')
-          .map(line => line.split(/(\s+)/).reverse().join(''))
-          .join('\n');
-      }
-      return inputText.split(/(\s+)/).reverse().join('');
-    }
-
-    if (mode === 'line') {
-      return inputText.split('\n').reverse().join('\n');
-    }
-
-    return inputText;
-  };
-
-  const outputText = getReversedText();
-
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!outputText) return;
-    navigator.clipboard.writeText(outputText);
+    try { await navigator.clipboard.writeText(outputText); } catch { onShowToast("Could not copy. Select the output manually."); return; }
     setCopied(true);
     onShowToast('Reversed text copied to clipboard!');
     setTimeout(() => setCopied(false), 2000);
@@ -81,6 +52,7 @@ export const TextReverserTool: React.FC<TextReverserToolProps> = ({ onShowToast 
           {(['char', 'word', 'line'] as const).map(m => (
             <button
               key={m}
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
                 mode === m
@@ -106,6 +78,13 @@ export const TextReverserTool: React.FC<TextReverserToolProps> = ({ onShowToast 
         )}
       </div>
 
+      <div className="flex flex-wrap gap-2 items-center text-sm">
+        <span className="font-semibold">Try an example:</span>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => { setInputText('hello world'); setMode('char'); }}>Letters</button>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => { setInputText('hello world'); setMode('word'); }}>Words</button>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => { setInputText('First\nSecond\nThird'); setMode('line'); }}>Lines</button>
+        <button type="button" className="px-3 py-2 rounded-xl border" onClick={() => { setInputText('Café 👩‍💻'); setMode('char'); }}>Accent & emoji</button>
+      </div>
       {/* Editor Columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Input */}
@@ -125,6 +104,7 @@ export const TextReverserTool: React.FC<TextReverserToolProps> = ({ onShowToast 
             </div>
           </div>
           <textarea
+            aria-label="Original input"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Type or paste text here to reverse..."
@@ -142,6 +122,7 @@ export const TextReverserTool: React.FC<TextReverserToolProps> = ({ onShowToast 
             <span>{outputText.length} chars</span>
           </div>
           <textarea
+            aria-label="Reversed output"
             value={outputText}
             readOnly
             placeholder="Reversed result will appear here..."

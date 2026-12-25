@@ -85,7 +85,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'working-days-calculator': 'Working Days Calculator - Count Business Days | Zubware',
 
   // --- Creator & Social Media Tools ---
-  'youtube-title-generator': 'YouTube Title Generator - Viral Video Title Maker | Zubware',
+  'youtube-title-generator': 'YouTube Title Generator - Free Title Drafts | Zubware',
   'youtube-description-generator': 'YouTube Description Generator - SEO Descriptions | Zubware',
   'youtube-tags-generator': 'YouTube Tags Generator - High Rank SEO Video Tags | Zubware',
   'youtube-hashtag-generator': 'YouTube Hashtag Generator - Video Hashtags | Zubware',
@@ -280,7 +280,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'user-agent-parser': 'User Agent Parser - Browser, Device & OS Lookup | Zubware',
   'mode-calculator': 'Mode Calculator - Find the Most Frequent Value | Zubware',
   'inductance-calculator': 'Inductance Calculator - Coils & Solenoids | Zubware',
-  'random-letter-generator': 'Random Letter Picker - A-Z, Vowels & Consonants | Zubware',
+  'random-letter-generator': 'Random Letter Generator - A-Z Letter Picker | Zubware',
   'water-intake-calculator': 'Daily Water Intake Calculator - Hydration Needs | Zubware',
   'json-to-yaml': 'JSON to YAML Converter - Format Configs Online | Zubware',
   'url-extractor': 'URL Extractor - Scrape & Filter Web Links Online | Zubware',

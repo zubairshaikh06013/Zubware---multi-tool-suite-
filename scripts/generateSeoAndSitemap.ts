@@ -1,3 +1,4 @@
+import { PriorityToolExamples } from '../src/components/seo/PriorityToolExamples';
 import { GeminiWatermarkDemo } from '../src/components/tools/video/GeminiWatermarkDemo';
 import { GdsResizeGuide } from '../src/components/seo/GdsResizeGuide';
 import { ToolChoiceGuide } from '../src/components/seo/ToolChoiceGuide';
@@ -534,6 +535,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
       ${getStaticDesignUtilitySecuritySectionHtml(tool.id, DOMAIN)}
       ${tool.id === 'age-calculator' ? renderToStaticMarkup(createElement(AgeCalculationExamples)) : ''}
       ${tool.id === 'qr-code-decoder' ? renderToStaticMarkup(createElement(QrDecoderGuide)) : ''}
+      ${renderToStaticMarkup(createElement(PriorityToolExamples, {toolId: tool.id}))}
       ${tool.id === 'signature-resizer' ? renderToStaticMarkup(createElement(SignatureResizeGuide)) : ''}
       ${tool.id === 'attendance-calculator' ? renderToStaticMarkup(createElement(AttendanceGuide)) : ''}
       ${tool.id === 'cash-denomination-calculator' ? renderToStaticMarkup(createElement(CashClosingGuide)) : ''}

@@ -128,15 +128,15 @@ export function getStaticImageToolSectionHtml(toolId: string, DOMAIN: string): s
               Smooth Zoom &amp; 90° Rotation
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Interactive 50% to 200% zoom controls and 90-degree clockwise / counter-clockwise rotations fix crooked horizons and re-center compositions before final export.
+              Inspect framing with zoom and rotate the selected crop output in 90-degree increments. Manually resizing a preset may change its ratio; check the exported dimensions.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
             <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 0.5rem;">
-              Lossless Multi-Format Export
+              PNG, JPG and WebP Export
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Export your cropped images in high-resolution PNG, JPG, or modern WebP format without introducing unwanted compression artifacts.
+              PNG preserves the cropped canvas pixels. JPG and WebP re-encode the result, so quality or file size may change.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">

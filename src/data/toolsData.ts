@@ -12,7 +12,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   "title": "Gemini Watermark Remover",
   "navTitle": "Gemini Watermark Remover",
   "seoTitle": "Gemini Watermark Remover – Free Images & Videos | Zubware",
-  "description": "Free Gemini watermark remover for your images and videos. Remove the visible corner star locally and download PNG or MP4 without media uploads.",
+  "description": "Free Gemini watermark remover for authorized images and videos. Try a sample, compare the visible corner star, and export PNG or MP4 locally.",
   "icon": "✨",
   "path": "/gemini-watermark-remover",
   "filename": "gemini-watermark-remover.html",

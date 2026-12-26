@@ -22,6 +22,8 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'signature-maker': ['signature-resizer', 'pdf-signature', 'photo-signature-joiner'],
   'photo-name-date-joiner': ['image-resizer', 'photo-signature-joiner', 'signature-resizer', 'passport-photo-maker'],
   'subtitle-generator': ['video-trimmer', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
+  'video-trimmer': ['gemini-watermark-remover', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
+  'gemini-prompt-builder': ['gemini-watermark-remover', 'chatgpt-prompt-builder', 'image-compressor'],
   'video-compressor': ['gemini-watermark-remover', 'video-trimmer', 'video-aspect-ratio', 'video-to-audio', 'video-to-gif'],
   'json-validator': ['json-formatter', 'json-viewer', 'json-minifier', 'json-to-csv'],
   // Data-conversion tasks form a natural, bidirectional workflow.

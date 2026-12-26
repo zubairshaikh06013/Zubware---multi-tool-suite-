@@ -2336,7 +2336,7 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
         priority: '0.8',
         changefreq: 'weekly',
         // Actual substantial content update, not the build time.
-        lastmod: new Set(['gemini-watermark-remover','age-calculator','currency-calculator','random-letter-generator','qr-code-decoder','text-reverser','csv-to-json','crop-image','youtube-title-generator','ats-resume-checker','xml-validator','random-name-picker','name-picker-wheel','handwriting-to-text']).has(tool.id) ? '2026-12-25' : undefined,
+        lastmod: ['gemini-watermark-remover', 'video-trimmer', 'gemini-prompt-builder'].includes(tool.id) ? '2026-12-26' : new Set(['age-calculator','currency-calculator','random-letter-generator','qr-code-decoder','text-reverser','csv-to-json','crop-image','youtube-title-generator','ats-resume-checker','xml-validator','random-name-picker','name-picker-wheel','handwriting-to-text']).has(tool.id) ? '2026-12-25' : undefined,
       });
     }
   }

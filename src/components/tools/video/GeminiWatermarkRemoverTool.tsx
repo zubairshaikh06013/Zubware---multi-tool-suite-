@@ -28,6 +28,7 @@ import {
 
 import { GeminiImageRemoverTool } from './GeminiImageRemoverTool';
 import { GeminiWatermarkDemo } from './GeminiWatermarkDemo';
+import { fetchGeminiDemoFixture } from '../../../lib/video/geminiDemoFixtures';
 
 type ActiveTab = 'image' | 'video';
 const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
@@ -142,6 +143,8 @@ export function GeminiWatermarkRemoverTool({
   // --- Video Tab State ---
   const [isReadingVideo, setIsReadingVideo] = useState(false);
   const readingVideoRef = useRef(false);
+  const videoDemoControllerRef = useRef<AbortController | null>(null);
+  const [loadingVideoDemo, setLoadingVideoDemo] = useState(false);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoMeta, setVideoMeta] = useState<VideoMetaState | null>(null);
@@ -169,6 +172,7 @@ export function GeminiWatermarkRemoverTool({
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
+      videoDemoControllerRef.current?.abort();
     };
   }, []);
 
@@ -327,7 +331,7 @@ export function GeminiWatermarkRemoverTool({
   );
 
   const handleVideoFile = async (file: File) => {
-    if (isProcessing || isScanning || readingVideoRef.current) return;
+    if (isProcessing || isScanning || readingVideoRef.current || videoDemoControllerRef.current) return;
     if (!file.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
       onShowToast('Please select a video file (MP4, WebM, or MOV).');
       return;
@@ -362,6 +366,26 @@ export function GeminiWatermarkRemoverTool({
     } finally {
       readingVideoRef.current = false;
       setIsReadingVideo(false);
+    }
+  };
+
+  const loadDemoVideo = async () => {
+    if (isProcessing || isScanning || readingVideoRef.current || videoDemoControllerRef.current || videoFile) return;
+    const controller = new AbortController();
+    videoDemoControllerRef.current = controller;
+    setLoadingVideoDemo(true);
+    setErrorMessage('');
+    try {
+      const file = await fetchGeminiDemoFixture('video', controller.signal);
+      if (controller.signal.aborted) return;
+      videoDemoControllerRef.current = null;
+      setLoadingVideoDemo(false);
+      await handleVideoFile(file);
+    } catch (err) {
+      if (!controller.signal.aborted) setErrorMessage(err instanceof Error ? err.message : 'Public demo unavailable.');
+    } finally {
+      if (videoDemoControllerRef.current === controller) videoDemoControllerRef.current = null;
+      if (!controller.signal.aborted) setLoadingVideoDemo(false);
     }
   };
 
@@ -528,7 +552,7 @@ export function GeminiWatermarkRemoverTool({
             id="gemini-video-file-input"
             type="file"
             accept="video/*"
-            disabled={isProcessing || isScanning || isReadingVideo}
+            disabled={isProcessing || isScanning || isReadingVideo || loadingVideoDemo}
             onChange={e => {
               const input = e.currentTarget;
               const file = input.files?.[0];
@@ -540,6 +564,7 @@ export function GeminiWatermarkRemoverTool({
           <p className="text-xs text-slate-600 dark:text-slate-300 break-all" role="status">
             {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatBytes(videoFile.size)}` : 'MP4 · WebM · MOV · Up to 150 MB · or drag and drop'}
           </p>
+          {!videoFile && <p className="text-xs text-slate-600 dark:text-slate-300">No clip handy? <button type="button" disabled={isProcessing || isScanning || isReadingVideo || loadingVideoDemo} onClick={() => void loadDemoVideo()} className="font-semibold text-indigo-600 dark:text-indigo-300 underline underline-offset-2 disabled:opacity-50 min-h-[32px]">{loadingVideoDemo ? 'Loading sample…' : 'Try sample video'}</button> (our 3-second simulated test clip).</p>}
           <div className="mx-auto max-w-xl rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
             <strong>Larger and longer videos take more time.</strong> Processing speed also depends on resolution and your device. Keep this tab open until the MP4 is ready.
           </div>

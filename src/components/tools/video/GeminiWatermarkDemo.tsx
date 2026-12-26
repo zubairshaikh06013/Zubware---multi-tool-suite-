@@ -9,7 +9,7 @@ export function GeminiWatermarkDemo() {
       <div className="space-y-1">
         <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Controlled test</span>
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">See the visible star before and after</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">This original Zubware illustration has a simulated supported corner sparkle. The processed result is from our actual image engine, zoomed to the same corner. No customer images are used.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">This original Zubware illustration has a simulated supported corner sparkle. The processed result is from our actual image engine, zoomed to the same corner. No customer images are used. To run the same test yourself, use <strong>Try sample image</strong> in the Image tab, or <strong>Try sample video</strong> in the Video tab. The sample is processed through the real engine on your device.</p>
       </div>
       <div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
         {[
@@ -45,6 +45,19 @@ export function GeminiWatermarkDemo() {
           ))}
         </div>
       </details>
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+        <table className="w-full text-left text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+          <caption className="p-3 text-left font-semibold text-slate-900 dark:text-white">Recorded controlled test results</caption>
+          <thead className="bg-slate-50 dark:bg-slate-800"><tr><th scope="col" className="p-2">Fixture</th><th scope="col" className="p-2">Input</th><th scope="col" className="p-2">Output</th></tr></thead>
+          <tbody><tr className="border-t border-slate-200 dark:border-slate-700"><th scope="row" className="p-2 font-medium">Image (1024 × 768)</th><td className="p-2">66,293 bytes</td><td className="p-2">72,001 bytes (PNG)</td></tr>
+          <tr className="border-t border-slate-200 dark:border-slate-700"><th scope="row" className="p-2 font-medium">Video (720 × 1280, 24 fps)</th><td className="p-2">198,518 bytes</td><td className="p-2">168,313 bytes (MP4)</td></tr></tbody>
+        </table>
+      </div>
+      <p className="text-xs text-slate-500 dark:text-slate-400">These recorded sizes describe the downloadable fixtures above, not a promise of compression. The image is larger after PNG export even though dimensions stay the same.</p>
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1">
+        <h3 className="font-semibold">Do you need a remover for a new Gemini creation?</h3>
+        <p>Google has a Media watermark setting for eligible Gemini Apps accounts that controls visible marks on future creations. In India, South Korea and Vietnam, Google currently limits the setting to AI Ultra subscribers. It does not rewrite your existing downloads. <a href="https://support.google.com/gemini/answer/17405358?hl=en-IN" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-300 underline">Check Google's official availability and instructions.</a> Keep AI disclosure requirements in mind.</p>
+      </div>
       <p className="text-xs text-slate-500 dark:text-slate-400">Controlled examples show known visible patterns, not a guarantee for every input. Review your own original and output, and follow applicable AI-content disclosure rules.</p>
     </section>
   );

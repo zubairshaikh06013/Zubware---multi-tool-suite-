@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, ExternalLink, Sparkles, CheckCircle2, Crosshair, Upload, ShieldCheck, Loader2 } from 'lucide-react';
 
+import { fetchGeminiDemoFixture } from '../../../lib/video/geminiDemoFixtures';
+
 type Hint = { x: number; y: number };
 type Item = {
   id: number;
@@ -73,6 +75,8 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
   const urlsRef = useRef(new Set<string>());
   const [batchMode, setBatchMode] = useState(false);
   const busyRef = useRef(false);
+  const demoControllerRef = useRef<AbortController | null>(null);
+  const [loadingDemo, setLoadingDemo] = useState(false);
   const mountedRef = useRef(true);
   const registerUrl = (blob: Blob) => {
     const u = URL.createObjectURL(blob); urlsRef.current.add(u); return u;
@@ -84,6 +88,7 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      demoControllerRef.current?.abort();
       for (const url of urlsRef.current) URL.revokeObjectURL(url);
       urlsRef.current.clear();
     };
@@ -131,7 +136,7 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
 
   const addFiles = async (files: File[]) => {
     if (!files.length) return;
-    if (busyRef.current) { onShowToast('Wait for the current photo to finish, then choose another.'); return; }
+    if (busyRef.current || demoControllerRef.current) { onShowToast('Wait for the current photo to finish, then choose another.'); return; }
     busyRef.current = true; setBusy(true);
     try {
       for (const file of files) {
@@ -143,6 +148,26 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
     } finally {
       busyRef.current = false;
       if (mountedRef.current) setBusy(false);
+    }
+  };
+
+  const loadDemo = async () => {
+    if (busyRef.current || demoControllerRef.current || items.length) return;
+    const controller = new AbortController();
+    demoControllerRef.current = controller;
+    setLoadingDemo(true);
+    try {
+      const file = await fetchGeminiDemoFixture('image', controller.signal);
+      if (!mountedRef.current || controller.signal.aborted) return;
+      // Use exactly the same native file and processing path as customer images.
+      demoControllerRef.current = null;
+      setLoadingDemo(false);
+      await addFiles([file]);
+    } catch (error) {
+      if (!controller.signal.aborted && mountedRef.current) onShowToast(error instanceof Error ? error.message : 'Public demo unavailable.');
+    } finally {
+      if (demoControllerRef.current === controller) demoControllerRef.current = null;
+      if (mountedRef.current) setLoadingDemo(false);
     }
   };
 
@@ -192,10 +217,11 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the Gemini star and preview your result.</p>
       </div>
       <div className="mt-4 text-center space-y-2">
-        <input id="gemini-image-file-input" type="file" accept="image/*" multiple={batchMode} aria-label={batchMode ? "Choose multiple images" : "Choose an image"} onChange={change} disabled={busy} className={inputStyle} />
+        <input id="gemini-image-file-input" type="file" accept="image/*" multiple={batchMode} aria-label={batchMode ? "Choose multiple images" : "Choose an image"} onChange={change} disabled={busy || loadingDemo} className={inputStyle} />
         <p className="text-xs text-slate-500 dark:text-slate-400">JPG · PNG · WebP · or drag and drop</p>
+        {!items.length && <p className="text-xs text-slate-600 dark:text-slate-300">No photo handy? <button type="button" disabled={busy || loadingDemo} onClick={() => void loadDemo()} className="font-semibold text-indigo-600 dark:text-indigo-300 underline underline-offset-2 disabled:opacity-50 min-h-[32px]">{loadingDemo ? 'Loading sample…' : 'Try sample image'}</button> (our simulated test image).</p>}
         <label className="inline-flex items-center justify-center gap-2 min-h-[36px] text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
-          <input type="checkbox" checked={batchMode} disabled={busy} onChange={e => setBatchMode(e.target.checked)} className="w-4 h-4 accent-indigo-600" /> Select multiple images
+          <input type="checkbox" checked={batchMode} disabled={busy || loadingDemo} onChange={e => setBatchMode(e.target.checked)} className="w-4 h-4 accent-indigo-600" /> Select multiple images
         </label>
       </div>
       <div className="mt-2 flex items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-300" role="status">{busy ? <Loader2 className="size-4 animate-spin text-indigo-600" /> : <ShieldCheck className="size-4 text-emerald-600" />}{busy ? 'Processing locally. Your image is not uploaded.' : 'Private, on-device processing. Original resolution.'}</div>

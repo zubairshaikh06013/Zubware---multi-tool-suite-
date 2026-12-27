@@ -28,6 +28,7 @@ import {
 
 import { GeminiImageRemoverTool } from './GeminiImageRemoverTool';
 import { GeminiWatermarkDemo } from './GeminiWatermarkDemo';
+import { formatGeminiFileSize } from '../../../lib/video/geminiFileSize';
 import { fetchGeminiDemoFixture } from '../../../lib/video/geminiDemoFixtures';
 
 type ActiveTab = 'image' | 'video';
@@ -68,11 +69,6 @@ function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 function cleanVideoFilename(name: string): string {
@@ -562,7 +558,7 @@ export function GeminiWatermarkRemoverTool({
             className="mx-auto block w-[220px] max-w-full min-h-[48px] rounded-xl bg-indigo-600 p-0 text-[0px] text-transparent cursor-pointer shadow-sm file:w-full file:mr-0 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-5 file:py-3.5 file:text-sm file:font-bold file:leading-6 file:text-white file:cursor-pointer hover:file:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50"
           />
           <p className="text-xs text-slate-600 dark:text-slate-300 break-all" role="status">
-            {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatBytes(videoFile.size)}` : 'MP4 · WebM · MOV · Up to 150 MB · or drag and drop'}
+            {isReadingVideo ? 'Reading the selected video into local memory…' : videoFile ? `${videoFile.name} · ${formatGeminiFileSize(videoFile.size)}` : 'MP4 · WebM · MOV · Up to 150 MB · or drag and drop'}
           </p>
           {!videoFile && <p className="text-xs text-slate-600 dark:text-slate-300">No clip handy? <button type="button" disabled={isProcessing || isScanning || isReadingVideo || loadingVideoDemo} onClick={() => void loadDemoVideo()} className="font-semibold text-indigo-600 dark:text-indigo-300 underline underline-offset-2 disabled:opacity-50 min-h-[32px]">{loadingVideoDemo ? 'Loading sample…' : 'Try sample video'}</button> (our 3-second simulated test clip).</p>}
           <div className="mx-auto max-w-xl rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
@@ -585,7 +581,7 @@ export function GeminiWatermarkRemoverTool({
                   {formatDuration(videoMeta.duration)}
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                  {formatBytes(videoFile.size)}
+                  {formatGeminiFileSize(videoFile.size)}
                 </span>
                 {detected && (
                   <span
@@ -760,13 +756,13 @@ export function GeminiWatermarkRemoverTool({
                 <span>·</span>
                 <span>{exportResult.hasAudio ? 'Audio preserved' : 'No audio track'}</span>
                 <span>·</span>
-                <span>{formatBytes(exportResult.blob.size)}</span>
+                <span>{formatGeminiFileSize(exportResult.blob.size)}</span>
               </div>
             </div>
 
             {videoFile && <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Input video</span><strong className="text-sm text-slate-900 dark:text-white">{formatBytes(videoFile.size)}</strong></div>
-              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Output MP4</span><strong className="text-sm text-slate-900 dark:text-white">{formatBytes(exportResult.blob.size)}</strong></div>
+              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Input video</span><strong className="text-sm text-slate-900 dark:text-white">{formatGeminiFileSize(videoFile.size)}</strong></div>
+              <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5"><span className="block text-slate-500">Output MP4</span><strong className="text-sm text-slate-900 dark:text-white">{formatGeminiFileSize(exportResult.blob.size)}</strong></div>
             </div>}
             <video
               src={exportUrl}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { formatGeminiFileSize } from '../src/lib/video/geminiFileSize.ts';
 import { geminiInspectionCrop, geminiImageOutputName, encodeGeminiImage } from '../src/lib/video/geminiImageExport.ts';
 
 assert.equal(geminiImageOutputName('photo.png'), 'photo-no-star.png');
@@ -29,3 +30,13 @@ canvas.toBlob=(callback)=>callback(new Blob(['data'],{type:'image/png'}));
 await assert.rejects(encodeGeminiImage(image,'webp'),/not supported/);
 assert.deepEqual([canvas.width,canvas.height],[1,1]);
 console.log('Gemini export filenames, JPEG alpha handling, formats, crop bounds and unsupported codec fallback passed');
+
+// Android screenshot: 906.6 KiB and 928.40 KB are the same Blob size.
+assert.equal(formatGeminiFileSize(new Blob([new Uint8Array(928400)]).size), '928.40 KB');
+assert.equal(formatGeminiFileSize(66293), '66.29 KB');
+assert.equal(formatGeminiFileSize(72001), '72.00 KB');
+assert.equal(formatGeminiFileSize(999), '999 B');
+assert.equal(formatGeminiFileSize(1000), '1.00 KB');
+assert.equal(formatGeminiFileSize(1_000_000), '1.00 MB');
+assert.equal(formatGeminiFileSize(7_624_000), '7.62 MB');
+console.log('Gemini decimal file sizes match download units');

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, ExternalLink, Sparkles, CheckCircle2, Crosshair, Upload, ShieldCheck, Loader2 } from 'lucide-react';
 
+import { formatGeminiFileSize } from '../../../lib/video/geminiFileSize';
 import { fetchGeminiDemoFixture } from '../../../lib/video/geminiDemoFixtures';
 import { encodeGeminiImage, GEMINI_IMAGE_FORMATS, geminiImageOutputName, geminiInspectionCrop, type GeminiImageFormat } from '../../../lib/video/geminiImageExport';
 
@@ -47,10 +48,6 @@ async function detectInWorker(pixels: ImageData, hint: Hint | undefined, lossy: 
     worker.onerror = () => { cleanup(); reject(new Error('Image processing could not start. Please retry.')); };
     worker.postMessage({ buffer: pixels.data.buffer, width, height, hint: hint || null, lossy }, [pixels.data.buffer]);
   });
-}
-
-function formatFileSize(bytes: number) {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {
@@ -303,7 +300,7 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
     {ready > 1 && <button type="button" onClick={zip} disabled={busy} className="w-full sm:w-auto inline-flex justify-center items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-white font-semibold text-sm"><Download className="w-4 h-4" /> Download all as ZIP ({ready})</button>}
     {items.map(item => <article key={item.id} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
       <div className="p-3 sm:p-4 flex items-center justify-between gap-3">
-        <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">{item.file.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{item.width ? `${item.width} × ${item.height} px · ${formatFileSize(item.file.size)}` : formatFileSize(item.file.size)}</p></div>
+        <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">{item.file.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{item.width ? `${item.width} × ${item.height} px · ${formatGeminiFileSize(item.file.size)}` : formatGeminiFileSize(item.file.size)}</p></div>
         <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" type="button" disabled={busy} aria-label="Remove photo" onClick={() => { revoke(item.originalUrl); revoke(item.outputUrl); revoke(item.exportUrl); setItems(current => current.filter(i => i.id !== item.id)); }}><Trash2 className="w-5 h-5 text-slate-500" /></button>
       </div>
       {item.output && <div className="px-3 sm:px-4 pb-3"><div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-sm font-semibold">
@@ -334,8 +331,8 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
           <p className="text-xs text-slate-500 dark:text-slate-400">{item.exporting ? 'Preparing selected format…' : 'JPG and WebP use lossy compression at quality 92. All formats keep the original pixel dimensions; file sizes can differ.'}</p>
         </div>}
         {item.output && <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Input file</span><strong className="text-slate-900 dark:text-white text-sm">{formatFileSize(item.file.size)}</strong></div>
-          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Output {GEMINI_IMAGE_FORMATS[item.format || 'png'].label}</span><strong className="text-slate-900 dark:text-white text-sm">{formatFileSize((item.exportBlob || item.output).size)}</strong></div>
+          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Input file</span><strong className="text-slate-900 dark:text-white text-sm">{formatGeminiFileSize(item.file.size)}</strong></div>
+          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Output {GEMINI_IMAGE_FORMATS[item.format || 'png'].label}</span><strong className="text-slate-900 dark:text-white text-sm">{formatGeminiFileSize((item.exportBlob || item.output).size)}</strong></div>
         </div>}
         {item.output && <button type="button" disabled={busy} onClick={() => download(item.exportBlob || item.output!, geminiImageOutputName(item.file.name, item.format || 'png'))} className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-3 text-sm text-white font-bold"><Download className="w-4 h-4" /> Download {GEMINI_IMAGE_FORMATS[item.format || 'png'].label}</button>}
         {item.width && <button type="button" disabled={busy} onClick={() => patch(item.id, { showOriginal: true, manual: true, status: 'Tap the visible star on this original photo.' })} className="w-full min-h-[42px] inline-flex justify-center items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"><Crosshair className="w-4 h-4" /> Adjust target manually</button>}

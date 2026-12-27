@@ -39,6 +39,41 @@ try {
   await btn('Original');await page.waitForSelector('img[alt="Original photo"]');await btn('Result');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'mobile image overflow');
   console.log('Sample image runs real auto-detection, preserves 1024×768 and offers PNG download at mobile width');
+  await btn('Inspect detected area (before / after)');
+  await page.waitForSelector('[data-inspection-state="ready"]');
+  const closeup = await page.$$eval('[data-inspection-state="ready"] canvas', canvases=>canvases.map(c=>({w:c.width,h:c.height,data:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data]})));
+  assert.equal(closeup.length,2);
+  assert.equal(closeup[0].w,closeup[1].w);
+  assert.notDeepEqual(closeup[0].data,closeup[1].data,'detected region has different before/after pixels');
+  const getExport=()=>page.$eval('img[alt="Processed photo"]',async img=>{
+    await img.decode();
+    const blob=await fetch(img.src).then(r=>r.blob());
+    const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer());
+    return {mime:blob.type,size:blob.size,w:img.naturalWidth,h:img.naturalHeight,bytes:[...bytes]};
+  });
+  const initial=await getExport();
+  assert.equal(initial.mime,'image/png');
+  for (const [format,label,mime] of [['jpeg','JPG','image/jpeg'],['webp','WebP','image/webp'],['png','PNG','image/png']]) {
+    await page.select('select[id^="gemini-format-"]',format);
+    await page.waitForFunction(t=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Download '+t&&!b.disabled),{timeout:60000},label);
+    const actual=await getExport();
+    assert.equal(actual.mime,mime);
+    assert.deepEqual([actual.w,actual.h],[1024,768]);
+    assert.ok(actual.size>0);
+    if (format==='jpeg') assert.deepEqual(actual.bytes.slice(0,2),[255,216]);
+    if (format==='webp') assert.equal(String.fromCharCode(...actual.bytes.slice(8,12)),'WEBP');
+    if (format==='png') assert.equal(actual.size,initial.size);
+    console.log(label+' export: '+actual.size+' bytes at '+actual.w+'×'+actual.h);
+  }
+  await page.evaluate(async()=>{
+    const blob=await fetch('/resources/gemini-demo/sample-input.png').then(r=>r.blob());
+    const data=new DataTransfer();data.items.add(new File([blob],'pasted-demo.png',{type:'image/png'}));
+    document.body.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));
+  });
+  await page.waitForFunction(()=>document.body.innerText.includes('pasted-demo.png')&&document.querySelectorAll('img[alt="Processed photo"]').length===2,{timeout:60000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'new controls mobile overflow');
+  console.log('Detected-area comparison, real PNG/JPG/WebP bytes, paste and mobile layout passed.');
+
   await btn('Video');
   await page.waitForSelector('#gemini-video-file-input',{visible:true});
   assert.equal(await page.$$eval('#gemini-video-file-input',a=>a.length),1);

@@ -370,3 +370,6 @@ assert.ok(filterDirectoryTools(TOOLS_DATA, 'image compres').some(tool => tool.id
 assert.equal(filterDirectoryTools(TOOLS_DATA, '!!!').length, 0);
 assert.equal(filterDirectoryTools([{ title: 'आयु कैलकुलेटर', navTitle: 'आयु कैलकुलेटर', description: '', tags: [] }], 'आयु').length, 1);
 console.log('Directory word-boundary, partial-input and Unicode search checks passed.');
+
+// Test only the Gemini export helper without touching original watermark detection.
+await import('./testGeminiImageExport.ts');

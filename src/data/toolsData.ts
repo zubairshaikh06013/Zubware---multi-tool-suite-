@@ -12,7 +12,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   "title": "Gemini Watermark Remover",
   "navTitle": "Gemini Watermark Remover",
   "seoTitle": "Gemini Watermark Remover – Free Images & Videos | Zubware",
-  "description": "Free Gemini watermark remover for authorized images and videos. Try a sample, compare the visible corner star, and export PNG or MP4 locally.",
+  "description": "Free Gemini watermark remover for authorized images and videos. Try a sample, inspect the visible star before and after, and export PNG, JPG, WebP or MP4 locally.",
   "icon": "✨",
   "path": "/gemini-watermark-remover",
   "filename": "gemini-watermark-remover.html",
@@ -22,9 +22,9 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "Free image and video watermark remover in one browser tool",
     "Reverse alpha blending for detected standard marks; manual fallback available",
     "Preserves resolution, frame rate and audio for supported standard MP4 clips",
-    "Full-resolution PNG image export, batch ZIP and MP4 video download",
+    "Full-resolution PNG, JPG or WebP image exports, batch ZIP and MP4 download",
     "Local browser processing without media uploads",
-    "Input and output size comparison; visible marks only"
+    "Input/output size comparison and zoomed detected-area inspection; visible marks only"
   ],
   "howTo": [
     {
@@ -33,21 +33,21 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     },
     {
       "title": "Choose the original file",
-      "desc": "Select your own image or video using Choose File. Images support up to 40 MB each (up to 25 megapixels); videos support up to 150 MB, subject to browser memory and codec support. Files are processed on-device."
+      "desc": "Select your own image or video using Choose File, drag and drop, or paste an image from your clipboard. Images support up to 40 MB each (up to 25 megapixels); videos support up to 150 MB, subject to browser memory and codec support. Files are processed on-device."
     },
     {
       "title": "Review the visible star detection",
-      "desc": "The tool looks for the familiar corner sparkle. Compare Original and Result on images, or hold the video preview to compare frames. Use the manual target if automatic detection misses the mark."
+      "desc": "The tool looks for the familiar corner sparkle. Compare Original and Result or inspect the detected area at close range on images; switch Showing Before and Showing After on the video preview. Use the manual target if automatic detection misses the mark."
     },
     {
       "title": "Download the processed file",
-      "desc": "Save a PNG or batch ZIP for images. For a video, select Remove Watermark & Export MP4, keep this tab open, and download when ready. Check input and output sizes before saving."
+      "desc": "Save lossless PNG (default), high-quality JPG or WebP, or a batch ZIP with your selected formats. For a video, select Remove Watermark & Export MP4, keep this tab open, and download when ready. Check input and output sizes before saving."
     }
   ],
   "faq": [
     {
       "question": "Is the Gemini watermark remover free and online?",
-      "answer": "Yes. Zubware offers free browser-based removal of supported visible Gemini corner sparkles from your own images and videos, with PNG and MP4 downloads and no media upload."
+      "answer": "Yes. Zubware offers free browser-based removal of supported visible Gemini corner sparkles from your own images and videos, with PNG, JPG, WebP and MP4 downloads and no media upload."
     },
     {
       "question": "Can I use the Gemini image and video watermark remover on my phone?",
@@ -67,7 +67,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     },
     {
       "question": "Why is the output file size different?",
-      "answer": "Images are exported as optimized lossless PNG files, and video is re-encoded to MP4. The output size can be smaller or larger than the source, depending on the source format and content. Zubware shows both sizes before download."
+      "answer": "Images default to optimized lossless PNG; optional JPG and WebP use lossy compression without resizing. JPG uses a white background for transparency. Video is re-encoded to MP4. The output size can be smaller or larger than the source, depending on the source format and content. Zubware shows both sizes before download."
     },
     {
       "question": "Are my images or videos uploaded to a server?",

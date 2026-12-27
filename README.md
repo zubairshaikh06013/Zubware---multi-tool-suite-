@@ -24,6 +24,7 @@ Browse the most-used workflows by category. Each link points to its canonical Zu
 | [Signature Resizer](https://www.zubware.com/signature-resizer?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Resize a signature to fit common application upload requirements. |
 | [Passport & Visa Photo Maker](https://www.zubware.com/passport-photo-maker?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Prepare passport- and visa-style photos for required dimensions. |
 | [Image Compressor](https://www.zubware.com/image-compressor?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Compress images to reduce file size while managing output quality. |
+| [Gemini Watermark Remover](https://www.zubware.com/gemini-watermark-remover?utm_source=github&utm_medium=readme&utm_campaign=gemini_tool) | Inspect supported visible Gemini corner marks on authorized images or videos, process locally, and export PNG, JPG, WebP, or MP4. |
 
 ### Career & Resume Tools
 
@@ -39,6 +40,12 @@ Browse the most-used workflows by category. Each link points to its canonical Zu
 | [Age Calculator](https://www.zubware.com/age-calculator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Calculate age from a date of birth on a selected reference date. |
 | [CGPA to Percentage Calculator](https://www.zubware.com/cgpa-calculator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Convert CGPA into an estimated percentage using the applicable scale. |
 | [GST Invoice Generator](https://www.zubware.com/gst-invoice-generator?utm_source=github&utm_medium=readme&utm_campaign=parasite-seo) | Prepare GST-style invoices for business records. |
+
+## Reproduce the Gemini image and video demo
+
+The [Gemini tool](https://www.zubware.com/gemini-watermark-remover?utm_source=github&utm_medium=readme&utm_campaign=gemini_tool) includes original simulated sample files so you can evaluate it without sharing personal media. Choose **Try sample image**, compare Original and Result, then inspect the detected area. PNG is the lossless default; JPG and WebP are optional lossy exports with actual output file sizes. For a clip, choose **Try sample video**, inspect a frame, then export MP4.
+
+See the [Android video workflow](https://www.zubware.com/blog/gemini-video-watermark-remover-android), [troubleshooting guide](https://www.zubware.com/blog/gemini-watermark-remover-not-working), and [batch image guide](https://www.zubware.com/blog/bulk-gemini-watermark-remover-guide). Edit only content you own or have permission to edit. This tool targets visible corner marks, not hidden AI provenance signals.
 
 ## How to verify 100% client-side privacy
 

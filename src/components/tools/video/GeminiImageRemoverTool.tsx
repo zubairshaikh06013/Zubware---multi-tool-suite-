@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, ExternalLink, Sparkles, CheckCircle2, Crosshair, Upload, ShieldCheck, Loader2 } from 'lucide-react';
 
 import { fetchGeminiDemoFixture } from '../../../lib/video/geminiDemoFixtures';
+import { encodeGeminiImage, GEMINI_IMAGE_FORMATS, geminiImageOutputName, geminiInspectionCrop, type GeminiImageFormat } from '../../../lib/video/geminiImageExport';
 
 type Hint = { x: number; y: number };
 type Item = {
@@ -17,9 +18,15 @@ type Item = {
   showOriginal?: boolean;
   manual?: boolean;
   processing?: boolean;
+  target?: { x: number; y: number; size: number };
+  showZoom?: boolean;
+  format?: GeminiImageFormat;
+  exportBlob?: Blob;
+  exportUrl?: string;
+  exporting?: boolean;
 };
 
-type DetectionResult = { ok: boolean; exact?: boolean; adaptive?: boolean };
+type DetectionResult = { ok: boolean; exact?: boolean; adaptive?: boolean; x?: number; y?: number; size?: number };
 async function detectInWorker(pixels: ImageData, hint: Hint | undefined, lossy: boolean): Promise<{ result: DetectionResult; pixels?: ImageData; png?: Blob }> {
   let worker: Worker;
   try { worker = new Worker(new URL('../../../lib/video/geminiImageWorker.js', import.meta.url), { type: 'module' }); }
@@ -46,8 +53,6 @@ function formatFileSize(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function outputName(name: string) { return name.replace(/\.[^.]+$/, '') + '-no-star.png'; }
-
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -55,6 +60,39 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error('This image could not be opened. Try JPG, PNG or WebP.'));
     image.src = url;
   });
+}
+
+/** Compare exactly the same crop of the original and selected processed export. */
+function InspectDetectedArea({ original, result, width, height, target }: { original: string; result: string; width: number; height: number; target: { x: number; y: number; size: number } }) {
+  const before = useRef<HTMLCanvasElement>(null);
+  const after = useRef<HTMLCanvasElement>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    let cancelled = false;
+    setState('loading');
+    const crop = geminiInspectionCrop(width, height, target);
+    if (!crop) { setState('error'); return; }
+    Promise.all([loadImage(original), loadImage(result)]).then(([a,b]) => {
+      if (cancelled || !before.current || !after.current) return;
+      for (const [canvas, image] of [[before.current,a],[after.current,b]] as const) {
+        canvas.width = canvas.height = Math.min(384,crop.side);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Preview unavailable');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(image,crop.x,crop.y,crop.side,crop.side,0,0,canvas.width,canvas.height);
+      }
+      setState('ready');
+    }).catch(() => { if (!cancelled) setState('error'); });
+    return () => { cancelled = true; };
+  }, [original,result,width,height,target]);
+  return <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2" aria-label="Detected area comparison">
+    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Same detected area, enlarged for inspection</p>
+    <div className="grid grid-cols-2 gap-2" data-inspection-state={state}>
+      <figure><figcaption className="text-xs font-medium mb-1">Before</figcaption><canvas ref={before} aria-label="Before close-up" className="block w-full aspect-square rounded-lg bg-slate-100 dark:bg-slate-800" /></figure>
+      <figure><figcaption className="text-xs font-medium mb-1">After</figcaption><canvas ref={after} aria-label="After close-up" className="block w-full aspect-square rounded-lg bg-slate-100 dark:bg-slate-800" /></figure>
+    </div>
+    {state !== 'ready' && <p role="status" className="text-xs text-slate-500">{state === 'loading' ? 'Preparing close-ups…' : 'Close-up unavailable. Compare the full-size preview instead.'}</p>}
+  </div>;
 }
 
 function download(blob: Blob, name: string) {
@@ -72,6 +110,7 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
   const idRef = useRef(0);
+  const pickerRef = useRef<HTMLInputElement>(null);
   const urlsRef = useRef(new Set<string>());
   const [batchMode, setBatchMode] = useState(false);
   const busyRef = useRef(false);
@@ -100,7 +139,8 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
 
   const process = async (item: Item, hint?: Hint) => {
     revoke(item.outputUrl);
-    patch(item.id, { output: undefined, outputUrl: undefined, status: 'Detecting the star automatically…', processing: true, manual: false, showOriginal: true });
+    revoke(item.exportUrl);
+    patch(item.id, { output: undefined, outputUrl: undefined, exportBlob: undefined, exportUrl: undefined, format: 'png', target: undefined, showZoom: false, status: 'Detecting the star automatically…', processing: true, manual: false, showOriginal: true });
     try {
       const image = await loadImage(item.originalUrl);
       const width = image.naturalWidth, height = image.naturalHeight;
@@ -127,7 +167,8 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
       patch(item.id, {
         width, height, output, processing: false, outputUrl: registerUrl(output), showOriginal: false, manual: false,
         exact: Boolean('exact' in result && result.exact),
-        status: result.adaptive ? 'Star auto-detected. Review the result before saving.' : result.exact ? 'Star detected and removed. PNG ready.' : 'Estimated removal ready. Compare before saving.',
+        target: typeof result.x === 'number' && typeof result.y === 'number' && typeof result.size === 'number' && geminiInspectionCrop(width,height,{x:result.x,y:result.y,size:result.size}) ? { x:result.x,y:result.y,size:result.size } : undefined,
+        status: result.adaptive ? 'Star auto-detected. Review the result before saving.' : result.exact ? 'Star detected and removed. Review the result before saving.' : 'Estimated removal ready. Compare before saving.',
       });
     } catch (err) {
       patch(item.id, { status: err instanceof Error ? err.message : 'Could not process photo.', manual: false, processing: false });
@@ -145,6 +186,39 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
         setItems(current => [...current, item]);
         await process(item);
       }
+    } finally {
+      busyRef.current = false;
+      if (mountedRef.current) setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      if (!pickerRef.current?.getClientRects().length || (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable || event.target.closest('input, textarea, select, [contenteditable="true"]')))) return;
+      const files = Array.from(event.clipboardData?.files || []).filter(file => file.type.startsWith('image/'));
+      if (!files.length) return;
+      event.preventDefault();
+      void addFiles(files);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [addFiles]);
+
+  const changeFormat = async (item: Item, format: GeminiImageFormat) => {
+    if (!item.output || !item.outputUrl || busyRef.current || format === (item.format || 'png')) return;
+    busyRef.current = true;
+    setBusy(true);
+    patch(item.id, { exporting: true });
+    try {
+      const blob = format === 'png' ? undefined : await encodeGeminiImage(await loadImage(item.outputUrl), format);
+      if (!mountedRef.current) return;
+      const newUrl = blob ? registerUrl(blob) : undefined;
+      revoke(item.exportUrl);
+      patch(item.id, { format, exportBlob: blob, exportUrl: newUrl, showOriginal: false, exporting: false });
+    } catch (error) {
+      patch(item.id, { exporting: false });
+      onShowToast(error instanceof Error ? error.message : 'Could not prepare this format. PNG is still available.');
     } finally {
       busyRef.current = false;
       if (mountedRef.current) setBusy(false);
@@ -195,13 +269,13 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
       const archive = new JSZip();
       const names = new Set<string>();
       for (const item of ready) {
-        let name = outputName(item.file.name), index = 2;
+        let name = geminiImageOutputName(item.file.name, item.format || 'png'), index = 2;
         const base = name;
-        while (names.has(name)) name = base.replace(/\.png$/, `-${index++}.png`);
-        names.add(name); archive.file(name, item.output!);
+        while (names.has(name)) name = base.replace(/\.([^.]+)$/, `-${index++}.$1`);
+        names.add(name); archive.file(name, item.exportBlob || item.output!);
       }
       download(await archive.generateAsync({ type: 'blob', compression: 'STORE' }), 'clean-images.zip');
-    } catch { onShowToast('ZIP export failed. Save each PNG separately.'); }
+    } catch { onShowToast('ZIP export failed. Save each image separately.'); }
     finally { busyRef.current = false; setBusy(false); }
   };
 
@@ -217,8 +291,8 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Auto-detect the Gemini star and preview your result.</p>
       </div>
       <div className="mt-4 text-center space-y-2">
-        <input id="gemini-image-file-input" type="file" accept="image/*" multiple={batchMode} aria-label={batchMode ? "Choose multiple images" : "Choose an image"} onChange={change} disabled={busy || loadingDemo} className={inputStyle} />
-        <p className="text-xs text-slate-500 dark:text-slate-400">JPG · PNG · WebP · or drag and drop</p>
+        <input id="gemini-image-file-input" ref={pickerRef} type="file" accept="image/*" multiple={batchMode} aria-label={batchMode ? "Choose multiple images" : "Choose an image"} onChange={change} disabled={busy || loadingDemo} className={inputStyle} />
+        <p className="text-xs text-slate-500 dark:text-slate-400">JPG · PNG · WebP · drag and drop or paste an image (Ctrl/⌘+V)</p>
         {!items.length && <p className="text-xs text-slate-600 dark:text-slate-300">No photo handy? <button type="button" disabled={busy || loadingDemo} onClick={() => void loadDemo()} className="font-semibold text-indigo-600 dark:text-indigo-300 underline underline-offset-2 disabled:opacity-50 min-h-[32px]">{loadingDemo ? 'Loading sample…' : 'Try sample image'}</button> (our simulated test image).</p>}
         <label className="inline-flex items-center justify-center gap-2 min-h-[36px] text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
           <input type="checkbox" checked={batchMode} disabled={busy || loadingDemo} onChange={e => setBatchMode(e.target.checked)} className="w-4 h-4 accent-indigo-600" /> Select multiple images
@@ -230,14 +304,14 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
     {items.map(item => <article key={item.id} className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
       <div className="p-3 sm:p-4 flex items-center justify-between gap-3">
         <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900 dark:text-white">{item.file.name}</p><p className="text-xs text-slate-500 dark:text-slate-400">{item.width ? `${item.width} × ${item.height} px · ${formatFileSize(item.file.size)}` : formatFileSize(item.file.size)}</p></div>
-        <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" type="button" disabled={busy} aria-label="Remove photo" onClick={() => { revoke(item.originalUrl); revoke(item.outputUrl); setItems(current => current.filter(i => i.id !== item.id)); }}><Trash2 className="w-5 h-5 text-slate-500" /></button>
+        <button className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" type="button" disabled={busy} aria-label="Remove photo" onClick={() => { revoke(item.originalUrl); revoke(item.outputUrl); revoke(item.exportUrl); setItems(current => current.filter(i => i.id !== item.id)); }}><Trash2 className="w-5 h-5 text-slate-500" /></button>
       </div>
       {item.output && <div className="px-3 sm:px-4 pb-3"><div className="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-sm font-semibold">
         <button type="button" aria-pressed={!!item.showOriginal} className={`flex-1 py-2 rounded-lg ${item.showOriginal ? 'bg-white dark:bg-slate-950 shadow-sm' : 'text-slate-500'}`} onClick={() => patch(item.id,{showOriginal:true})}>Original</button>
         <button type="button" aria-pressed={!item.showOriginal} className={`flex-1 py-2 rounded-lg ${!item.showOriginal ? 'bg-white dark:bg-slate-950 shadow-sm text-indigo-600 dark:text-indigo-300' : 'text-slate-500'}`} onClick={() => patch(item.id,{showOriginal:false,manual:false})}>Result</button>
       </div></div>}
       <div className="relative bg-slate-100 dark:bg-slate-950">
-        <img src={item.showOriginal || !item.outputUrl ? item.originalUrl : item.outputUrl} alt={item.showOriginal ? 'Original photo' : 'Processed photo'}
+        <img src={item.showOriginal || !item.outputUrl ? item.originalUrl : (item.exportUrl || item.outputUrl)} alt={item.showOriginal ? 'Original photo' : 'Processed photo'}
           onClick={e => void manuallyPick(e, item)} className={`block max-w-full max-h-[60vh] w-auto h-auto mx-auto ${item.manual ? 'cursor-crosshair ring-2 ring-inset ring-indigo-500' : ''}`} />
         {item.processing && <div className="absolute inset-0 bg-slate-950/45 grid place-items-center"><div className="rounded-xl bg-white dark:bg-slate-900 px-4 py-3 font-semibold text-xs flex items-center gap-2"><Loader2 className="w-5 h-5 animate-spin text-indigo-600" /> Detecting watermark…</div></div>}
         {item.manual && !item.processing && <span className="absolute top-2 left-2 rounded-lg px-3 py-2 bg-slate-950/85 text-white text-xs pointer-events-none">Tap the star</span>}
@@ -246,11 +320,24 @@ export function GeminiImageRemoverTool({ onShowToast }: { onShowToast: (msg: str
         <p role="status" className={`flex items-center gap-2 text-sm font-medium ${item.output ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}`}>
           {item.output ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <Sparkles className="w-4 h-4 shrink-0 text-indigo-500" />}{item.status}
         </p>
+        {item.output && item.target && item.width && item.height && item.outputUrl && <>
+          <button type="button" aria-expanded={!!item.showZoom} onClick={() => patch(item.id,{showZoom:!item.showZoom})} className="w-full min-h-[42px] rounded-xl border border-indigo-200 dark:border-indigo-800 px-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300">{item.showZoom ? 'Hide close-up comparison' : 'Inspect detected area (before / after)'}</button>
+          {item.showZoom && <InspectDetectedArea original={item.originalUrl} result={item.exportUrl || item.outputUrl} width={item.width} height={item.height} target={item.target} />}
+        </>}
+        {item.output && <div className="space-y-1">
+          <label htmlFor={`gemini-format-${item.id}`} className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Image export format</label>
+          <select id={`gemini-format-${item.id}`} value={item.format || 'png'} disabled={busy} onChange={e => void changeFormat(item,e.target.value as GeminiImageFormat)} className="block w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-white">
+            <option value="png">PNG (lossless default)</option>
+            <option value="jpeg">JPG (high quality, white background)</option>
+            <option value="webp">WebP (high quality)</option>
+          </select>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{item.exporting ? 'Preparing selected format…' : 'JPG and WebP use lossy compression at quality 92. All formats keep the original pixel dimensions; file sizes can differ.'}</p>
+        </div>}
         {item.output && <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Input file</span><strong className="text-slate-900 dark:text-white text-sm">{formatFileSize(item.file.size)}</strong></div>
-          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Output PNG</span><strong className="text-slate-900 dark:text-white text-sm">{formatFileSize(item.output.size)}</strong></div>
+          <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2.5"><span className="block text-slate-500 dark:text-slate-400">Output {GEMINI_IMAGE_FORMATS[item.format || 'png'].label}</span><strong className="text-slate-900 dark:text-white text-sm">{formatFileSize((item.exportBlob || item.output).size)}</strong></div>
         </div>}
-        {item.output && <button type="button" onClick={() => download(item.output!, outputName(item.file.name))} className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-3 text-sm text-white font-bold"><Download className="w-4 h-4" /> Download PNG</button>}
+        {item.output && <button type="button" disabled={busy} onClick={() => download(item.exportBlob || item.output!, geminiImageOutputName(item.file.name, item.format || 'png'))} className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-3 text-sm text-white font-bold"><Download className="w-4 h-4" /> Download {GEMINI_IMAGE_FORMATS[item.format || 'png'].label}</button>}
         {item.width && <button type="button" disabled={busy} onClick={() => patch(item.id, { showOriginal: true, manual: true, status: 'Tap the visible star on this original photo.' })} className="w-full min-h-[42px] inline-flex justify-center items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200"><Crosshair className="w-4 h-4" /> Adjust target manually</button>}
       </div>
     </article>)}

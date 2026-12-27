@@ -16,8 +16,8 @@ export function GeminiWatermarkDemo() {
           <ol className="grid gap-3 md:grid-cols-3">
             {[
               { title: 'Choose your file', image: 'guide-choose.svg', alt: 'Illustration of the image and video upload controls with the Choose File button', text: 'Select the Image or Video tab, tap Choose File and select your own authorized media. You can also try the built-in sample.' },
-              { title: 'Check the preview', image: 'guide-preview.svg', alt: 'Original and processed sample corners side by side', text: 'The tool checks for the visible corner mark. Compare Original and Result, or switch Showing Before and Showing After on video. Adjust the target manually if needed.' },
-              { title: 'Export and download', image: 'guide-download.svg', alt: 'Illustration of Download PNG, Remove Watermark and Export MP4, and Download Clean MP4 controls', text: 'For images, tap Download PNG. For videos, tap Remove Watermark & Export MP4, wait until ready, then tap Download Clean MP4.' },
+              { title: 'Check the preview', image: 'guide-preview.svg', alt: 'Original and processed sample corners side by side', text: 'The tool checks for the visible corner mark. Compare Original and Result, inspect the detected image area enlarged, or switch Showing Before and Showing After on video. Adjust the target manually if needed.' },
+              { title: 'Export and download', image: 'guide-download.svg', alt: 'Illustration of Download PNG, Remove Watermark and Export MP4, and Download Clean MP4 controls', text: 'For images, keep PNG or choose JPG/WebP, then tap Download. For videos, tap Remove Watermark & Export MP4, wait until ready, then tap Download Clean MP4.' },
             ].map(({title,image,alt,text},index) => (
               <li key={title} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2">
                 <img src={`${ROOT}/${image}`} width={600} height={340} loading="lazy" decoding="async" alt={alt} className="block w-full rounded-lg bg-slate-50 object-contain" />

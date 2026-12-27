@@ -16,19 +16,19 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
     "howTo": [
       {
         "title": "Choose Image or Video Mode",
-        "desc": "Switch between the Image Remover tab (lossless PNG & batch ZIP) and the Video Remover tab (MP4 export) on the same page."
+        "desc": "Switch between the Image Remover tab (PNG, JPG, WebP & batch ZIP) and the Video Remover tab (MP4 export) on the same page."
       },
       {
         "title": "Add Your Own Gemini Image or Video",
-        "desc": "Drop or select your authorized PNG, JPG, WebP photo or MP4, WebM, MOV video. Files stay strictly on your device."
+        "desc": "Drop, paste or select your authorized PNG, JPG, WebP photo or MP4, WebM, MOV video. Files stay strictly on your device."
       },
       {
         "title": "Verify Automatic Star Detection",
-        "desc": "The tool attempts to locate the Gemini corner star and previews the result. Hold the preview to compare before and after, or tap the star to target manually."
+        "desc": "The tool attempts to locate the Gemini corner star and previews the result. Compare before and after, inspect the detected image area enlarged, or tap the star to target manually."
       },
       {
-        "title": "Download Clean PNG or MP4",
-        "desc": "Export lossless PNG images (or a ZIP archive for multiple photos) or a clean MP4 video preserving original resolution, frame rate, and audio."
+        "title": "Download the Processed File",
+        "desc": "Export full-resolution lossless PNG or high-quality JPG/WebP images (or a ZIP archive for multiple photos), or export supported video as MP4. Check actual output size before downloading."
       }
     ],
     "faq": [

@@ -6,6 +6,37 @@ const ROOT = '/resources/gemini-demo';
 export function GeminiWatermarkDemo() {
   return (
     <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-6 space-y-4" aria-label="Watermark removal demonstration">
+      <section className="rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900 p-3 sm:p-5 space-y-4" aria-labelledby="gemini-quick-guide-title">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Quick start</span>
+          <h2 id="gemini-quick-guide-title" className="mt-1 text-lg sm:text-xl font-bold text-slate-900 dark:text-white">How to use Gemini Watermark Remover</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Follow these three illustrated steps, or watch the 13-second preview. The illustrations show the controls to look for above.</p>
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px] items-start">
+          <ol className="grid gap-3 md:grid-cols-3">
+            {[
+              { title: 'Choose your file', image: 'guide-choose.svg', alt: 'Illustration of the image and video upload controls with the Choose File button', text: 'Select the Image or Video tab, tap Choose File and select your own authorized media. You can also try the built-in sample.' },
+              { title: 'Check the preview', image: 'guide-preview.svg', alt: 'Original and processed sample corners side by side', text: 'The tool checks for the visible corner mark. Compare Original and Result, or switch Showing Before and Showing After on video. Adjust the target manually if needed.' },
+              { title: 'Export and download', image: 'guide-download.svg', alt: 'Illustration of Download PNG, Remove Watermark and Export MP4, and Download Clean MP4 controls', text: 'For images, tap Download PNG. For videos, tap Remove Watermark & Export MP4, wait until ready, then tap Download Clean MP4.' },
+            ].map(({title,image,alt,text},index) => (
+              <li key={title} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 space-y-2">
+                <img src={`${ROOT}/${image}`} width={600} height={340} loading="lazy" decoding="async" alt={alt} className="block w-full rounded-lg bg-slate-50 object-contain" />
+                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><span className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-600 text-white">{index + 1}</span>{title}</h3>
+                <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <figure className="w-full max-w-[250px] mx-auto space-y-2">
+            <figcaption className="text-sm font-bold text-slate-900 dark:text-white">Watch the quick preview · 13s</figcaption>
+            <video controls playsInline preload="none" poster={`${ROOT}/quick-preview-poster.webp`} width={1080} height={1920} className="block w-full rounded-xl bg-slate-950" aria-label="13-second captioned Gemini watermark remover preview">
+              <source src={`${ROOT}/quick-preview.mp4`} type="video/mp4" />
+              <a href={`${ROOT}/quick-preview.mp4`}>Watch the preview video</a>
+            </video>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Silent, captioned demo using our original simulated sample.</p>
+          </figure>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Larger or longer videos may take more time. Keep this tab open while exporting. Use only media you own or are authorized to edit.</p>
+      </section>
       <div className="space-y-1">
         <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Controlled test</span>
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">See the visible star before and after</h2>

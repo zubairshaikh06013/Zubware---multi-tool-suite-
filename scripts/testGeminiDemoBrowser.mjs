@@ -16,6 +16,21 @@ try {
   await page.goto('http://127.0.0.1:4173/gemini-watermark-remover',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#gemini-image-file-input',{timeout:30000});
   assert.equal(await page.$$eval('#gemini-image-file-input',a=>a.length),1);
+  const guide = await page.$('section[aria-labelledby="gemini-quick-guide-title"]');
+  assert.ok(guide, 'illustrated guide is present');
+  await guide.scrollIntoView();
+  assert.equal(await guide.$$eval('ol li', items=>items.length), 3);
+  await guide.$$eval('ol img', imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
+  const preview = await guide.$('video');
+  assert.ok(preview, 'quick preview player is present');
+  const media = await preview.evaluate(v=>new Promise((resolve,reject)=>{
+    v.addEventListener('loadedmetadata',()=>resolve({duration:v.duration,width:v.videoWidth,height:v.videoHeight}),{once:true});
+    v.addEventListener('error',()=>reject(v.error),{once:true});v.preload='metadata';v.load();
+  }));
+  assert.ok(Math.abs(media.duration-13)<0.1);
+  assert.deepEqual([media.width,media.height],[1080,1920]);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'guide mobile overflow');
+
   await btn('Try sample image');
   await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Download PNG'),{timeout:60000});
   const image=await page.$eval('img[alt="Processed photo"]',img=>({w:img.naturalWidth,h:img.naturalHeight}));

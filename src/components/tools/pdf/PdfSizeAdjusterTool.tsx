@@ -34,6 +34,7 @@ import {
   ReduceQualityLevel
 } from '../../../lib/pdfSizeAdjuster';
 import { PDFDocument } from 'pdf-lib';
+import { createPdfCompressionSample } from '../../../lib/pdfCompressionSample';
 
 type TargetUnit = 'KB' | 'MB';
 
@@ -61,6 +62,7 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
 
   // Processing state
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isSampleLoading, setIsSampleLoading] = useState(false);
   const [stage, setStage] = useState<ProcessingStage>('Reading PDF');
   const [progress, setProgress] = useState(0);
 
@@ -111,14 +113,10 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
           setTargetUnit('MB');
         }
       } else if (initialMode === 'reduce') {
-        if (currentKb > 1000) {
-          const reducedMb = parseFloat(Math.max(0.5, (currentBytes / MB_TO_BYTES) * 0.6).toFixed(1));
-          setTargetSizeVal(reducedMb);
-          setTargetUnit('MB');
-        } else {
-          setTargetSizeVal(Math.max(50, Math.round((currentKb * 0.6) / 10) * 10));
-          setTargetUnit('KB');
-        }
+        // Never default to expansion, even for a very small PDF.
+        const desiredBytes = Math.max(1, Math.floor(currentBytes * 0.6));
+        setTargetSizeVal(currentBytes > MB_TO_BYTES ? desiredBytes / MB_TO_BYTES : desiredBytes / KB_TO_BYTES);
+        setTargetUnit(currentBytes > MB_TO_BYTES ? 'MB' : 'KB');
       } else {
         // Auto default: suggest 1.2x if small or 0.7x if large
         if (currentKb < 400) {
@@ -133,6 +131,18 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
       onShowToast(`PDF loaded: ${count} page${count > 1 ? 's' : ''}`);
     } catch {
       onShowToast('Could not parse PDF. The file may be password-protected or corrupted.');
+    }
+  };
+
+  const handleSample = async () => {
+    setIsSampleLoading(true);
+    try {
+      const bytes = await createPdfCompressionSample();
+      await handleFileSelected([new File([new Uint8Array(bytes).buffer], 'zubware-compression-sample.pdf', { type: 'application/pdf' })]);
+    } catch {
+      onShowToast('Could not generate the sample PDF. Please try again.');
+    } finally {
+      setIsSampleLoading(false);
     }
   };
 
@@ -197,7 +207,7 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
           onShowToast('PDF is already highly optimized. Original file preserved.');
         } else {
           onShowToast(result.targetReached
-            ? `Exact target reached: ${result.actualBytes.toLocaleString()} bytes.`
+            ? `Target met: ${result.actualBytes.toLocaleString()} bytes.`
             : 'Target could not be reached safely. See the result warning.');
         }
       }
@@ -215,8 +225,8 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
 
     const baseName = file.name.replace(/\.pdf$/i, '');
     let suffix = 'size-adjusted';
-    if (activeMode === 'increase') suffix = 'increased';
-    else if (activeMode === 'reduce') suffix = 'reduced';
+    if (increaseResult) suffix = 'increased';
+    else if (reduceResult) suffix = 'reduced';
 
     const downloadName = `${baseName}-${suffix}.pdf`;
     const url = URL.createObjectURL(outputBlob);
@@ -257,6 +267,14 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
               fileTypeSupportText="Supports standard PDF files up to 50 MB. Processed locally in your browser."
               onFilesSelected={handleFileSelected}
             />
+            {initialMode === 'reduce' && (
+              <div className="mt-4 text-center">
+                <button type="button" disabled={isSampleLoading} onClick={handleSample} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-semibold text-sm hover:bg-indigo-50 dark:hover:bg-indigo-950 disabled:opacity-50">
+                  <FileText className="w-4 h-4" /> {isSampleLoading ? 'Generating sample...' : 'Try sample PDF'}
+                </button>
+                <p className="text-xs text-slate-500 mt-2">Test locally with a fictional three-page report before using your own document.</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -318,8 +336,8 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
                     <div className="relative flex-1">
                       <input
                         type="number"
-                        min="1"
-                        step={targetUnit === 'MB' ? '0.1' : '10'}
+                        min={targetUnit === 'MB' ? '0.000001' : '0.001'}
+                        step="any"
                         value={targetSizeVal || ''}
                         disabled={isProcessing}
                         onChange={(e) => {
@@ -753,7 +771,7 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>{pageCount} page{pageCount > 1 ? 's' : ''} preserved intact</span>
+                      <span>{pageCount} page{pageCount > 1 ? 's' : ''} in original document</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -810,7 +828,7 @@ export const PdfSizeAdjusterTool: React.FC<PdfSizeAdjusterToolProps> = ({
             Reduce File Size
           </h4>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Compress PDF document streams and image assets to fit email attachments and size caps while preserving selectable text, fonts, and sharpness.
+            Compress PDF document streams and image assets to fit email attachments and size caps where possible. Strong compression can rebuild pages as images, which may remove selectable text, links or form fields. Check your result before submission.
           </p>
         </div>
 

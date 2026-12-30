@@ -223,7 +223,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'signature-resizer': 'Signature Resize 10KB, 20KB for Forms | Zubware',
   'photo-signature-joiner': 'Photo and Signature Joiner - Combine Online Free | Zubware',
   'photo-name-date-joiner': 'Name & Date on Photo - Exam Photo Editor Online | Zubware',
-  'text-to-handwriting': 'Text to Handwriting - Lined Paper PDF & PNG | Zubware',
+  'text-to-handwriting': 'Text to Handwriting Converter - Lined Paper PDF | Zubware',
   'omr-sheet-generator': 'OMR Sheet Generator - Printable OMR Answer Sheets | Zubware',
   'pdf-to-word': 'PDF to Word Converter - Convert PDF to DOCX Free | Zubware',
   'word-to-pdf': 'Word to PDF Converter - Convert DOCX to PDF Online | Zubware',

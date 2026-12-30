@@ -149,6 +149,9 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'csv-to-json',
   'crop-image',
   'youtube-title-generator',
+
+  // December 30 pilot: Bing demand and live text/preview rendering checked.
+  'text-to-handwriting',
 ]);
 
 export function isToolIndexed(toolSlugOrId: string): boolean {

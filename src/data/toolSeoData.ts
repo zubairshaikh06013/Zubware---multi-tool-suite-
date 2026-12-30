@@ -7855,7 +7855,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "title": "Select Compression Strength",
-        "desc": "100KB, 200KB या 500KB का टारगेट चुनें। ध्यान दें, हर PDF को बिल्कुल उसी साइज तक छोटा करना संभव नहीं होता।"
+        "desc": "Recommended, Extreme या Light चुनें, या Custom target size में KB डालें। हर PDF को बिल्कुल उसी साइज तक छोटा करना संभव नहीं होता।"
       },
       {
         "title": "Compress and Download",
@@ -7864,8 +7864,8 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
     ],
     "faq": [
       {
-        "question": "How does Zubware PDF Compressor reduce file size without losing text quality?",
-        "answer": "Selectable text, fonts, and vector illustrations are stored as mathematical vector paths in PDF documents and remain 100% sharp during compression. The compressor optimizes embedded raster images, downsamples redundant resolution, and strips unreferenced document metadata directly in your browser."
+        "question": "Will my PDF keep selectable text after compression?",
+        "answer": "The tool first tries PDF stream optimization. If a smaller result requires rendering pages as images, selectable text, links, form fields and fine details may be lost. Review the result notice and retain the original."
       },
       {
         "question": "PDF ka size kaise kam kare (How to reduce PDF file size)?",
@@ -7877,7 +7877,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Can I compress multi-page PDF documents and scanned forms?",
-        "answer": "Yes. Zubware PDF Compressor processes multi-page documents all at once. Every page, embedded photo, and internal document stream across the entire file is parsed and optimized simultaneously."
+        "answer": "Yes. It processes a multi-page PDF locally and saves a single PDF. Large scans can take longer or exceed device memory. Compare page counts and inspect each page after downloading."
       },
       {
         "question": "Mobile mein PDF ka size kaise kam kare?",
@@ -7885,7 +7885,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "Are confidential legal contracts, bank statements, and tax documents safe to compress?",
-        "answer": "Yes, 100% safe. Traditional online PDF tools upload your sensitive documents to external cloud servers. Zubware PDF Compressor runs entirely inside your browser memory using client-side JavaScript and WebAssembly. Your files never leave your device and are never sent to any remote server."
+        "answer": "The compressor processes the selected document in your browser without uploading it to Zubware. Keep sensitive files on a trusted device, retain the original and check the downloaded copy. Website measurement is explained in the Privacy Policy."
       },
       {
         "question": "PDF का साइज कम क्यों नहीं हो रहा?",

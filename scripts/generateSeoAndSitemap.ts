@@ -569,7 +569,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Reduce JPG, PNG &amp; WebP File Size
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Supports all standard formats. JPG photos use lossy cosine transform compression for maximum reduction. PNG files retain transparency while reducing color palette weight. WebP output delivers modern high-efficiency compression up to 35% smaller than JPG.
+              Choose JPG, PNG or WebP. JPG and WebP offer adjustable lossy quality; PNG preserves transparency but reaching a small limit may require reducing dimensions. Savings depend on the original image and selected format. Inspect the actual output size and readability.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -594,7 +594,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Compress PDFs for Exam Portals, Job Forms &amp; Admissions
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Many online application systems—such as government recruitment portals (UPSC, SSC, State PSC, IBPS, Railways), university admissions, and visa processing services—enforce strict document upload ceilings (typically 1 MB, 2 MB, or 5 MB). Zubware's Extreme and Recommended compression presets swiftly reduce bloated PDF documents down to compliant thresholds while preserving crisp textual legibility.
+              Many online application systems—such as government recruitment portals (UPSC, SSC, State PSC, IBPS, Railways), university admissions, and visa processing services—enforce strict document upload ceilings (typically 1 MB, 2 MB, or 5 MB). Choose a preset or set a custom KB target. Compare the actual output size with the receiving portal's requirements. Targets are not guaranteed; if pages are rebuilt as images, selectable text, links and form fields may be lost.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -602,7 +602,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Mobile Mein PDF Ka Size Kaise Kam Kare?
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Aap apne smartphone browser (Chrome ya Safari) mein Zubware open karein. Phone storage ya Files app se PDF document select karein, Recommended (~50%-65% savings) ya Extreme (~70%-85% savings) preset chunein, aur Compress PDF Now tap karein. Files aapke phone ke browser memory mein process hoti hain aur turant download ho jati hain.
+              Aap apne smartphone browser (Chrome ya Safari) mein Zubware open karein. Phone storage ya Files app se PDF document select karein, Recommended, Extreme ya custom KB target chunein, phir Compress PDF Now tap karein. Processing browser mein hoti hai. Result size aur readability check karein.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -610,7 +610,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Understanding Compression Levels: Recommended, Extreme &amp; Light
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Choose Recommended for balanced ~50% to 65% reduction—ideal for resumes, contracts, and email attachments. Choose Extreme for maximum ~70% to 85% savings when facing strict upload caps. Choose Light for high-quality ~20% to 35% optimization that preserves full graphical resolution.
+              Recommended aims for 50% reduction, Extreme for 70%, and Light for 30%. Actual savings vary. Review the result notice: if the PDF is already optimized, the original may be retained; image rebuilding may remove selectable text.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -635,7 +635,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Create a QR Code From a URL or Website Link
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Whether you need a QR code for your business website, portfolio, Google Drive document, YouTube video, or restaurant menu, generating one takes seconds. Simply paste your complete web link into the input box. The matrix updates in real time with permanent static encoding that never expires.
+              Whether you need a QR code for your business website, portfolio, Google Drive document, YouTube video, or restaurant menu, generating one takes seconds. Simply paste your complete web link into the input box. The matrix updates with static encoding that has no built-in expiry. Your linked website must remain available and accessible.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -659,7 +659,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               100% Client-Side Privacy (Zero Server Storage &amp; No Watermark)
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Unlike commercial generators that track user scans or deactivate codes after trial periods, Zubware operates 100% locally in your browser using HTML5 Canvas. Your links, Wi-Fi credentials, and contact cards never touch any external server. All QR codes are permanent, completely unwatermarked, and free forever.
+              Zubware generates and tests the selected QR payload in your browser without uploading it. History is optional and off by default; anyone with your QR image can read its encoded content. Scan the downloaded code before printing. A static code does not keep a deleted or restricted destination working.
             </p>
           </div>
         </div>

@@ -286,7 +286,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 Many online application systems—such as government recruitment portals (UPSC, SSC, State PSC, IBPS, Railways), university admissions, and visa processing services—enforce strict document upload ceilings (typically <strong>1 MB, 2 MB, or 5 MB</strong>). Uploading a 15 MB scanned certificate or portfolio results in immediate submission errors.
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                With Zubware's <strong>Extreme Compression</strong> and <strong>Recommended (Medium)</strong> presets, you can swiftly reduce bloated PDF documents down to compliant thresholds while preserving crisp textual legibility for reviewing officials.
+                Choose a preset or enter a custom target in KB. Check the portal's actual limit and compare it with the downloaded file size. A target is not guaranteed; image-based rebuilding may remove selectable text, links and form fields.
               </p>
             </div>
 
@@ -299,7 +299,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
               </p>
               <ul className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc list-inside">
                 <li><strong>Step 1:</strong> Apne phone storage ya Files app se PDF document select karein.</li>
-                <li><strong>Step 2:</strong> <strong>Recommended</strong> (~50%-65% savings) ya <strong>Extreme</strong> (~70%-85% savings) preset chunein.</li>
+                <li><strong>Step 2:</strong> <strong>Recommended</strong>, <strong>Extreme</strong> ya custom KB target chunein. Har PDF ka result alag hoga.</li>
                 <li><strong>Step 3:</strong> <strong>Compress PDF Now</strong> tap karein aur optimized file turant download karein.</li>
               </ul>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -318,13 +318,13 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
               </p>
               <ul className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2">
                 <li>
-                  <strong>Recommended (Medium):</strong> Delivers ~50% to 65% size reduction. Balances aggressive image optimization with high visual clarity—ideal for resumes, contracts, and email attachments.
+                  <strong>Recommended (Medium):</strong> Aims for 50% size reduction. Check the achieved size and text readability.
                 </li>
                 <li>
-                  <strong>Extreme (Maximum Savings):</strong> Delivers ~70% to 85% size reduction. Uses strong downsampling on large embedded photos and background scans—best for tight portal upload limits.
+                  <strong>Extreme (Maximum Savings):</strong> Aims for 70% reduction. It may rebuild pages as images; fine details and interactive features can be lost.
                 </li>
                 <li>
-                  <strong>Light (High Quality):</strong> Delivers ~20% to 35% size reduction. Streamlines font subsets, removes redundant metadata, and keeps original high-resolution graphic details intact.
+                  <strong>Light (High Quality):</strong> Aims for 30% reduction with lighter image compression if rebuilding is needed. Check the downloaded PDF.
                 </li>
               </ul>
             </div>
@@ -334,10 +334,10 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
                 <span className="text-emerald-500"><UiLock className="inline-block size-[1em] shrink-0 align-[-0.125em]" strokeWidth={2.25} aria-hidden="true" /></span> 100% Private In-Browser Execution (Zero Server Upload)
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Most commercial PDF utilities transfer your documents to remote cloud servers for rendering, raising serious privacy concerns for bank statements, tax forms, salary slips, and confidential contracts.
+                If the result is still too large, consider splitting a document only if the receiving service permits multiple files, or using a higher size limit if available.
               </p>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Zubware PDF Compressor processes documents 100% locally inside your browser memory using <strong>client-side JavaScript &amp; WebAssembly</strong>. Your files are decoded and re-encoded on your device, ensuring complete confidentiality.
+                Zubware PDF Compressor processes the selected PDF in your browser without sending it to Zubware servers. Keep the original and check the result before uploading or sharing it.
               </p>
             </div>
           </div>

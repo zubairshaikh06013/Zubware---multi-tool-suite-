@@ -6560,7 +6560,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
       "Recommended (Balanced), Extreme & High Quality Presets",
       "Real-time Size Savings & Reduction % Calculator",
       "Multi-Page Document Stream & Image Optimization",
-      "Preserves Crisp Vector Text, Fonts & Dimensions",
+      "Stream optimization where possible; image rebuilding can remove selectable text",
       "100% Local In-Browser Processing (Zero Server Upload)"
     ],
     "trending": false,

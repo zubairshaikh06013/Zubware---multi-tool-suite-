@@ -15,8 +15,8 @@ import {
   SlidersHorizontal, 
   CheckCircle2 
 } from 'lucide-react';
-import { renderPdfPageToDataUrl, formatBytes } from '../../../lib/pdfUtils';
-import { reducePdfSize, ReduceQualityLevel } from '../../../lib/pdfSizeAdjuster';
+import { renderPdfPageToDataUrl } from '../../../lib/pdfUtils';
+import { reducePdfSize, ReduceQualityLevel, ReduceResult, formatDecimalBytes as formatBytes, MAX_SAFE_TARGET_BYTES } from '../../../lib/pdfSizeAdjuster';
 import { ToolIcon } from '../../common/ToolIcon';
 
 interface PdfCompressorToolProps {
@@ -39,6 +39,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
 
   const [compressedBlob, setCompressedBlob] = useState<Blob | null>(null);
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
+  const [compressionResult, setCompressionResult] = useState<ReduceResult | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
   const handleFileAdded = async (files: File[]) => {
@@ -60,10 +61,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
       setPageCount(count);
       setCompressedBlob(null);
       setCompressedSize(null);
+      setCompressionResult(null);
 
       // Set default target KB to half of original size
-      const originalKb = Math.ceil(selected.size / 1024);
-      setTargetKb(Math.max(50, Math.round(originalKb * 0.5)));
+      const originalKb = Math.ceil(selected.size / 1000);
+      setTargetKb(Math.max(1, Math.round(originalKb * 0.5)));
 
       // Generate visual thumbnail
       try {
@@ -81,7 +83,12 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
 
   const handleCompress = async () => {
     if (!file || !pdfBuffer) return;
+    if (preset === 'target' && (!Number.isFinite(targetKb) || targetKb < 1 || Math.round(targetKb * 1000) >= file.size || targetKb * 1000 > MAX_SAFE_TARGET_BYTES)) {
+      onShowToast('Enter a target of at least 1 KB, below the original size and no more than 50 MB.');
+      return;
+    }
 
+    setCompressionResult(null);
     setIsCompressing(true);
     setCompressProgress({ stage: 'Analyzing document structure & raster images...', percent: 15 });
 
@@ -99,7 +106,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
         targetBytes = Math.round(file.size * 0.7); // target 30% reduction
       } else if (preset === 'target') {
         qualityLevel = 'medium';
-        targetBytes = targetKb * 1024;
+        targetBytes = Math.round(targetKb * 1000);
       } else {
         // recommended
         qualityLevel = 'medium';
@@ -121,11 +128,11 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
 
       setCompressedBlob(result.blob);
       setCompressedSize(result.actualBytes);
+      setCompressionResult(result);
 
       setCompressProgress({ stage: 'Completed!', percent: 100 });
       const savedBytes = Math.max(0, file.size - result.actualBytes);
-      const savedPct = file.size > 0 ? Math.round((savedBytes / file.size) * 100) : 0;
-      onShowToast(`Compressed by ${savedPct}% (Saved ${formatBytes(savedBytes)})!`);
+      onShowToast(result.isAlreadyOptimized ? "Original PDF kept; no further reduction achieved." : result.targetReached ? `Target reached (saved ${formatBytes(savedBytes)}).` : `Best available result: ${formatBytes(result.actualBytes)}. Target not reached.`);
     } catch (err: any) {
       onShowToast(err.message || 'Failed to compress PDF');
     } finally {
@@ -160,7 +167,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
           PDF Compressor Studio & Size Reducer
         </h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-          Shrink large PDF documents while preserving crisp text readability. View live document previews and choose from Recommended, Extreme, or High Quality presets.
+          Choose a compression preset or enter your own size target. Results depend on the PDF; image-based rebuilding may remove selectable text, links and form fields. Keep the original and check the output.
         </p>
       </div>
 
@@ -257,7 +264,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">Medium Compression</h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">~50% - 65% reduction with great visual quality.</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Aims for 50% reduction; actual savings vary.</p>
                 </div>
               </button>
 
@@ -278,7 +285,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">Extreme Compression</h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">~70% - 85% reduction. Best for upload limits.</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Aims for 70% reduction; may reduce readability.</p>
                 </div>
               </button>
 
@@ -299,10 +306,14 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">Light Compression</h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5">~20% - 35% reduction. Keeps crystal clear images.</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Aims for 30% reduction; quality is not guaranteed.</p>
                 </div>
               </button>
             </div>
+            <button type="button" onClick={() => setPreset("target")} aria-pressed={preset === "target"} className={`w-full rounded-xl border p-3 text-left text-sm font-semibold ${preset === "target" ? "border-indigo-600 text-indigo-600" : "border-slate-200 dark:border-slate-700"}`}>
+              Custom target size (KB)
+            </button>
+            {preset === "target" && <div className="space-y-1"><label htmlFor="pdf-compression-target" className="text-sm font-medium">Target size in KB (1 KB = 1,000 bytes)</label><input id="pdf-compression-target" type="number" min={1} max={50000} step="any" value={Number.isNaN(targetKb) ? "" : targetKb} onChange={e => setTargetKb(e.currentTarget.valueAsNumber)} className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 p-3" /><p className="text-xs text-slate-500">The target must be smaller than your original file. Some targets cannot be reached.</p></div>}
           </div>
 
           {/* Progress Indicator */}
@@ -330,7 +341,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
               <div className="flex items-center justify-between border-b border-emerald-500/20 pb-3">
                 <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span>Compression Complete!</span>
+                  <span>{compressionResult?.isAlreadyOptimized ? "Original PDF kept" : "Compression complete"}</span>
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-500 text-white">
                   -{savedPct}% Reduced
@@ -360,6 +371,13 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
                 </div>
               </div>
 
+              {compressionResult && <div role="status" className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-sm space-y-2">
+                <p><strong>Requested target:</strong> {formatBytes(compressionResult.targetBytes)} · {compressionResult.targetReached ? "Reached" : "Not reached"}</p>
+                <p>{compressionResult.modeNotice}</p>
+                {compressionResult.warningNotice && <p className="text-amber-700 dark:text-amber-300">{compressionResult.warningNotice}</p>}
+                <p>Check every page before submitting. If the PDF was rebuilt from images, selectable text, links and fillable fields may be lost.</p>
+              </div>}
+              <button type="button" disabled={isCompressing} onClick={() => { setCompressedBlob(null); setCompressedSize(null); setCompressionResult(null); }} className="w-full rounded-xl border border-slate-300 dark:border-slate-700 p-3 text-sm font-semibold">Try another compression setting</button>
               <button
                 onClick={downloadCompressed}
                 className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"

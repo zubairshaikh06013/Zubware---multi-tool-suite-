@@ -35,3 +35,16 @@ for (const faq of HELP_FAQS) {
 }
 assert.ok(!helpHtml.includes('rather than cloud upload quotas'));
 console.log('Privacy and Help initial HTML retain the shared disclosures and limits.');
+
+// During approval preparation the site uses ownership verification without ad serving.
+const approvalHome = fs.readFileSync('dist/index.html', 'utf8');
+assert.match(approvalHome, /<meta name="google-adsense-account" content="ca-pub-5046472701966472"/);
+assert.match(fs.readFileSync('dist/ads.txt', 'utf8'), /google\.com, pub-5046472701966472, DIRECT/);
+for (const route of ['index', 'privacy', 'pdf-compressor', 'gemini-prompt-builder', 'facebook-caption-generator']) {
+  assert.doesNotMatch(fs.readFileSync(`dist/${route}.html`, 'utf8'), /<script\b[^>]*src=["'][^"']*adsbygoogle\.js/);
+}
+const compressorPage = fs.readFileSync('dist/pdf-compressor.html', 'utf8');
+assert.match(compressorPage, /custom KB target/i);
+assert.match(compressorPage, /selectable text, links and form fields may be lost/i);
+assert.doesNotMatch(compressorPage, /~70%\s*(?:to|-)\s*85%/i);
+console.log('AdSense verification-only state and PDF compressor initial content checked.');

@@ -48,3 +48,19 @@ assert.match(compressorPage, /custom KB target/i);
 assert.match(compressorPage, /selectable text, links and form fields may be lost/i);
 assert.doesNotMatch(compressorPage, /~70%\s*(?:to|-)\s*85%/i);
 console.log('AdSense verification-only state and PDF compressor initial content checked.');
+
+// Verify generated examples and the actual locally generated sample, not a placeholder file.
+const ageHtml = fs.readFileSync('dist/age-calculator.html','utf8');
+for (const date of ['2027-01-01','2027-07-01','2027-12-31']) assert.ok(ageHtml.includes('#cutoff='+date));
+assert.match(compressorPage, /Try sample PDF/);
+const { calendarAge, parseCalendarDate } = await import('../src/lib/calendarAge');
+for (const [date, expected] of [['2027-01-01', [29,7,19]], ['2027-07-01',[30,1,18]], ['2027-12-31',[30,7,18]]] as const) {
+  const calculated = calendarAge(parseCalendarDate('1997-05-13')!, parseCalendarDate(date)!);
+  assert.deepEqual([calculated?.years, calculated?.months, calculated?.days], expected);
+}
+const { createPdfCompressionSample } = await import('../src/lib/pdfCompressionSample');
+const { PDFDocument } = await import('pdf-lib');
+const sampleBytes = await createPdfCompressionSample();
+assert.ok(sampleBytes.byteLength > 1000);
+assert.equal((await PDFDocument.load(sampleBytes)).getPageCount(), 3);
+console.log('Age 2027 links and three-page PDF sample verified.');

@@ -18,6 +18,7 @@ import {
 import { renderPdfPageToDataUrl } from '../../../lib/pdfUtils';
 import { reducePdfSize, ReduceQualityLevel, ReduceResult, formatDecimalBytes as formatBytes, MAX_SAFE_TARGET_BYTES } from '../../../lib/pdfSizeAdjuster';
 import { ToolIcon } from '../../common/ToolIcon';
+import { createPdfCompressionSample } from '../../../lib/pdfCompressionSample';
 
 interface PdfCompressorToolProps {
   onShowToast: (msg: string) => void;
@@ -41,6 +42,7 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
   const [compressionResult, setCompressionResult] = useState<ReduceResult | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [isSampleLoading, setIsSampleLoading] = useState(false);
 
   const handleFileAdded = async (files: File[]) => {
     const selected = files[0];
@@ -78,6 +80,18 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
       onShowToast(`Loaded "${selected.name}" (${count} pages, ${formatBytes(selected.size)})`);
     } catch {
       onShowToast('Failed to parse PDF. File might be password protected.');
+    }
+  };
+
+  const loadSample = async () => {
+    setIsSampleLoading(true);
+    try {
+      const bytes = await createPdfCompressionSample();
+      await handleFileAdded([new File([new Uint8Array(bytes).buffer], 'zubware-compression-sample.pdf', { type: 'application/pdf' })]);
+    } catch {
+      onShowToast('Could not create the sample PDF. Please try again.');
+    } finally {
+      setIsSampleLoading(false);
     }
   };
 
@@ -172,13 +186,14 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
       </div>
 
       {!file ? (
+        <div className="space-y-3">
         <label
           onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
           onDragLeave={() => setIsDragOver(false)}
           onDrop={(e) => {
             e.preventDefault();
             setIsDragOver(false);
-            if (e.dataTransfer.files?.[0]) handleFileAdded([e.dataTransfer.files[0]]);
+            if (!isSampleLoading && e.dataTransfer.files?.[0]) handleFileAdded([e.dataTransfer.files[0]]);
           }}
           className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-3xl cursor-pointer glass-card transition-all text-center group ${
             isDragOver 
@@ -196,10 +211,16 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
           <input
             type="file"
             accept=".pdf,application/pdf"
+            disabled={isSampleLoading}
             className="hidden"
             onChange={(e) => e.target.files?.[0] && handleFileAdded([e.target.files[0]])}
           />
         </label>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+          <p className="text-sm text-slate-600 dark:text-slate-300">No file handy? Try a fictional three-page PDF with selectable text. Compare original and compressed sizes before using your own documents.</p>
+          <button type="button" disabled={isSampleLoading} onClick={loadSample} className="rounded-xl border border-indigo-400 px-4 py-2 text-sm font-semibold text-indigo-600 dark:text-indigo-300 disabled:opacity-50">{isSampleLoading ? 'Creating sample…' : 'Try sample PDF'}</button>
+        </div>
+        </div>
       ) : (
         <div className="space-y-6">
           {/* Document Overview with Thumbnail Preview */}
@@ -227,10 +248,13 @@ export const PdfCompressorTool: React.FC<PdfCompressorToolProps> = ({ onShowToas
             </div>
 
             <button
+              disabled={isCompressing || isSampleLoading}
               onClick={() => {
                 setFile(null);
                 setPdfBuffer(null);
                 setCompressedBlob(null);
+                setCompressedSize(null);
+                setCompressionResult(null);
                 setThumbnailUrl(null);
               }}
               className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0"

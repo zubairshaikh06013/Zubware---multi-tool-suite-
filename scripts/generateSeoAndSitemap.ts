@@ -594,7 +594,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
               Compress PDFs for Exam Portals, Job Forms &amp; Admissions
             </h3>
             <p style="font-size: 0.85rem; color: #475569; line-height: 1.6; margin: 0;">
-              Many online application systems—such as government recruitment portals (UPSC, SSC, State PSC, IBPS, Railways), university admissions, and visa processing services—enforce strict document upload ceilings (typically 1 MB, 2 MB, or 5 MB). Choose a preset or set a custom KB target. Compare the actual output size with the receiving portal's requirements. Targets are not guaranteed; if pages are rebuilt as images, selectable text, links and form fields may be lost.
+              Many online application systems—such as government recruitment portals (UPSC, SSC, State PSC, IBPS, Railways), university admissions, and visa processing services—enforce strict document upload ceilings (typically 1 MB, 2 MB, or 5 MB). Try sample PDF loads a fictional three-page document with selectable text, so you can test the workflow without a personal file. Choose a preset or set a custom KB target. Compare the actual output size with the receiving portal's requirements. Targets are not guaranteed; if pages are rebuilt as images, selectable text, links and form fields may be lost.
             </p>
           </div>
           <div style="background: #ffffff; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
@@ -2336,7 +2336,7 @@ export function generateSeoHtmlAndSitemap(): { toolsCount: number; categoryHubsC
         priority: '0.8',
         changefreq: 'weekly',
         // Actual substantial content update, not the build time.
-        lastmod: tool.id === 'gemini-watermark-remover' ? '2026-12-27' : ['video-trimmer', 'gemini-prompt-builder'].includes(tool.id) ? '2026-12-26' : new Set(['age-calculator','currency-calculator','random-letter-generator','qr-code-decoder','text-reverser','csv-to-json','crop-image','youtube-title-generator','ats-resume-checker','xml-validator','random-name-picker','name-picker-wheel','handwriting-to-text']).has(tool.id) ? '2026-12-25' : undefined,
+        lastmod: ['age-calculator', 'pdf-compressor'].includes(tool.id) ? '2026-12-30' : tool.id === 'gemini-watermark-remover' ? '2026-12-27' : ['video-trimmer', 'gemini-prompt-builder'].includes(tool.id) ? '2026-12-26' : new Set(['age-calculator','currency-calculator','random-letter-generator','qr-code-decoder','text-reverser','csv-to-json','crop-image','youtube-title-generator','ats-resume-checker','xml-validator','random-name-picker','name-picker-wheel','handwriting-to-text']).has(tool.id) ? '2026-12-25' : undefined,
       });
     }
   }

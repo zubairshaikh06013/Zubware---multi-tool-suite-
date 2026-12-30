@@ -127,6 +127,7 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
   const setReference = (value: string) => { setTargetDate(value); setCopied(false); };
   const cutoffYear = /^[0-9]{4}$/.test(targetDate.split('-')[0]) && !targetDate.startsWith('0000')
     ? targetDate.slice(0, 4) : today.slice(0, 4);
+  const nextYear = Number(today.slice(0, 4)) + 1;
   const cutoffLink = parseCalendarDate(targetDate)
     ? 'https://www.zubware.com/age-calculator#cutoff=' + targetDate : '';
   React.useEffect(() => {
@@ -241,6 +242,7 @@ export const AgeCalculatorTool: React.FC<AgeCalculatorToolProps> = ({ onShowToas
           { label: '1 Jan ' + cutoffYear, value: cutoffYear + '-01-01' },
           { label: '1 Jul ' + cutoffYear, value: cutoffYear + '-07-01' },
           { label: '31 Dec ' + cutoffYear, value: cutoffYear + '-12-31' },
+          ...(String(nextYear) !== cutoffYear && nextYear <= 9999 ? [{ label: '1 Jan ' + nextYear, value: String(nextYear).padStart(4, '0') + '-01-01' }] : []),
         ].map(preset => (
           <button key={preset.label} type="button" aria-pressed={targetDate === preset.value}
             onClick={() => setReference(preset.value)}

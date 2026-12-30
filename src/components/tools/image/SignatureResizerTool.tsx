@@ -57,8 +57,8 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
   const signature = gdsSizes.signature;
   const gdsSignature = targetWidth === signature.width && targetHeight === signature.height &&
     minKbLimit === signature.min && maxKbLimit === signature.max && exportFormat === 'jpeg' && preserveShape;
-  const retainGdsSize = useRef(false);
-  retainGdsSize.current = gdsSignature;
+  // Retain dimensions intentionally selected before uploading any file.
+  const retainSelectedSize = useRef(false);
   const [cleanPaper, setCleanPaper] = useState(false);
   const [paperThreshold, setPaperThreshold] = useState(235);
 
@@ -94,7 +94,7 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
         setOrigHeight(img.height);
         setOrigSize(selected.size);
 
-        if (!retainGdsSize.current) {
+        if (!retainSelectedSize.current) {
           setTargetWidth(img.width);
           setTargetHeight(img.height);
         }
@@ -103,6 +103,37 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
       img.src = e.target?.result as string;
     };
     reader.readAsDataURL(selected);
+  };
+
+  // A synthetic demo image, not a person's signature. Never sent to a server.
+  const handleSample = async () => {
+    const version = ++uploadVersion.current;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.fillStyle = '#f3f2ee';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#17274b';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(90, 160);
+      ctx.bezierCurveTo(120, 40, 200, 220, 260, 90);
+      ctx.bezierCurveTo(300, 40, 280, 200, 400, 130);
+      ctx.bezierCurveTo(480, 80, 450, 190, 610, 120);
+      ctx.stroke();
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillStyle = '#17274b';
+      ctx.fillText('DEMO ONLY', 240, 220);
+      const blob = await encodeCanvasBlob(canvas, 'image/png', 1);
+      if (version === uploadVersion.current) handleFileSelected([new File([blob], 'zubware-demo-only.png', { type: 'image/png' })]);
+    } catch {
+      if (version === uploadVersion.current) onShowToast('Could not create sample image. Please try again.');
+    }
   };
 
   // Unit conversion helpers
@@ -141,6 +172,8 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
   };
 
   const applyPreset = (w: number, h: number) => {
+    retainSelectedSize.current = true;
+    setUnit('px');
     setAspectLocked(false);
     setTargetWidth(w);
     setTargetHeight(h);
@@ -318,6 +351,21 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
             Signature between 10KB and 20KB
           </button>
         </div>
+        <div className="border-t border-indigo-200/70 dark:border-indigo-800 pt-3 space-y-2">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Choose dimensions before upload (examples, not official requirements)</p>
+          <div className="flex flex-wrap gap-2">
+            {[[140, 60], [200, 80], [300, 100]].map(([w, h]) => (
+              <button key={w} type="button" onClick={() => { applyPreset(w, h); setPreserveShape(true); }}
+                className={`px-3 py-2 rounded-xl text-xs font-bold border ${targetWidth === w && targetHeight === h && !aspectLocked ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white dark:bg-slate-800 border-indigo-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300'}`}>
+                {w} × {h} px
+              </button>
+            ))}
+            <button type="button" onClick={() => { applyPreset(140, 60); setPreserveShape(true); setExportFormat('jpeg'); setMinKbLimit(null); setMaxKbLimit(20); }}
+              className="px-3 py-2 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+              140 × 60 px JPG under 20KB
+            </button>
+          </div>
+        </div>
         <p className="text-xs text-slate-600 dark:text-slate-300">{minKbLimit !== null ? `Checking ${minKbLimit} KB minimum${maxKbLimit !== null ? ` and ${maxKbLimit} KB maximum` : ''}.` : 'Minimum size is optional.'} A range checks the actual exported bytes; it does not guarantee the image can meet both limits at your required dimensions.</p>
         <nav aria-label="Related form tools" className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
           <a href="/image-resizer" className="text-indigo-600 dark:text-indigo-400 underline underline-offset-2">Photo Resize 20KB-50KB</a>
@@ -332,6 +380,7 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
       </div>
 
       {!imgElement ? (
+        <div className="space-y-3">
         <UniversalFileUpload
           accept="image/jpeg,image/png,image/webp"
           multiple={false}
@@ -341,6 +390,11 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
           fileTypeSupportText="Client-Side • Preserves transparency"
           onFilesSelected={handleFileSelected}
         />
+        <div className="text-center">
+          <button type="button" onClick={handleSample} className="px-4 py-2 rounded-xl text-sm font-semibold border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950">Try demo signature image</button>
+          <p className="text-xs text-slate-500 mt-2">A fictional test image marked DEMO ONLY. Use your own signature for applications.</p>
+        </div>
+        </div>
       ) : (
         <div className="space-y-6">
           {/* Main Controls Grid */}
@@ -641,7 +695,7 @@ export const SignatureResizerTool: React.FC<{ onShowToast: (msg: string) => void
                       Resized Output
                     </span>
                     <div className="text-xs font-bold text-slate-900 dark:text-white">
-                      {targetWidth} × {targetHeight} px • {outputBlob ? `${formatBytes(outputBlob.size, 2)} (${outputBlob.size.toLocaleString()} bytes)` : '...'}
+                      {targetWidth} × {targetHeight} px • {outputBlob ? `${(outputBlob.size / 1000).toFixed(2)} KB (${outputBlob.size.toLocaleString()} bytes)` : '...'}
                     </div>
                   </div>
                 </div>

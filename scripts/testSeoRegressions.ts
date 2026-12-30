@@ -4,10 +4,10 @@ import { calendarAge, calendarAnniversary, nextCalendarBirthday } from '../src/l
 import { formatSubtitleTimestamp } from '../src/lib/subtitleTiming';
 import { getRelatedTools, getMatchingGuidesForTool } from '../src/lib/workflowMap';
 import { TOOLS_DATA } from '../src/data/toolsData';
-import { CORE_INDEXED_TOOL_SLUGS, FOCUSED_INDEXING_ENABLED, isToolIndexed } from '../src/lib/indexingConfig';
+import { CORE_INDEXED_TOOL_SLUGS, FOCUSED_INDEXING_ENABLED, NOINDEX_TOOL_SLUGS, isToolIndexed } from '../src/lib/indexingConfig';
 import { BLOG_ARTICLES } from '../src/data/blogArticles';
 
-assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 107, 'Focused indexing allowlist must contain exactly 107 unique slugs');
+assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 104, 'Focused indexing allowlist must contain exactly 104 unique slugs');
 for (const slug of ['gemini-watermark-remover', 'script-to-video-maker', 'slowed-and-reverb', 'resume-version-manager']) assert.equal(isToolIndexed(slug), true, `${slug} must remain indexed`);
 assert.equal(isToolIndexed('age-calculator'), true);
 assert.equal(isToolIndexed('a-non-core-tool'), !FOCUSED_INDEXING_ENABLED);
@@ -18,6 +18,16 @@ for (const toolSlug of CORE_INDEXED_TOOL_SLUGS) assert.equal(isToolIndexed(toolS
 assert.equal(isToolIndexed('/age-calculator/'), true);
 assert.equal(isToolIndexed('age-calculator.html'), true);
 assert.equal(isToolIndexed('/not-a-core-tool/'), !FOCUSED_INDEXING_ENABLED);
+
+assert.equal(NOINDEX_TOOL_SLUGS.size, 29, 'Keep all explicitly excluded tools out of search');
+for (const slug of NOINDEX_TOOL_SLUGS) {
+  assert.ok(TOOLS_DATA.some(tool => tool.id === slug), `Excluded tool must still exist: ${slug}`);
+  assert.equal(CORE_INDEXED_TOOL_SLUGS.has(slug), false, `Excluded tool must not appear in the core allowlist: ${slug}`);
+  for (const route of [slug, `/${slug}`, `${slug}.html`, `/${slug}/`, `/${slug}.html/`]) {
+    assert.equal(isToolIndexed(route), false, `Explicitly excluded route must stay noindex: ${route}`);
+  }
+  assert.equal(isKnownToolRoute(`/${slug}`), true, `Excluded route must remain accessible: ${slug}`);
+}
 assert.equal(isKnownToolRoute('/resume-score-analyzer'), true, 'A live noindex tool must remain a valid internal link');
 assert.equal(isKnownToolRoute('/protect-pdf'), true, 'A live noindex PDF tool must remain a valid internal link');
 assert.equal(isKnownToolRoute('/heic-to-jpg'), true, 'A live noindex image tool must remain a valid internal link');

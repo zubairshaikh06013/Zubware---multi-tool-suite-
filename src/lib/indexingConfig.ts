@@ -1,6 +1,40 @@
 // Toggle to false after Google Search impressions & AdSense recover to re-index all tools gradually.
 export const FOCUSED_INDEXING_ENABLED = true;
 
+// Explicit editorial exclusions. These tools remain accessible to users, but
+// must not enter search results or the sitemap even when focused indexing is disabled.
+export const NOINDEX_TOOL_SLUGS = new Set<string>([
+  'viral-hook-generator',
+  'cta-generator',
+  'tiktok-hashtag-generator',
+  'facebook-caption-generator',
+  'facebook-hashtag-generator',
+  'linkedin-headline-generator',
+  'linkedin-summary-generator',
+  'twitter-bio-generator',
+  'universal-hashtag-generator',
+  'chatgpt-prompt-builder',
+  'gemini-prompt-builder',
+  'claude-prompt-builder',
+  'veo-prompt-builder',
+  'midjourney-prompt-builder',
+  'flux-prompt-builder',
+  'stable-diffusion-prompt-builder',
+  'logo-prompt-builder',
+  'thumbnail-prompt-builder',
+  'product-photo-prompt-builder',
+  'interior-design-prompt-builder',
+  'story-prompt-builder',
+  'youtube-script-prompt-builder',
+  'resume-prompt-builder',
+  'cover-letter-prompt-builder',
+  'email-prompt-builder',
+  'social-media-prompt-builder',
+  'seo-prompt-builder',
+  'coding-prompt-builder',
+  'universal-prompt-builder',
+]);
+
 // Top ~100 proven Global (US/UK/CA/AU/DE) + High-CPC Finance/STEM + India winners
 // covering 91%+ of GSC impressions, all click-generating tools, and redirect targets.
 export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
@@ -27,7 +61,6 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'youtube-tags-generator',
   'youtube-hashtag-generator',
   'youtube-channel-name-generator',
-  'tiktok-hashtag-generator',
   'exam-score-calculator',
   'image-splitter-merger',
   'typing-speed-test',
@@ -42,7 +75,6 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'weight-gain-calculator',
   'cat-age-calculator',
   'number-to-words',
-  'linkedin-summary-generator',
   'bond-yield-calculator',
   'resume-builder',
   'random-text-generator',
@@ -57,7 +89,6 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'pdf-compressor',
   'attendance-calculator',
   'cash-denomination-calculator',
-  'facebook-caption-generator',
   'pixelate-image',
   'increase-pdf-size',
   'image-collage',
@@ -121,7 +152,8 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
 ]);
 
 export function isToolIndexed(toolSlugOrId: string): boolean {
+  const clean = toolSlugOrId.replace(/^\//, '').replace(/\/$/, '').replace(/\.html$/, '');
+  if (NOINDEX_TOOL_SLUGS.has(clean)) return false;
   if (!FOCUSED_INDEXING_ENABLED) return true;
-  const clean = toolSlugOrId.replace(/^\//, '').replace(/\.html$/, '').replace(/\/$/, '');
   return CORE_INDEXED_TOOL_SLUGS.has(clean);
 }

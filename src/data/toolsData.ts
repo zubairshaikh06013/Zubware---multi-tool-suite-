@@ -12,7 +12,7 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   "title": "Gemini Watermark Remover",
   "navTitle": "Gemini Watermark Remover",
   "seoTitle": "Gemini Watermark Remover – Free Images & Videos | Zubware",
-  "description": "Free Gemini watermark remover for authorized images and videos. Try a sample, inspect the visible star before and after, and export PNG, JPG, WebP or MP4 locally.",
+  "description": "Remove the supported visible Gemini sparkle from authorized images and videos. Free local preview and cleanup, with PNG, JPG, WebP or MP4 export; no media upload.",
   "icon": "✨",
   "path": "/gemini-watermark-remover",
   "filename": "gemini-watermark-remover.html",
@@ -48,6 +48,10 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     {
       "question": "Is the Gemini watermark remover free and online?",
       "answer": "Yes. Zubware offers free browser-based removal of supported visible Gemini corner sparkles from your own images and videos, with PNG, JPG, WebP and MP4 downloads and no media upload."
+    },
+    {
+      "question": "Is a Gemini watermark cleaner the same as a Gemini logo remover?",
+      "answer": "Here both terms refer to the supported visible Gemini corner sparkle. Choose the Image or Video tab, review the before-and-after preview, and save a copy only if the result is suitable. This is not a general logo remover: other creator marks, unsupported logos and invisible SynthID are outside its verified scope."
     },
     {
       "question": "Can I use the Gemini image and video watermark remover on my phone?",
@@ -88,6 +92,9 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   ],
   "tags": [
     "gemini watermark remover",
+    "gemini watermark cleaner",
+    "remove gemini watermark",
+    "gemini logo remover",
     "gemini star remover",
     "gemini video watermark remover",
     "remove gemini sparkle watermark",
@@ -5273,9 +5280,9 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   },
   {
     "id": "age-calculator",
-    "title": "Age Calculator on Any Date — Years, Months and Days",
+    "title": "Age Calculator by Date of Birth — Years, Months and Days",
     "navTitle": "Age Calculator",
-    "description": "Calculate your age on today's date or any cutoff date from your date of birth. Get completed years, months and days, compare three dates, or check your next birthday. Free, no sign-in.",
+    "description": "Free online age calculator by date of birth. Find your age in years, months and days today or on any cutoff date, compare three dates and check your next birthday.",
     "icon": "🎂",
     "path": "/age-calculator",
     "filename": "age-calculator.html",

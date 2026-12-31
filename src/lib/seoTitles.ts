@@ -165,7 +165,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   // --- Calculators & Math Tools ---
   'unit-converter': 'Unit Converter - Metric, Imperial, Length & Weight | Zubware',
   'percentage-calculator': 'Percentage Calculator - Find Increase & Difference | Zubware',
-  'age-calculator': 'Age Calculator on Any Date – DOB to Cutoff Date | Zubware',
+  'age-calculator': 'Age Calculator by Date of Birth – Any Date | Zubware',
   'emi-calculator': 'EMI Calculator - Loan EMI, Interest & Schedule | Zubware',
   'discount-calculator': 'Discount Calculator - Sale Prices & Savings | Zubware',
   'currency-calculator': 'Currency Calculator - Convert with Custom Rates | Zubware',

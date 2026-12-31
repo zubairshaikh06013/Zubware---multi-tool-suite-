@@ -6,6 +6,7 @@ import { getRelatedTools, getMatchingGuidesForTool } from '../src/lib/workflowMa
 import { TOOLS_DATA } from '../src/data/toolsData';
 import { CORE_INDEXED_TOOL_SLUGS, FOCUSED_INDEXING_ENABLED, NOINDEX_TOOL_SLUGS, isToolIndexed } from '../src/lib/indexingConfig';
 import { BLOG_ARTICLES } from '../src/data/blogArticles';
+import { getToolSeoTitle } from '../src/lib/seoTitles';
 
 assert.equal(CORE_INDEXED_TOOL_SLUGS.size, 105, 'Focused indexing allowlist must contain exactly 105 unique slugs');
 for (const slug of ['gemini-watermark-remover', 'script-to-video-maker', 'slowed-and-reverb', 'resume-version-manager']) assert.equal(isToolIndexed(slug), true, `${slug} must remain indexed`);
@@ -116,6 +117,14 @@ assert.match(ageTool.description, /date of birth/i, 'Age calculator description 
 assert.match(ageTool.description, /years, months and days/i, 'Age calculator description must describe its exact-age output');
 assert.ok(ageTool.tags.some(tag => /dob calculation/i.test(tag)), 'Age calculator should cover the observed DOB calculation query');
 assert.ok(ageTool.tags.some(tag => /age calculator by date of birth/i.test(tag)), 'Age calculator should retain a specific date-of-birth search phrase');
+assert.match(getToolSeoTitle(ageTool), /^Age Calculator by Date of Birth/);
+assert.match(ageTool.description, /online age calculator by date of birth/i);
+assert.equal(ageTool.path, '/age-calculator');
+const geminiTool = TOOLS_DATA.find(t => t.id === 'gemini-watermark-remover')!;
+assert.equal(geminiTool.path, '/gemini-watermark-remover');
+assert.ok(isToolIndexed(geminiTool.id));
+for (const phrase of ['gemini watermark cleaner', 'remove gemini watermark', 'gemini logo remover']) assert.ok(geminiTool.tags.includes(phrase), `Missing relevant Gemini search phrase: ${phrase}`);
+assert.ok(geminiTool.faq?.some(faq => /watermark cleaner.*logo remover/i.test(faq.question) && /not a general logo remover/i.test(faq.answer)));
 
 assert.ok(getRelatedTools(ageTool, TOOLS_DATA).some(t => t.id === 'working-days-calculator'));
 for (const sourceId of ['countdown-calculator', 'cat-age-calculator', 'working-days-calculator']) {

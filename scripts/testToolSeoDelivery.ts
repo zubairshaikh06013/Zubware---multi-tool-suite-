@@ -68,7 +68,10 @@ assert.ok(!nameDateHtml.includes('download your compliant photo instantly'));
 const ageHtml = fs.readFileSync('dist/age-calculator.html', 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 assert.ok(ageHtml.includes('Compare age on three reference dates'));
 assert.ok(ageHtml.includes('/blog/calculate-age-on-cutoff-date'));
-assert.ok(fs.readFileSync('dist/age-calculator.html', 'utf8').includes('Age Calculator on Any Date'));
+assert.ok(ageHtml.includes('Age Calculator by Date of Birth'));
+assert.ok(ageHtml.includes('Free online age calculator by date of birth'));
+const geminiHtml = fs.readFileSync('dist/gemini-watermark-remover.html', 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+assert.ok(geminiHtml.includes('Gemini watermark cleaner') && geminiHtml.includes('Gemini logo remover'));
 
 // The age route must not download the unrelated multi-tool editorial module.
 const ageManifest = JSON.parse(fs.readFileSync('dist/.vite/manifest.json', 'utf8'));

@@ -7,6 +7,36 @@ import { getToolCanonicalPath } from '../lib/paths';
 
 const RAW_TOOLS_DATA: ToolMeta[] = [
 {
+  "id": "poshan-calculator",
+  "title": "Poshan Calculator – Child Growth Screening",
+  "navTitle": "Poshan Calculator",
+  "description": "Free independent Poshan Calculator for children under 5. Check WHO height-for-age, weight-for-age and weight-for-length/height z-scores using date of birth and measured values. Educational only; no login.",
+  "icon": "📏",
+  "path": "/poshan-calculator",
+  "filename": "poshan-calculator.html",
+  "category": "💪 Health & Fitness",
+  "badge": "New",
+  "features": [
+    "WHO 2006 sex-specific daily growth reference tables for children under 5",
+    "Length/height-for-age, weight-for-age and weight-for-length/height z-scores",
+    "Date of birth and custom measurement date with lying or standing adjustment",
+    "Plausibility checks and clear reference range explanations",
+    "No child name, account, saved records or upload; educational screening, not medical advice"
+  ],
+  "tags": [
+    "Poshan Calculator",
+    "Child growth calculator",
+    "WHO z score",
+    "Weight for height",
+    "Height for age",
+    "Anganwadi",
+    "Growth monitoring"
+  ],
+  "trending": false,
+  "featured": false,
+  "editorsPick": false
+},
+{
   "id": "gemini-watermark-remover",
   "featured": true,
   "title": "Gemini Watermark Remover",

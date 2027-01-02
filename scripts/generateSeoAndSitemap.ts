@@ -1,3 +1,4 @@
+import { PoshanGrowthGuide } from '../src/components/seo/PoshanGrowthGuide';
 import { KmzAuditGuide } from '../src/components/seo/KmzAuditGuide';
 import { PhotoBackupGuide } from '../src/components/seo/PhotoBackupGuide';
 import { IMessagePdfGuide } from '../src/components/seo/IMessagePdfGuide';
@@ -531,6 +532,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
         </ol>
       </section>
 
+      ${tool.id === 'poshan-calculator' ? renderToStaticMarkup(createElement(PoshanGrowthGuide)) : ''}
       ${tool.id === 'kmz-asset-checker' ? renderToStaticMarkup(createElement(KmzAuditGuide)) : ''}
       ${tool.id === 'photo-backup-verifier' ? renderToStaticMarkup(createElement(PhotoBackupGuide)) : ''}
       ${tool.id === 'imessage-to-pdf' ? renderToStaticMarkup(createElement(IMessagePdfGuide)) : ''}

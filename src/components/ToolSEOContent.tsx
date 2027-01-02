@@ -1,3 +1,4 @@
+import { PoshanGrowthGuide } from './seo/PoshanGrowthGuide';
 import { KmzAuditGuide } from './seo/KmzAuditGuide';
 import { PhotoBackupGuide } from './seo/PhotoBackupGuide';
 import { IMessagePdfGuide } from './seo/IMessagePdfGuide';
@@ -179,6 +180,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
         </ol>
       </section>
 
+      {tool.id === 'poshan-calculator' && <PoshanGrowthGuide />}
       {tool.id === 'kmz-asset-checker' && <KmzAuditGuide />}
       {tool.id === 'photo-backup-verifier' && <PhotoBackupGuide />}
       {tool.id === 'imessage-to-pdf' && <IMessagePdfGuide />}

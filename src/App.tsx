@@ -190,6 +190,7 @@ const RandomColorGeneratorTool = lazy(() => import('./components/tools/design/Ra
 const QrBusinessCardGeneratorTool = lazy(() => import('./components/tools/design/QrBusinessCardGeneratorTool').then(m => ({ default: m.QrBusinessCardGeneratorTool })));
 const UnitConverterTool = lazy(() => import('./components/tools/design/UnitConverterTool').then(m => ({ default: m.UnitConverterTool })));
 const PercentageCalculatorTool = lazy(() => import('./components/tools/design/PercentageCalculatorTool').then(m => ({ default: m.PercentageCalculatorTool })));
+const PoshanCalculatorTool = lazy(() => import('./components/tools/design/PoshanCalculatorTool').then(m => ({ default: m.PoshanCalculatorTool })));
 const AgeCalculatorTool = lazy(() => import('./components/tools/design/AgeCalculatorTool').then(m => ({ default: m.AgeCalculatorTool })));
 const EmiCalculatorTool = lazy(() => import('./components/tools/design/EmiCalculatorTool').then(m => ({ default: m.EmiCalculatorTool })));
 const DiscountCalculatorTool = lazy(() => import('./components/tools/design/DiscountCalculatorTool').then(m => ({ default: m.DiscountCalculatorTool })));
@@ -576,6 +577,12 @@ export default function App() {
   const navigateTo = useCallback((path: string) => {
     const norm = normalizePath(path);
     const fullUrl = getLinkUrl(norm);
+    // Isolate the child-health form from tags loaded by other SPA routes.
+    const healthRoute = (value: string) => /^\/poshan-calculator(?:\.html)?\/?(?:[?#].*)?$/.test(value);
+    if (healthRoute(norm) !== healthRoute(window.location.pathname)) {
+      window.location.assign(fullUrl);
+      return;
+    }
     try {
       window.history.pushState({}, '', fullUrl);
     } catch {
@@ -1261,6 +1268,7 @@ export default function App() {
                   {activeTool.id === 'qr-business-card-generator' && <QrBusinessCardGeneratorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'unit-converter' && <UnitConverterTool onShowToast={triggerToast} />}
                   {activeTool.id === 'percentage-calculator' && <PercentageCalculatorTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'poshan-calculator' && <PoshanCalculatorTool />}
                   {activeTool.id === 'age-calculator' && <AgeCalculatorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'emi-calculator' && <EmiCalculatorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'discount-calculator' && <DiscountCalculatorTool onShowToast={triggerToast} />}

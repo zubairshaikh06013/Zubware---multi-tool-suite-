@@ -149,6 +149,7 @@ export type ToolId =
   | 'qr-business-card-generator'
   | 'unit-converter'
   | 'percentage-calculator'
+  | 'poshan-calculator'
   | 'age-calculator'
   | 'emi-calculator'
   | 'discount-calculator'

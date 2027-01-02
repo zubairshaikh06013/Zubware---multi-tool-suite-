@@ -670,6 +670,72 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       }
     ]
   },
+  "poshan-calculator": {
+  "howTo": [
+    {
+      "title": "Enter child's birth date and reference sex",
+      "desc": "Select the WHO boy or girl reference and enter date of birth and actual measurement date. The supported age range is birth to under 60 months."
+    },
+    {
+      "title": "Enter measured length or height and weight",
+      "desc": "Measure in centimeters and kilograms. Select lying-down length or standing height; avoid estimated values and mixed units."
+    },
+    {
+      "title": "Choose swelling status and calculate",
+      "desc": "If swelling is reported or uncertain, weight-related scores are withheld. A trained health worker should assess the child."
+    },
+    {
+      "title": "Read the three z-scores",
+      "desc": "Compare HAZ, WAZ and WHZ with the reference median and thresholds. Review the explanatory labels, not just colors. Seek professional guidance for concerns."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is the Poshan Calculator online?",
+      "answer": "It is an independent educational child growth screening tool. Enter measured height or length, weight, birth and measurement dates, and reference sex to see WHO growth z-scores for children under five. It is not the official Indian government Poshan Tracker."
+    },
+    {
+      "question": "Is a Poshan Tracker login or registration required?",
+      "answer": "No. This calculator does not sign into the government system, submit Anganwadi records, check benefits or request credentials. Use the official Poshan Tracker app or website for authorised reporting."
+    },
+    {
+      "question": "What is the difference between HAZ, WAZ and WHZ?",
+      "answer": "HAZ compares length or height to age, WAZ compares weight to age, and WHZ compares weight to length or height. A low HAZ may indicate stunting, low WAZ underweight, and low WHZ wasting. None establishes a diagnosis alone."
+    },
+    {
+      "question": "Is BMI-for-age the same as weight-for-height?",
+      "answer": "No. WHO defines the under-five wasting population indicator using weight-for-length or height below minus two standard deviations. Raw BMI is shown separately for context, not used to classify wasting."
+    },
+    {
+      "question": "Which WHO child growth standards does the calculator use?",
+      "answer": "It uses sex-specific daily LMS reference tables from the WHO Child Growth Standards (2006) distributed in the WHO anthro reference package. The source revision and data licence are linked on this page."
+    },
+    {
+      "question": "How does this calculator handle children under two years old?",
+      "answer": "Recumbent length is the reference before day 731, standing height from day 731 onward. If measurement position differs, 0.7 cm is added or subtracted. For infants under nine months, use actual recumbent length."
+    },
+    {
+      "question": "Why is my weight-for-height result not calculated?",
+      "answer": "WHO weight-for-length tables cover 45–110 cm and weight-for-height tables cover 65–120 cm. If the standardized measurement falls outside the applicable range, no score is generated. Scores are also withheld if swelling is reported or uncertain."
+    },
+    {
+      "question": "What does a z-score below -2 or -3 mean?",
+      "answer": "It indicates a measurement more than two or three standard deviations below its WHO reference median. Low or severely low measurements warrant discussion or prompt assessment with a trained health worker, not automatic treatment decisions."
+    },
+    {
+      "question": "Can I calculate growth for a child aged five or older?",
+      "answer": "No. This calculator screens birth to under 60 months, not the separate WHO 5–19-year reference. It also does not adjust for prematurity or individual medical conditions."
+    },
+    {
+      "question": "Does the tool store my child's data?",
+      "answer": "The calculator runs locally using public reference tables; it does not ask for names, IDs or login, send the entered measurements, or retain them in browser storage. The website may still load normal page assets or measurement services."
+    },
+    {
+      "question": "Can it diagnose SAM or MAM?",
+      "answer": "No. A nutrition assessment may require clinical examination, MUAC, oedema evaluation, repeated measures and age-specific protocols. This educational tool cannot diagnose or determine eligibility for treatment."
+    }
+  ]
+},
   "kmz-asset-checker": {
     "howTo": [
       {"title":"Choose a complete KMZ package","desc":"Select a local KMZ file, not an extracted KML. Or try the fictional example. The ZIP directory and KML content are inspected in your browser."},

@@ -1,0 +1,5 @@
+WHO Child Growth Standards reference tables distributed with the WHO anthro R package, GPL-3.
+Source: https://github.com/WorldHealthOrganization/anthro/tree/b776d8a12b1c97369c748b561159fd2ec4f4db58/data-raw/growthstandards
+Copyright: World Health Organization. Tables are unchanged. See LICENSE.txt and the upstream repository for corresponding source and methods.
+Official standards: https://www.who.int/tools/child-growth-standards/standards
+Zubware is independent, not endorsed by WHO or the Government of India. This is an educational screening aid, not a clinical diagnosis.

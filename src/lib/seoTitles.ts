@@ -142,6 +142,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'css-formatter': 'CSS Formatter & Beautifier - Clean & Indent Styles | Zubware',
   'javascript-formatter': 'JavaScript Formatter - Beautify JS & TS Code | Zubware',
   'xml-formatter': 'XML Formatter & Beautifier - Clean Indented XML | Zubware',
+  'poshan-calculator': 'Poshan Calculator – WHO Child Growth Z-Scores | Zubware',
   'kmz-asset-checker': 'KMZ Asset Checker – Find Missing KML Images & Icons | Zubware',
   'xml-validator': 'XML Validator Online - Check Syntax & Tag Errors | Zubware',
   'url-parser': 'URL Parser & Analyzer - Query Params & Hostname | Zubware',

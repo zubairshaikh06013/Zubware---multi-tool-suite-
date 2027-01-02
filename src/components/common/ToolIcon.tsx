@@ -464,6 +464,7 @@ const TOOL_CONFIGS: Record<string, { icon: LucideIcon; color: string }> = {
   'qr-business-card-generator': { icon: Contact, color: 'violet' },
   'unit-converter': { icon: Ruler, color: 'teal' },
   'percentage-calculator': { icon: Percent, color: 'blue' },
+  'poshan-calculator': { icon: Activity, color: 'emerald' },
   'age-calculator': { icon: Hourglass, color: 'amber' },
   'emi-calculator': { icon: CreditCard, color: 'indigo' },
   'discount-calculator': { icon: Tag, color: 'rose' },

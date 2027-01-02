@@ -728,12 +728,15 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
     },
     {
       "question": "Does the tool store my child's data?",
-      "answer": "The calculator runs locally using public reference tables; it does not ask for names, IDs or login, send the entered measurements, or retain them in browser storage. The website may still load normal page assets or measurement services."
+      "answer": "The calculator runs locally using public reference tables; it does not ask for names, IDs or login, send the entered measurements, or retain them in browser storage. The calculator page does not load the site analytics tag. Normal page assets are downloaded."
     },
     {
       "question": "Can it diagnose SAM or MAM?",
       "answer": "No. A nutrition assessment may require clinical examination, MUAC, oedema evaluation, repeated measures and age-specific protocols. This educational tool cannot diagnose or determine eligibility for treatment."
-    }
+    },
+    {"question":"How can I use a child height and weight chart by age?", "answer":"Use the WHO boy or girl reference chart for the correct age and measurement position. The sample median table below shows selected reference days and rounded values. A median is not a minimum, maximum or required target, and cannot classify a child. Use the full WHO chart and a trained health worker for interpretation."},
+    {"question":"Why does my Poshan Calculator result differ from the official app?", "answer":"Check the child’s exact birth date, measurement date, recorded sex, centimetres, kilograms and length or height measurement position. Differences may also reflect rounding, reference versions, other measurements or programme rules. Zubware is an independent educational calculator; use the authorised official system for reporting."},
+    {"question":"पोषण कैलकुलेटर कैसे इस्तेमाल करें?", "answer":"बच्चे की जन्म तिथि, माप की तारीख, लिंग, लंबाई या ऊँचाई (सेमी) और वजन (किलो) भरें। मापने की स्थिति और दोनों पैरों में सूजन की जानकारी चुनें। परिणाम WHO संदर्भ से तुलना दिखाता है; यह चिकित्सा निदान या सरकारी रिकॉर्ड नहीं है। चिंता हो तो स्वास्थ्य कार्यकर्ता से संपर्क करें।"}
   ]
 },
   "kmz-asset-checker": {

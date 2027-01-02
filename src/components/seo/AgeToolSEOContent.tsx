@@ -14,6 +14,7 @@ export function AgeToolSEOContent() {
       <p className="text-sm text-slate-600 dark:text-slate-300">Your main result appears before optional comparisons. Date of birth and reference dates are used in your browser for these calculations. They are not added to the page URL. Copy Age Card includes the dates you enter, so check it before sharing.</p>
     </section>
     <AgeCalculationExamples />
+    <section className="glass-panel p-5 rounded-3xl text-sm"><h2 className="text-lg font-bold">Calculating a child’s age for growth monitoring?</h2><p className="mt-2">If you have measurements for a child under five, the independent <a className="underline text-indigo-600 dark:text-indigo-400" href="/poshan-calculator">Poshan Calculator</a> calculates WHO growth reference z-scores using the birth date and measurement date. It is educational, not a diagnosis.</p></section>
     <section className="glass-panel p-6 sm:p-8 rounded-3xl space-y-4">
       <h2 className="text-xl font-bold">Age calculator questions</h2>
       {(seo.faq || []).map(faq => <details key={faq.question} className="border-b border-slate-200 dark:border-slate-800 pb-3">

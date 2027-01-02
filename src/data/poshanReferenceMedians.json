@@ -1,0 +1,47 @@
+[
+  {
+    "days": 183,
+    "months": 6,
+    "position": "Lying length",
+    "boyCm": 67.6,
+    "boyKg": 7.9,
+    "girlCm": 65.8,
+    "girlKg": 7.3
+  },
+  {
+    "days": 365,
+    "months": 12,
+    "position": "Lying length",
+    "boyCm": 75.7,
+    "boyKg": 9.6,
+    "girlCm": 74.0,
+    "girlKg": 8.9
+  },
+  {
+    "days": 731,
+    "months": 24,
+    "position": "Standing height",
+    "boyCm": 87.1,
+    "boyKg": 12.2,
+    "girlCm": 85.7,
+    "girlKg": 11.5
+  },
+  {
+    "days": 1096,
+    "months": 36,
+    "position": "Standing height",
+    "boyCm": 96.1,
+    "boyKg": 14.3,
+    "girlCm": 95.1,
+    "girlKg": 13.9
+  },
+  {
+    "days": 1461,
+    "months": 48,
+    "position": "Standing height",
+    "boyCm": 103.3,
+    "boyKg": 16.3,
+    "girlCm": 102.7,
+    "girlKg": 16.1
+  }
+]

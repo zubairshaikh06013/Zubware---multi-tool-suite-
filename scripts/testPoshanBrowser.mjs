@@ -11,6 +11,10 @@ try {
  await click('Try fictional example');await click('Calculate growth');await page.waitForSelector('[aria-label="Growth screening results"]');
  const initial=await text();for(const v of ['365 days','-0.02','-0.04','-0.06','16.75'])assert(initial.includes(v),v);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ assert(await page.$('#poshan-height-weight-chart'));assert(await page.$('#poshan-hindi-guide'));
+ const chart=await page.$eval('#poshan-height-weight-chart',e=>e.parentElement.innerText);for(const v of ['75.7 / 9.6','85.7 / 11.5','not'])assert(chart.includes(v),v);
+ assert(await page.evaluate(()=>document.title.includes('Poshan Calculator Online')));
+ assert(!network.some(r=>r.url.includes('googletagmanager.com/gtm.js')));
  await page.$eval('[aria-label="Growth screening results"]',el=>el.scrollIntoView());await page.screenshot({path:'/tmp/poshan-mobile.png'});
  await page.select('select[aria-label="Swelling status"]','yes');assert.equal(await page.$('[aria-label="Growth screening results"]'),null);await click('Calculate growth');assert((await text()).includes('Weight-based screening withheld'));assert(!(await text()).includes('Raw BMI'));
  await click('Reset');assert.equal(await page.$('[aria-label="Growth screening results"]'),null);assert.equal(await page.$eval('input[aria-label="Date of birth"]',i=>i.value),'');

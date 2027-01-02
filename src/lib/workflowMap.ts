@@ -15,7 +15,7 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   // Date calculations belong with dates, not CSS tools in the broad Design category.
   'wedding-invitation-maker': ['marriage-biodata-maker', 'qr-generator', 'image-compressor', 'countdown-calculator'],
   'marriage-biodata-maker': ['wedding-invitation-maker', 'image-compressor', 'passport-photo-maker', 'age-calculator', 'image-to-pdf'],
-  'age-calculator': ['marriage-biodata-maker', 'working-days-calculator', 'countdown-calculator', 'time-zone-converter', 'cat-age-calculator'],
+  'age-calculator': ['poshan-calculator', 'marriage-biodata-maker', 'working-days-calculator', 'countdown-calculator', 'time-zone-converter', 'cat-age-calculator'],
   'countdown-calculator': ['age-calculator', 'working-days-calculator', 'time-zone-converter'],
   'cat-age-calculator': ['age-calculator', 'countdown-calculator'],
   'college-gpa-calculator': ['cgpa-calculator', 'exam-score-calculator', 'percentage-calculator'],

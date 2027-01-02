@@ -17,3 +17,14 @@ assert.equal(run({kg:100}).scores[1].score,null);
 assert.throws(()=>run({cm:0}));assert.throws(()=>run({measured:'2026-01-01'}));assert.throws(()=>run({measured:date(44),position:'h'}));assert.throws(()=>dateDays('2025-02-30'));
 for(const sex of ['1','2'] as const){for(const tableName of ['wei','len'] as const){for(const d of [0,44,365,730,731,1200,1825]){const lms=tables[tableName].get(sex+':'+d)!;assert(Math.abs(lmsScore(lms[1],lms,tableName==='wei'))<1e-12);}}}
 console.log('WHO fixtures, median invariance, invalid data, oedema, length/height transitions passed');
+import medians from '../src/data/poshanReferenceMedians.json';
+for(const row of medians) {
+ for (const [sex,cm,kg] of [['1',row.boyCm,row.boyKg],['2',row.girlCm,row.girlKg]] as const) {
+  assert.equal(cm,Number(tables.len.get(sex+':'+row.days)![1].toFixed(1)));
+  assert.equal(kg,Number(tables.wei.get(sex+':'+row.days)![1].toFixed(1)));
+ }
+}
+const girl=calculateGrowth(tables,{sex:'2',dob:'2023-01-01',measured:'2025-01-01',cm:85,kg:8.5,position:'h',swelling:'no'});
+assert.deepEqual(girl.scores.map(x=>x.score?.toFixed(2)),['-0.23','-2.54','-3.45']);
+assert.equal(girl.scores[2].tone,'danger');
+console.log('Published chart medians and second worked example verified');

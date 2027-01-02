@@ -8,9 +8,9 @@ import { getToolCanonicalPath } from '../lib/paths';
 const RAW_TOOLS_DATA: ToolMeta[] = [
 {
   "id": "poshan-calculator",
-  "title": "Poshan Calculator – Child Growth Screening",
+  "title": "Poshan Calculator Online – Child Height & Weight",
   "navTitle": "Poshan Calculator",
-  "description": "Free independent Poshan Calculator for children under 5. Check WHO height-for-age, weight-for-age and weight-for-length/height z-scores using date of birth and measured values. Educational only; no login.",
+  "description": "Free Poshan Calculator for children under 5. Enter birth date, height and weight to see WHO growth z-scores (HAZ, WAZ, WHZ). Independent screening; no login.",
   "icon": "📏",
   "path": "/poshan-calculator",
   "filename": "poshan-calculator.html",

@@ -121,7 +121,7 @@ export function getToolHowToHeading(tool: { id: string; title: string; navTitle?
   const specificHeadings: Record<string, string> = {
     'wedding-invitation-maker': 'शादी का invitation card कैसे बनाएं?',
     'marriage-biodata-maker': 'शादी का बायोडाटा कैसे बनाएं?',
-    'poshan-calculator': 'How to use the independent Poshan child growth calculator',
+    'poshan-calculator': 'How to use the Poshan Calculator for child growth monitoring',
     'kmz-asset-checker': 'How to check a KMZ map for missing images and assets before sharing',
     'photo-backup-verifier': 'How to compare original and backup photos after a transfer',
     'imessage-to-pdf': 'How to export an iMessage conversation to PDF from chat.db',
@@ -236,7 +236,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
   const isNetwork = NETWORK_DEPENDENT_TOOL_IDS.has(tool.id);
 
   const priorityIntros: Record<string, string> = {
-    'poshan-calculator': 'Screen measured child growth from birth to under 5 using WHO reference tables for height-for-age, weight-for-age and weight-for-length/height. Not a diagnosis or the official Poshan Tracker; no account.',
+    'poshan-calculator': 'This independent Poshan Calculator helps parents and Anganwadi workers understand measured child growth from birth to under 5. Enter birth and measurement dates, length or height, weight and the WHO reference sex. See height-for-age, weight-for-age and weight-for-length/height z-scores; learn what each means in English and Hindi. No account or government record submission. The calculator is educational, not the official Poshan Tracker or a medical diagnosis.',
     'kmz-asset-checker': 'Check a local KMZ ZIP archive for exact KML-relative references to bundled images, icons, overlays and other supported assets, missing paths, case mismatches, empty files and shared style IDs. No fetching, rendering or rewriting. Export a JSON evidence report.',
     'photo-backup-verifier': 'Compare two local selections of original and backup files by full SHA-256 digest, find missing exact copies and review visual candidates for selected resized or recompressed images. No uploads, recovery or deletion.',
     'imessage-to-pdf': 'Zubware converts selected iMessage and SMS records from an extracted Apple Messages chat.db SQLite database into a printable PDF. Open an authorized database copy from your Mac on any supported desktop browser, choose a conversation, filter by date or readable message text, and generate an A4 transcript with UTC timestamps. SQL.js runs entirely inside the browser. Plain text and two known archived NSAttributedString backing-string layouts are supported; images, rich formatting, reactions, unsupported archived records, live iPhone connections and encrypted backups are not. A marker identifies missing text or attachments instead of inventing content. The PDF is image-based rather than searchable. Review the preview and preserve your original database.',

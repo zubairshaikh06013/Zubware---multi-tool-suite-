@@ -1,3 +1,4 @@
+import { PhotoBackupGuide } from '../src/components/seo/PhotoBackupGuide';
 import { IMessagePdfGuide } from '../src/components/seo/IMessagePdfGuide';
 import { XfaPdfGuide } from '../src/components/seo/XfaPdfGuide';
 import { VideoMetadataGuide } from '../src/components/seo/VideoMetadataGuide';
@@ -529,6 +530,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
         </ol>
       </section>
 
+      ${tool.id === 'photo-backup-verifier' ? renderToStaticMarkup(createElement(PhotoBackupGuide)) : ''}
       ${tool.id === 'imessage-to-pdf' ? renderToStaticMarkup(createElement(IMessagePdfGuide)) : ''}
       ${tool.id === 'xfa-pdf-viewer' ? renderToStaticMarkup(createElement(XfaPdfGuide)) : ''}
       ${tool.id === 'video-metadata-remover' ? renderToStaticMarkup(createElement(VideoMetadataGuide)) : ''}

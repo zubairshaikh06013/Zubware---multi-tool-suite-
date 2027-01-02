@@ -670,6 +670,68 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       }
     ]
   },
+  "photo-backup-verifier": {
+    "howTo": [
+      {
+        "title": "Download or export both local sets",
+        "desc": "Choose equivalent folders, such as the same year or camera card. Extract archives first. Download actual original files rather than cloud placeholders; include sidecars or video files if you want their bytes checked."
+      },
+      {
+        "title": "Select the original and backup",
+        "desc": "Choose folders or multiple files separately. Folder selection preserves relative paths; the top-level folder name is ignored. The checker selects no files outside the two sets."
+      },
+      {
+        "title": "Compare file contents and review candidates",
+        "desc": "SHA-256 matches use each destination file once. Unmatched JPEG, PNG and WebP can be compared by a conservative visual signature. Open the possible matches side by side and inspect resolution, file size and important details."
+      },
+      {
+        "title": "Save the complete backup report",
+        "desc": "Download CSV with paths, whole-file hashes, sizes, flags and review notes. Recopy unverified originals where available and rerun. Keep independent backups and inspect important photos before changing or erasing an old device."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How can I check if all photos transferred to my new phone?",
+        "answer": "Export or download the original and destination sets to local files, select the same time range and compare their full SHA-256 checksums. Exact matches cover only selected, readable files; the tool cannot inspect cloud catalogs or guarantee every phone photo was included."
+      },
+      {
+        "question": "Can it find missing photos even if filenames changed?",
+        "answer": "Yes, a renamed or moved backup with identical file bytes counts as an exact match. Every backup file is assigned at most once. When the original has two identical copies and the backup has only one, the second original is flagged as fewer exact copies."
+      },
+      {
+        "question": "What if the backup photos were compressed or resized?",
+        "answer": "Byte hashes will differ. The optional visual check suggests candidate JPEG, PNG and WebP files based on aspect ratio, luminance pattern and low-resolution color similarity. Suggestions do not count as exact matches, may miss conversions, and may be wrong for similar scenes or burst photos."
+      },
+      {
+        "question": "Does this verify HEIC, RAW, videos and sidecars?",
+        "answer": "The exact SHA-256 check accepts any selected non-empty readable file, including HEIC, RAW, video and metadata files. Visual comparison is limited to JPEG, PNG and WebP. No video playback, Live Photo pairing, RAW rendering or HEIC-to-JPEG visual verification is promised."
+      },
+      {
+        "question": "Why does a photo fail the visual check even if its SHA-256 matches?",
+        "answer": "Identical bytes may be damaged in both sets. The browser may also be unable to decode a format or very large image. An exact checksum does not establish that an image is valid or all pixels are intact; open important files separately."
+      },
+      {
+        "question": "Does a missing match mean the photo was permanently lost?",
+        "answer": "No. A file may have been omitted from the folder selection, edited, renamed and converted, not downloaded from the cloud, or simply unavailable to the browser. If backup files are unreadable or empty, the comparison is incomplete. Do not erase your old phone or delete the original based on this report."
+      },
+      {
+        "question": "Can I use this to check Google Photos or iCloud migration?",
+        "answer": "Yes, after obtaining equivalent local exports. It does not sign into either service, verify albums and favorites, inspect cloud-only files, or prove the destination app has imported all items. Official transfer documentation explains exclusions and duplicate handling."
+      },
+      {
+        "question": "Are the photos or file hashes uploaded?",
+        "answer": "No. The checker reads selected files in the browser and performs local comparison. It does not modify originals. The downloaded CSV contains private filenames, hashes and sizes; review before sharing."
+      },
+      {
+        "question": "What are the file limits?",
+        "answer": "Up to 500 files per set, 256 MiB per file and 4 GiB combined. Optional visual checks are limited to supported files of at most 32 MiB and decoded dimensions up to 48 MP. Larger collections should be split into equivalent batches. Decoding large images can still use memory."
+      },
+      {
+        "question": "Does the tool recover or delete duplicate photos?",
+        "answer": "No. It is a read-only comparison and investigation aid. Use the source to recopy unverified files, verify another independent backup and open important photos manually."
+      }
+    ]
+  },
   "image-info-viewer": {
     "howTo": [
       {

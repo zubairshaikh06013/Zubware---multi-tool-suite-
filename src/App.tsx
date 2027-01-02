@@ -45,6 +45,7 @@ const BlurImageTool = lazy(() => import('./components/tools/image/BlurImageTool'
 const PixelateImageTool = lazy(() => import('./components/tools/image/PixelateImageTool').then(m => ({ default: m.PixelateImageTool })));
 const ExifRemoverTool = lazy(() => import('./components/tools/image/ExifRemoverTool').then(m => ({ default: m.ExifRemoverTool })));
 const ColorPickerTool = lazy(() => import('./components/tools/image/ColorPickerTool').then(m => ({ default: m.ColorPickerTool })));
+const PhotoBackupVerifierTool = lazy(() => import('./components/tools/image/PhotoBackupVerifierTool').then(m => ({ default: m.PhotoBackupVerifierTool })));
 const ImageInfoViewerTool = lazy(() => import('./components/tools/image/ImageInfoViewerTool').then(m => ({ default: m.ImageInfoViewerTool })));
 
 const BackgroundColorChangerTool = lazy(() => import('./components/tools/image/BackgroundColorChangerTool').then(m => ({ default: m.BackgroundColorChangerTool })));
@@ -1124,6 +1125,7 @@ export default function App() {
                   {activeTool.id === 'pixelate-image' && <PixelateImageTool onShowToast={triggerToast} onNavigate={navigateTo} />}
                   {activeTool.id === 'exif-remover' && <ExifRemoverTool onShowToast={triggerToast} onNavigate={navigateTo} />}
                   {activeTool.id === 'image-color-picker' && <ColorPickerTool onShowToast={triggerToast} onNavigate={navigateTo} />}
+                  {activeTool.id === 'photo-backup-verifier' && <PhotoBackupVerifierTool onShowToast={triggerToast} />}
                   {activeTool.id === 'image-info-viewer' && <ImageInfoViewerTool onShowToast={triggerToast} onNavigate={navigateTo} />}
                   {activeTool.id === 'background-color-changer' && <BackgroundColorChangerTool onShowToast={triggerToast} onNavigate={navigateTo} />}
                   {activeTool.id === 'rounded-corners' && <RoundedCornerGeneratorTool onShowToast={triggerToast} onNavigate={navigateTo} />}

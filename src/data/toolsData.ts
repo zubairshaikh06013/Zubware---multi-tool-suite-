@@ -978,6 +978,34 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "editorsPick": false
   },
   {
+    "id": "photo-backup-verifier",
+    "title": "Photo Backup Verifier",
+    "navTitle": "Photo Backup Verifier",
+    "description": "Compare original and backup photos to find exact byte matches, renamed files, fewer copies and possible resized or recompressed versions. Read-only, locally in your browser.",
+    "icon": "📸",
+    "path": "/photo-backup-verifier",
+    "filename": "photo-backup-verifier.html",
+    "category": "🖼️ Image Tools",
+    "features": [
+      "Whole-file SHA-256 comparison with one-to-one accounting",
+      "Find byte-identical files even when renamed or moved",
+      "Review possible resized or recompressed JPEG, PNG and WebP images",
+      "Flag empty files, read failures and browser image decode failures",
+      "Download a complete CSV report without modifying your originals"
+    ],
+    "tags": [
+      "Photo Backup",
+      "File Verification",
+      "Photo Transfer",
+      "SHA-256",
+      "Image Comparison",
+      "Privacy"
+    ],
+    "trending": false,
+    "featured": false,
+    "editorsPick": false
+  },
+  {
     "id": "image-info-viewer",
     "title": "Image Information Viewer — Inspect EXIF, Dimensions & Metadata",
     "navTitle": "Image Info Viewer",

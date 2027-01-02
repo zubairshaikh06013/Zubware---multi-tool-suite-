@@ -1,3 +1,4 @@
+import { PhotoBackupGuide } from './seo/PhotoBackupGuide';
 import { IMessagePdfGuide } from './seo/IMessagePdfGuide';
 import { XfaPdfGuide } from './seo/XfaPdfGuide';
 import { VideoMetadataGuide } from './seo/VideoMetadataGuide';
@@ -177,6 +178,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
         </ol>
       </section>
 
+      {tool.id === 'photo-backup-verifier' && <PhotoBackupGuide />}
       {tool.id === 'imessage-to-pdf' && <IMessagePdfGuide />}
       {tool.id === 'xfa-pdf-viewer' && <XfaPdfGuide />}
       {tool.id === 'video-metadata-remover' && <VideoMetadataGuide />}

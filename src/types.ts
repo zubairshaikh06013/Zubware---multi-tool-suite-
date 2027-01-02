@@ -17,6 +17,7 @@ export type ToolId =
   | 'pixelate-image'
   | 'exif-remover'
   | 'image-color-picker'
+  | 'photo-backup-verifier'
   | 'image-info-viewer'
   | 'background-color-changer'
   | 'rounded-corners'

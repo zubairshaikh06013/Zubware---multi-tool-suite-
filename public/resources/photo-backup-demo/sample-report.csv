@@ -1,0 +1,8 @@
+﻿"role","status","source path","source bytes","source SHA-256","source visual check","destination path","destination bytes","destination SHA-256","destination visual check","review notes"
+"source","renamed","mountain.png","43820","1037a16826fce92c14ba0d65a0da57a07acb41da8d8a84883f5f5660b0e66f16","opened in browser","renamed-mountain.png","43820","1037a16826fce92c14ba0d65a0da57a07acb41da8d8a84883f5f5660b0e66f16","opened in browser",""
+"source","fewer copies","second-copy.png","43820","1037a16826fce92c14ba0d65a0da57a07acb41da8d8a84883f5f5660b0e66f16","opened in browser","","","","",""
+"source","no exact copy","cottage-original.png","45213","38e7be2967905ccc963704a13eb3822cece3da45c4609c77a0009707a39f29e5","opened in browser","","","","","cottage-shared.jpg (strong visual similarity only)"
+"source","no exact copy","sunset.png","40133","2124d0dfa07d0ba65f6274598e191846255b4878310feb5f34420134e12d9459","opened in browser","","","","",""
+"source","exact","unopenable.jpg","13","b959aec6c3af5dfc8b2823b4af5e81dddad2d2b40964cdb3d138d31c1d8452d2","browser could not open for visual check","unopenable.jpg","13","b959aec6c3af5dfc8b2823b4af5e81dddad2d2b40964cdb3d138d31c1d8452d2","browser could not open for visual check",""
+"destination","not used in exact matches","","","","","cottage-shared.jpg","5208","ac965ddfd709eaeaff5a83f20aa59b8d920b6396f620e63b553a74a8db82dd52","opened in browser",""
+"destination","empty","","","","","empty.jpg","0","","empty file",""

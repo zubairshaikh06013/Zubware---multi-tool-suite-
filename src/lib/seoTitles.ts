@@ -22,6 +22,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'pixelate-image': 'Pixelate Image Online - Censor Photos & Face Blur | Zubware',
   'exif-remover': 'EXIF Remover - Remove Photo Metadata & GPS | Zubware',
   'image-color-picker': 'Image Color Picker - Pick HEX, RGB & CMYK Online | Zubware',
+  'photo-backup-verifier': 'Photo Backup Verifier – Check Missing Photos & Copies | Zubware',
   'image-info-viewer': 'Image Info Viewer - Inspect EXIF & Dimensions Free | Zubware',
   'background-color-changer': 'Change Background Color - Add Solid & Gradient BG | Zubware',
   'rounded-corners': 'Rounded Corner Generator - Round Photo Corners | Zubware',

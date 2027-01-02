@@ -129,7 +129,7 @@ export async function convertXfa(file:File,password:string,stage:(message:string
         const text=(layer.innerText||layer.textContent||'')+' '+Array.from(layer.querySelectorAll('input,textarea,select')).map((e:any)=>e.value||'').join(' ');
         if(/if this message is not eventually replaced/i.test(text)) throw Error('Only the placeholder page could be rendered. Use Adobe Reader for this form.');
         await frameDoc.fonts.ready;
-        await Promise.all(Array.from(layer.querySelectorAll('img[src]')).map(async img=>{
+        await Promise.all(Array.from(layer.querySelectorAll<HTMLImageElement>('img[src]')).map(async img=>{
           try{await img.decode();}catch{throw Error(`Page ${n} contains an embedded image that could not be decoded.`);}
           if(!img.naturalWidth||!img.naturalHeight)throw Error(`Page ${n} contains an unreadable embedded image.`);
         }));

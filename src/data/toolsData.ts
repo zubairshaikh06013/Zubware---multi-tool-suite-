@@ -2043,6 +2043,37 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "editorsPick": false
   },
   {
+    "id": "xfa-pdf-viewer",
+    "title": "XFA PDF Viewer & Please Wait Fixer",
+    "navTitle": "XFA PDF Viewer",
+    "seoTitle": "XFA PDF Viewer – Fix “Please Wait” PDFs | Zubware",
+    "description": "Open supported dynamic XFA PDFs stuck on 'Please wait...' in your browser. Preview saved form pages and download an image-based PDF for reading or printing. No file upload.",
+    "icon": "📄",
+    "path": "/xfa-pdf-viewer",
+    "filename": "xfa-pdf-viewer.html",
+    "category": "PDF Tools",
+    "badge": "New",
+    "features": [
+      "Preview supported dynamic XFA forms without installing a desktop PDF reader",
+      "Download a compatible, image-based PDF for viewing and printing",
+      "Enter a known PDF password locally; printing permissions respected",
+      "Review all rendered pages and input/output file sizes before saving",
+      "Built-in sample XFA form with saved example fields",
+      "No file upload; up to 40 MB and 25 rendered pages"
+    ],
+    "tags": [
+      "XFA PDF",
+      "Please wait PDF",
+      "PDF viewer",
+      "PDF flattener",
+      "Adobe LiveCycle",
+      "PDF Tools"
+    ],
+    "trending": false,
+    "featured": false,
+    "editorsPick": false
+  },
+  {
     "id": "pdf-metadata",
     "title": "PDF Metadata Viewer & Editor — View, Edit or Strip PDF Properties",
     "navTitle": "PDF Metadata",

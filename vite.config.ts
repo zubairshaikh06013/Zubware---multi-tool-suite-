@@ -59,8 +59,9 @@ function devSpaFallbackPlugin(): Plugin {
 
           // Check if file physically exists on disk
           const localFilePath = path.join(__dirname, pathname);
+          const publicFilePath = path.join(__dirname, 'public', pathname);
 
-          if (!isAsset && !isViteInternal && !fs.existsSync(localFilePath)) {
+          if (!isAsset && !isViteInternal && !fs.existsSync(localFilePath) && !fs.existsSync(publicFilePath)) {
             req.url = '/index.html' + urlObj.search;
           }
         }

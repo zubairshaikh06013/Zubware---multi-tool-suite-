@@ -58,6 +58,7 @@ export const TOOL_SEO_TITLES: Record<string, string> = {
   'pdf-watermark': 'Add Watermark to PDF - Stamp Text & Logos Free | Zubware',
   'protect-pdf': 'Protect PDF - Add Password & Encrypt PDF Online | Zubware',
   'unlock-pdf': 'Unlock PDF - Remove Passwords from PDF Files | Zubware',
+  'xfa-pdf-viewer': 'XFA PDF Viewer – Fix “Please Wait” PDFs | Zubware',
   'pdf-metadata': 'PDF Metadata Editor - View & Edit PDF Info Free | Zubware',
   'qr-generator': 'Free QR Code Generator with Logo & Scan Test | Zubware',
 

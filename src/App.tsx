@@ -144,6 +144,7 @@ const ReorderPdfPagesTool = lazy(() => import('./components/tools/pdf/ReorderPdf
 const PdfWatermarkTool = lazy(() => import('./components/tools/pdf/PdfWatermarkTool').then(m => ({ default: m.PdfWatermarkTool })));
 const ProtectPdfTool = lazy(() => import('./components/tools/pdf/ProtectPdfTool').then(m => ({ default: m.ProtectPdfTool })));
 const UnlockPdfTool = lazy(() => import('./components/tools/pdf/UnlockPdfTool').then(m => ({ default: m.UnlockPdfTool })));
+const XfaPdfViewerTool = lazy(() => import('./components/tools/pdf/XfaPdfViewerTool').then(m => ({ default: m.XfaPdfViewerTool })));
 const PdfMetadataTool = lazy(() => import('./components/tools/pdf/PdfMetadataTool').then(m => ({ default: m.PdfMetadataTool })));
 
 // Developer Tools
@@ -1155,6 +1156,7 @@ export default function App() {
                   {activeTool.id === 'pdf-watermark' && <PdfWatermarkTool onShowToast={triggerToast} />}
                   {activeTool.id === 'protect-pdf' && <ProtectPdfTool onShowToast={triggerToast} />}
                   {activeTool.id === 'unlock-pdf' && <UnlockPdfTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'xfa-pdf-viewer' && <XfaPdfViewerTool onShowToast={triggerToast} />}
                   {activeTool.id === 'pdf-metadata' && <PdfMetadataTool onShowToast={triggerToast} />}
                   {activeTool.id === 'qr-generator' && <QrGeneratorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'resume-builder' && <ResumeBuilderTool onShowToast={triggerToast} />}

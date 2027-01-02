@@ -276,6 +276,7 @@ const TOOL_CONFIGS: Record<string, { icon: LucideIcon; color: string }> = {
   'text-to-pdf': { icon: FileText, color: 'sky' },
   'pdf-to-text': { icon: ScanText, color: 'teal' },
   'pdf-compare': { icon: GitCompare, color: 'violet' },
+  'xfa-pdf-viewer': { icon: FileText, color: 'blue' },
   'pdf-metadata': { icon: Info, color: 'blue' },
   'scientific-calculator': { icon: Calculator, color: 'indigo' },
   'matching-parts-video-maker': { icon: Puzzle, color: 'violet' },

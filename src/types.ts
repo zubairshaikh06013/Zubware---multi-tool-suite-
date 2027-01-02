@@ -48,6 +48,7 @@ export type ToolId =
   | 'pdf-watermark'
   | 'protect-pdf'
   | 'unlock-pdf'
+  | 'xfa-pdf-viewer'
   | 'pdf-metadata'
   | 'qr-generator'
   | 'resume-builder'

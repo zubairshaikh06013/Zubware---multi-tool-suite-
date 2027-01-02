@@ -2188,6 +2188,52 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       }
     ]
   },
+  "xfa-pdf-viewer": {
+    "howTo": [
+      {
+        "title": "Choose the XFA PDF",
+        "desc": "Save the original file to your device, then choose it here. Enter its known password when prompted."
+      },
+      {
+        "title": "Review the rendered form",
+        "desc": "Check the page count and each rendered page, including existing answers. Scripts and validation are not executed and complex layouts can differ."
+      },
+      {
+        "title": "Download a reading copy",
+        "desc": "Confirm you reviewed every page and download the compatible image-based PDF. Keep the original for official filing or editing."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Why does my PDF say “Please wait…”?",
+        "answer": "The message can be the fallback page of a dynamic XML Forms Architecture (XFA) PDF. Normal PDF viewers may not interpret its XML-based layout; it does not necessarily mean the file is corrupt."
+      },
+      {
+        "question": "Does this fix every XFA or Adobe LiveCycle form?",
+        "answer": "No. This tool renders supported pure dynamic XFA forms. Some hybrid layouts, custom fonts, scripts and validation-dependent forms need Adobe Acrobat Reader. Compare the preview with the original whenever possible."
+      },
+      {
+        "question": "Can I flatten an XFA PDF without uploading it?",
+        "answer": "Yes, for supported forms. The tool opens the selected PDF and produces a compatible image-based copy in your browser. It does not upload the document or password."
+      },
+      {
+        "question": "Does the output preserve searchable text, fillable fields or digital signatures?",
+        "answer": "No. The exported PDF contains static images of the rendered pages, not editable fields, searchable text, barcode validation or valid digital signatures. Keep your original file."
+      },
+      {
+        "question": "Can I use the exported PDF for a government or immigration application?",
+        "answer": "Use the original form and the official agency's instructions when filling, validating, signing or submitting. This tool creates a reading and printing copy, not an official substitute."
+      },
+      {
+        "question": "What is the file size limit?",
+        "answer": "The preview currently supports files up to 40 MB, no more than 25 rendered pages. Large forms take longer, and certain complex or unsupported forms may not render."
+      },
+      {
+        "question": "How do I open a password-protected XFA PDF?",
+        "answer": "Choose the document and enter the open password you are authorized to use. Documents that prohibit printing cannot be exported."
+      }
+    ]
+  },
   "pdf-metadata": {
     "howTo": [
       {

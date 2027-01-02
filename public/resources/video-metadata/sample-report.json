@@ -1,0 +1,141 @@
+{
+  "description": "Synthetic silent test clip, publicly downloadable Zubware sample and actual browser export from the live tool on 2027-01-02 UTC. This report describes the tested fixture, not every video.",
+  "source": {
+    "duration": "1.000000",
+    "size": "19909",
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41",
+      "title": "Synthetic Zubware test clip",
+      "encoder": "Lavf61.7.103",
+      "comment": "Example private comment (not real user data)",
+      "location-eng": "+12.3456+045.6789/",
+      "location": "+12.3456+045.6789/"
+    }
+  },
+  "cleaned": {
+    "duration": "1.000000",
+    "size": "19909",
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    }
+  },
+  "replacedRanges": [
+    {
+      "path": "moov/udta/meta",
+      "start": 905,
+      "endExclusive": 1113,
+      "bytes": 208
+    },
+    {
+      "path": "moov/udta/loci",
+      "start": 1113,
+      "endExclusive": 1148,
+      "bytes": 35
+    }
+  ],
+  "replacedBoxBytes": 243,
+  "matchedPacketCount": 12,
+  "packetHashAndTimingRecords": [
+    {
+      "stream_index": 0,
+      "pts": 0,
+      "dts": -2048,
+      "duration": 1024,
+      "size": "4332",
+      "data_hash": "SHA256:5e019f1a957f3766b07fba3455555901f27e2a32a52c4577450d4760d1879004"
+    },
+    {
+      "stream_index": 0,
+      "pts": 3072,
+      "dts": -1024,
+      "duration": 1024,
+      "size": "2103",
+      "data_hash": "SHA256:1b14bfe2eed9aac118bdb442bed3853644c2c196711894d22703a1c2186d859b"
+    },
+    {
+      "stream_index": 0,
+      "pts": 1024,
+      "dts": 0,
+      "duration": 1024,
+      "size": "1164",
+      "data_hash": "SHA256:58da13ec0291b6cfaefc54e6863306846bc5bd50390696302441db7415ff4c57"
+    },
+    {
+      "stream_index": 0,
+      "pts": 2048,
+      "dts": 1024,
+      "duration": 1024,
+      "size": "1163",
+      "data_hash": "SHA256:ecc724b3b700f3fd814590b8ad95285414fbde4d3293fbfa442188ff7c8097d5"
+    },
+    {
+      "stream_index": 0,
+      "pts": 5120,
+      "dts": 2048,
+      "duration": 1024,
+      "size": "1662",
+      "data_hash": "SHA256:a7beef0e3cc0ca0b8429e64832de7f4d51a904ac98f8616d67207381a78bb06e"
+    },
+    {
+      "stream_index": 0,
+      "pts": 4096,
+      "dts": 3072,
+      "duration": 1024,
+      "size": "897",
+      "data_hash": "SHA256:8c2433409ce7a6b63b0ebabf0c1290e23ee66ebc8d25af67fc936ab4014d0d0f"
+    },
+    {
+      "stream_index": 0,
+      "pts": 9216,
+      "dts": 4096,
+      "duration": 1024,
+      "size": "1690",
+      "data_hash": "SHA256:fced0b22fd5fc6e5b0fb981e12e1aa171d45f9bee2188cc5a5ad14d28bff9105"
+    },
+    {
+      "stream_index": 0,
+      "pts": 7168,
+      "dts": 5120,
+      "duration": 1024,
+      "size": "1174",
+      "data_hash": "SHA256:4e573d871a39070b2fbb12b6a1ce40739de9802d66fb3518fbf9304b3fae06cd"
+    },
+    {
+      "stream_index": 0,
+      "pts": 6144,
+      "dts": 6144,
+      "duration": 1024,
+      "size": "1021",
+      "data_hash": "SHA256:05708d1716f0985b5a123307535b14da230e6aacf60a7cc576d17c93cce95d47"
+    },
+    {
+      "stream_index": 0,
+      "pts": 8192,
+      "dts": 7168,
+      "duration": 1024,
+      "size": "1155",
+      "data_hash": "SHA256:a710ba55e89524a05a5a7868313154d7b790e140845d142a8cf7ae4c9bc8de92"
+    },
+    {
+      "stream_index": 0,
+      "pts": 11264,
+      "dts": 8192,
+      "duration": 1024,
+      "size": "1353",
+      "data_hash": "SHA256:c432cb12e3354e2f65e500cf15e62a091cfceb3792ae2d12847fd66603565383"
+    },
+    {
+      "stream_index": 0,
+      "pts": 10240,
+      "dts": 9216,
+      "duration": 1024,
+      "size": "1031",
+      "data_hash": "SHA256:767e209158e82239b372535829d7a121dea3713f4051ce1e1e0aaebd7d73e602"
+    }
+  ],
+  "firstDecodedRgbFrameSha256": "c5b32fd4cf1187c45fcdd269f6243b2c5ea4edbdc335f6b9d03398ccf7cbcdcc"
+}

@@ -70,6 +70,16 @@ try {
   // A truncated atom after valid media must block any output.
   const invalid=new Uint8Array(8);new DataView(invalid.buffer).setUint32(0,100);invalid.set([0x66,0x72,0x65,0x65],4);
   await assert.rejects(()=>inspectVideoMetadata(new Blob([new Uint8Array(sampleBytes),invalid])));
+  // No payload, even when movie headers declare a video track, is not a complete video.
+  const emptyMdat=Buffer.alloc(8);emptyMdat.writeUInt32BE(8);emptyMdat.write('mdat',4);
+  const actualMediaStart=(await inspectVideoMetadata(new Blob([new Uint8Array(sampleBytes)]))).mediaRanges[0].start;
+  await assert.rejects(()=>inspectVideoMetadata(new Blob([new Uint8Array(sampleBytes.subarray(0,actualMediaStart)),new Uint8Array(emptyMdat)])),/No complete video track and media data/);
+  // A handler in a bogus top-level mdia does not count as a real moov/trak/mdia track.
+  const nonTrack=Buffer.from(sampleBytes);
+  const trackType=nonTrack.indexOf(Buffer.from('trak'));assert.ok(trackType>0);nonTrack.write('free',trackType);
+  const fakeMedia=Buffer.alloc(28);fakeMedia.writeUInt32BE(28);fakeMedia.write('mdia',4);
+  fakeMedia.writeUInt32BE(20,8);fakeMedia.write('hdlr',12);fakeMedia.write('vide',24);
+  await assert.rejects(()=>inspectVideoMetadata(new Blob([new Uint8Array(nonTrack),new Uint8Array(fakeMedia)])),/No complete video track and media data/);
   const aborted=new AbortController();aborted.abort();
   await assert.rejects(()=>inspectVideoMetadata(special,aborted.signal),{name:'AbortError'});
   // Sparse-file fixture exercises a larger range without allocating or decoding it.

@@ -2308,7 +2308,7 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       },
       {
         "question": "What limits apply and why is my PDF a different size?",
-        "answer": "A database can be up to 50 MB, with up to 2,000 matching records per export and a browser page and text limit. The tool lists the most recent 1,000 conversations and never silently truncates an over-limit selection. A SQLite database and rendered PDF store data differently, so sizes need not match; the tool shows actual bytes."
+        "answer": "A database can be up to 50 MB, with up to 2,000 matching records, up to 200 rendered pages, text limits and a 50 MB compressed-page memory budget per export. The tool lists the most recent 1,000 conversations and never silently truncates an over-limit selection. A SQLite database and rendered PDF store data differently, so sizes need not match; the tool shows actual bytes."
       },
       {
         "question": "Does the tool send my messages to a server?",

@@ -22,10 +22,10 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'signature-maker': ['signature-resizer', 'pdf-signature', 'photo-signature-joiner'],
   'photo-name-date-joiner': ['image-resizer', 'photo-signature-joiner', 'signature-resizer', 'passport-photo-maker'],
   'subtitle-generator': ['video-trimmer', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
-  'video-trimmer': ['gemini-watermark-remover', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
+  'video-trimmer': ['gemini-watermark-remover', 'video-compressor', 'video-aspect-ratio', 'video-to-audio', 'video-metadata-remover'],
   'gemini-prompt-builder': ['gemini-watermark-remover', 'chatgpt-prompt-builder', 'image-compressor'],
   'video-metadata-remover': ['exif-remover', 'image-info-viewer', 'video-trimmer', 'video-compressor'],
-  'video-compressor': ['gemini-watermark-remover', 'video-trimmer', 'video-aspect-ratio', 'video-to-audio', 'video-to-gif'],
+  'video-compressor': ['gemini-watermark-remover', 'video-trimmer', 'video-aspect-ratio', 'video-to-audio', 'video-to-gif', 'video-metadata-remover'],
   'json-validator': ['json-formatter', 'json-viewer', 'json-minifier', 'json-to-csv'],
   // Data-conversion tasks form a natural, bidirectional workflow.
   'json-to-csv': ['csv-to-json', 'csv-viewer', 'json-validator', 'json-formatter'],
@@ -44,7 +44,8 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'delete-pdf-pages': ['pdf-split', 'extract-pdf-pages', 'pdf-merge', 'reorder-pdf-pages'],
   'reorder-pdf-pages': ['pdf-merge', 'pdf-split', 'rotate-pdf', 'extract-pdf-pages'],
   'rotate-pdf': ['pdf-merge', 'reorder-pdf-pages', 'pdf-split', 'pdf-compressor'],
-  'protect-pdf': ['unlock-pdf', 'signature-maker', 'pdf-compressor', 'pdf-merge'],
+  'protect-pdf': ['unlock-pdf', 'signature-maker', 'pdf-compressor', 'pdf-merge', 'imessage-to-pdf'],
+  'pdf-metadata': ['protect-pdf', 'unlock-pdf', 'imessage-to-pdf', 'xfa-pdf-viewer'],
   'unlock-pdf': ['protect-pdf', 'pdf-compressor', 'pdf-merge', 'edit-pdf', 'xfa-pdf-viewer'],
   'imessage-to-pdf': ['pdf-compressor','pdf-merge','protect-pdf','pdf-metadata','xfa-pdf-viewer'],
   'xfa-pdf-viewer': ['pdf-to-jpg', 'pdf-compressor', 'pdf-merge', 'unlock-pdf', 'pdf-metadata'],
@@ -74,8 +75,8 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'image-watermark': ['gemini-watermark-remover', 'image-compressor', 'crop-image', 'blur-image', 'pixelate-image'],
   'blur-image': ['pixelate-image', 'image-watermark', 'crop-image'],
   'pixelate-image': ['blur-image', 'image-watermark', 'crop-image'],
-  'exif-remover': ['image-info-viewer', 'image-compressor', 'heic-to-jpg'],
-  'image-info-viewer': ['exif-remover', 'image-color-picker', 'image-resizer'],
+  'exif-remover': ['image-info-viewer', 'image-compressor', 'heic-to-jpg', 'video-metadata-remover'],
+  'image-info-viewer': ['exif-remover', 'image-color-picker', 'image-resizer', 'video-metadata-remover'],
   'image-color-picker': ['image-info-viewer', 'background-color-changer', 'random-color-generator'],
   'rounded-corners': ['image-resizer', 'crop-image', 'background-remover'],
 
@@ -165,6 +166,9 @@ export function getRelatedTools(tool: ToolMeta, allTools: ToolMeta[], maxCount: 
       if (result.length >= maxCount) return result;
     }
   }
+
+  // These specialised workflows deliberately have fewer links rather than padding with unrelated tools.
+  if (['video-metadata-remover', 'imessage-to-pdf'].includes(tool.id)) return result;
 
   // Generated tags contain broad terms such as "Free", "Generator" and "Design".
   // Those made an age calculator recommend CSS tools. Match specific concepts instead.

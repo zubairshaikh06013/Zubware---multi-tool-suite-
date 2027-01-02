@@ -16,6 +16,9 @@ export type VideoMetadataInspection = {
 };
 export const MAX_VIDEO_BYTES = 2 * 1024 ** 3;
 const MAX_BOXES = 200_000;
+class InspectionLimitError extends Error {
+  constructor() { super('Too many boxes for a safe browser scan.'); }
+}
 const MAX_TARGET_BYTES = 32 * 1024 ** 2;
 const MAX_TOTAL_TARGET_BYTES = 64 * 1024 ** 2;
 const KNOWN_CONTAINERS = new Set(['moov','trak','mdia','minf','stbl','moof','traf','mfra','udta','edts','dinf','mvex']);
@@ -63,19 +66,20 @@ async function handler(blob: Blob, box: Box, signal?: AbortSignal) {
   return latin(bytes,8);
 }
 
-async function metaChildren(blob: Blob, box: Box, signal?: AbortSignal): Promise<Box[] | null> {
+async function metaChildren(blob: Blob, box: Box, consumeHeader:()=>void, signal?: AbortSignal): Promise<Box[] | null> {
   // ISO meta includes a four-byte FullBox header; QuickTime also permits bare children.
   for (const skip of [4,0]) {
     const children:Box[]=[]; let p=box.content+skip;
     try {
       while(p < box.end && children.length < 2048) {
+        consumeHeader();
         const child=await readBox(blob,p,box.end,signal); children.push(child); p=child.end;
       }
       if (p!==box.end || !children.length) continue;
       const h=children.find(x=>x.type==='hdlr');
       if (h && DESCRIPTIVE_META_HANDLERS.has(await handler(blob,h,signal)) &&
           children.some(x=>x.type==='ilst') && children.every(x=>SAFE_META_CHILDREN.has(x.type))) return children;
-    } catch(error) { assertActive(signal); }
+    } catch(error) { assertActive(signal); if(error instanceof InspectionLimitError)throw error; }
   }
   return null;
 }
@@ -86,6 +90,8 @@ export async function inspectVideoMetadata(blob:Blob, signal?:AbortSignal):Promi
   let unknownUuidCount=0, unrecognizedMetadataCount=0;
   const candidates:MetadataRange[]=[];
   const mediaRanges:{start:number;end:number}[]=[];
+  let hasMediaPayload=false;
+  const consumeHeader=()=>{ if (++boxCount>MAX_BOXES) throw new InspectionLimitError(); };
   const add=(box:Box,path:string,category:MetadataCategory) => {
     candidates.push({start:box.start,end:box.end,type:box.type,path,category,extended:box.extended,uuid:box.uuid});
   };
@@ -99,7 +105,7 @@ export async function inspectVideoMetadata(blob:Blob, signal?:AbortSignal):Promi
         const tail=new Uint8Array(await blob.slice(p,end).arrayBuffer());
         if (tail.every(x=>x===0)) break;
       }
-      if (++boxCount>MAX_BOXES) throw new Error('Too many boxes for a safe browser scan.');
+      consumeHeader();
       const box=await readBox(blob,p,end,signal);
       const parent=ancestors.at(-1);
       const path=[...ancestors,box.type].join('/');
@@ -112,8 +118,8 @@ export async function inspectVideoMetadata(blob:Blob, signal?:AbortSignal):Promi
       }
       if (!parent && box.type==='moov') foundMoov=true;
       if (!parent && box.type==='moof') fragmented=true;
-      if (!parent && box.type==='mdat') mediaRanges.push({start:box.start,end:box.end});
-      if (parent==='mdia' && box.type==='hdlr' && await handler(blob,box,signal)==='vide') videoTracks++;
+      if (!parent && box.type==='mdat') { mediaRanges.push({start:box.start,end:box.end}); if(box.end>box.content)hasMediaPayload=true; }
+      if (ancestors.join('/')==='moov/trak/mdia' && box.type==='hdlr' && await handler(blob,box,signal)==='vide') videoTracks++;
       if (box.type==='cmov') throw new Error('Compressed QuickTime movie headers are not supported.');
       if (box.type==='uuid') {
         if (box.uuid===C2PA_UUID && !parent) add(box,path,'credentials');
@@ -122,7 +128,7 @@ export async function inspectVideoMetadata(blob:Blob, signal?:AbortSignal):Promi
       } else if (box.type==='XMP_' && (!parent || parent==='udta' || parent==='moov' || parent==='trak' || parent==='mdia')) {
         add(box,path,'xmp');
       } else if (box.type==='meta' && (!parent || ['udta','moov','trak','mdia'].includes(parent))) {
-        if (await metaChildren(blob,box,signal)) add(box,path,'tags');
+        if (await metaChildren(blob,box,consumeHeader,signal)) add(box,path,'tags');
         else unrecognizedMetadataCount++;
       } else if (parent==='udta' && (box.type.charCodeAt(0)===0xa9 || DIRECT_TAGS.has(box.type))) {
         add(box,path,'tags');
@@ -134,7 +140,7 @@ export async function inspectVideoMetadata(blob:Blob, signal?:AbortSignal):Promi
   }
   await walk(0,blob.size,[],0);
   // Do not process HEIF, audio-only files, incomplete fMP4 segments or reference movies.
-  if (!foundMoov || !videoTracks || !mediaRanges.length) throw new Error('No complete video track and media data were found. Select a standalone MP4/MOV or complete fragmented MP4, not a segment, audio file, HEIC, WebM or MKV.');
+  if (!foundMoov || !videoTracks || !hasMediaPayload) throw new Error('No complete video track and media data were found. Select a standalone MP4/MOV or complete fragmented MP4, not a segment, audio file, HEIC, WebM or MKV.');
   candidates.sort((a,b)=>a.start-b.start);
   return {size:blob.size,format:quicktime || !foundFtyp?'MOV':'MP4',fragmented,tracks:videoTracks,mediaRanges,candidates,unknownUuidCount,unrecognizedMetadataCount,boxCount};
 }

@@ -6,6 +6,8 @@ export const MAX_DATABASE_BYTES = 50_000_000;
 export const MAX_EXPORT_MESSAGES = 2000;
 export const MAX_EXPORT_TEXT = 1_000_000;
 export const MAX_PDF_PAGES = 200;
+export const IMESSAGE_PDF_DPI = 216;
+export const MAX_COMPRESSED_PDF_BYTES = 50_000_000;
 const APPLE_EPOCH_MS = Date.UTC(2001, 0, 1);
 let sqlite: ReturnType<typeof initSqlJs> | undefined;
 
@@ -48,11 +50,12 @@ function displayDate(value: SqlValue) {
 }
 export async function openChatDatabase(file: File): Promise<ChatDatabase> {
   if (file.size < 16 || file.size > MAX_DATABASE_BYTES) throw new Error('Select a SQLite chat.db file up to 50 MB. Larger files may exhaust browser memory.');
-  if (await file.slice(0,16).text() !== 'SQLite format 3\u0000') throw new Error('This is not a readable SQLite database. Select the extracted Messages chat.db file, not an iPhone backup archive, WAL file or encrypted backup.');
+  const header = new Uint8Array(await file.slice(0,100).arrayBuffer());
+  if (new TextDecoder().decode(header.subarray(0,16)) !== 'SQLite format 3\u0000') throw new Error('This is not a readable SQLite database. Select the extracted Messages chat.db file, not an iPhone backup archive, WAL file or encrypted backup.');
   if (!sqlite) sqlite = initSqlJs({ locateFile: () => sqliteWasm }).catch(err => { sqlite = undefined; throw err; });
   const SQL = await sqlite;
   const db = new SQL.Database(new Uint8Array(await file.arrayBuffer()));
-  try { return new ChatDatabase(db); } catch (error) { db.close(); throw error; }
+  try { return new ChatDatabase(db, header[18] === 2 || header[19] === 2); } catch (error) { db.close(); throw error; }
 }
 
 export class ChatDatabase {
@@ -61,7 +64,7 @@ export class ChatDatabase {
   private readonly handles: Set<string>;
   private readonly participants: Set<string>;
   private readonly attachments: Set<string>;
-  constructor(private readonly db: Database) {
+  constructor(private readonly db: Database, public readonly walMode = false) {
     // The source file is never modified; disable writes to the in-memory copy too.
     db.run('PRAGMA query_only = ON');
     db.run('PRAGMA trusted_schema = OFF');
@@ -133,24 +136,34 @@ export class ChatDatabase {
     const cache = this.messages.has('cache_has_attachments') ? 'COALESCE(m.cache_has_attachments,0)>0' : '0';
     const joinAttachment = this.attachments.has('message_id') ? 'EXISTS(SELECT 1 FROM message_attachment_join a WHERE a.message_id=m.ROWID)' : '0';
     const attachments = `CASE WHEN ${cache} OR ${joinAttachment} THEN 1 ELSE 0 END`;
-    // Bound unexpectedly large individual values before transferring from WASM.
-    const output = rows(this.db, `SELECT DISTINCT m.ROWID id, ${normalized} time,
+    // Sort only row IDs (not message BLOBs or long strings); retrieve one row
+    // at a time, enforcing cumulative text limits before storing the next row.
+    const ids = rows(this.db, `SELECT DISTINCT m.ROWID id, ${normalized} time ${base}
+      ORDER BY time IS NULL, time, id LIMIT ${MAX_EXPORT_MESSAGES}`, args);
+    const stmt = this.db.prepare(`SELECT m.ROWID id, ${normalized} time,
       m.is_from_me sent, ${handle} handle, ${service} service,
       SUBSTR(${bodyText},1,100001) text, LENGTH(${bodyText}) text_length, ${body} body, ${attachments} attachments,
       CASE WHEN (m.text IS NULL OR LENGTH(m.text)=0) AND ${decoded} IS NOT NULL THEN 1 ELSE 0 END decoded
-      ${base} ORDER BY time IS NULL, time, id LIMIT ${MAX_EXPORT_MESSAGES}`, args);
+      FROM message m WHERE m.ROWID = ?`);
     let textLength = 0;
-    const messages = output.map(row => {
-      const text = cleanText(row.text);
-      if (number(row.text_length) > 100000) throw new Error('A message exceeds the supported 100,000-character limit. Choose a smaller date range that excludes it.');
-      textLength += text.length;
-      if (textLength > MAX_EXPORT_TEXT) throw new Error('The selection contains too much text for a browser PDF. Choose a narrower date range.');
-      const fromMe = number(row.sent) === 1, attachment = number(row.attachments) > 0 || (typeof row.text==='string'&&row.text.includes('\uFFFC'));
-      return {
-        id: number(row.id), sentAt: displayDate(row.time), fromMe, sender: fromMe ? 'Me' : str(row.handle) || 'Unknown sender',
-        service: str(row.service), text, unsupported: !text.trim() && number(row.body) > 0 && number(row.decoded)===0, attachment, decoded:number(row.decoded)===1,
-      };
-    });
+    const messages: ChatMessage[] = [];
+    try {
+      for (const {id} of ids) {
+        stmt.bind([id]);
+        if (!stmt.step()) throw new Error('A selected message could not be read.');
+        const row = stmt.getAsObject();
+        const text = cleanText(row.text);
+        if (number(row.text_length) > 100000) throw new Error('A message exceeds the supported 100,000-character limit. Choose a smaller date range that excludes it.');
+        textLength += text.length;
+        if (textLength > MAX_EXPORT_TEXT) throw new Error('The selection contains too much text for a browser PDF. Choose a narrower date range.');
+        const fromMe = number(row.sent) === 1, attachment = number(row.attachments) > 0 || (typeof row.text==='string'&&row.text.includes('\uFFFC'));
+        messages.push({
+          id: number(row.id), sentAt: displayDate(row.time), fromMe, sender: fromMe ? 'Me' : str(row.handle) || 'Unknown sender',
+          service: str(row.service), text, unsupported: !text.trim() && number(row.body) > 0 && number(row.decoded)===0, attachment, decoded:number(row.decoded)===1,
+        });
+        stmt.reset();
+      }
+    } finally { stmt.free(); }
     return { total, messages };
   }
 }
@@ -164,45 +177,49 @@ export function messageBody(message: ChatMessage): string {
   return parts.join('\n');
 }
 
-export async function exportConversationPdf(chat: ChatSummary, messages: ChatMessage[], filters: ChatFilters): Promise<Blob> {
+export async function exportConversationPdf(chat: ChatSummary, messages: ChatMessage[], filters: ChatFilters, signal?: AbortSignal, progress?: (pages:number)=>void): Promise<{blob:Blob;pages:number}> {
   if (!messages.length) throw new Error('Select messages before exporting.');
-  const { PDFDocument } = await import('pdf-lib');
+  const { PDFDocument, PDFRawStream } = await import('pdf-lib');
   const pdf = await PDFDocument.create();
   // Canvas uses installed system fonts for Unicode; resulting PDF is image-based.
   const width = 1240, height = 1754, margin = 64, footer = 64;
   const canvas = document.createElement('canvas');
-  canvas.width = width; canvas.height = height;
+  canvas.width = Math.round(width*IMESSAGE_PDF_DPI/150); canvas.height = Math.round(height*IMESSAGE_PDF_DPI/150);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is unavailable in this browser.');
-  let y = margin, pageNo = 0;
+  ctx.scale(canvas.width/width,canvas.height/height);
+  let y = margin, pageNo = 0, retainedImageBytes = 0;
   const normal = '27px Arial, sans-serif', bold = 'bold 23px Arial, sans-serif';
+  const segmenter = typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+  const graphemes = (value:string) => segmenter ? Array.from(segmenter.segment(value),s=>s.segment) : Array.from(value);
   const wrap = (value: string, maxWidth: number) => {
     const output: string[] = [];
-    for (const paragraph of value.split('\n')) {
+    for (const paragraph of value.replace(/\t/g,'    ').split('\n')) {
       if (!paragraph) { output.push(''); continue; }
       let line = '';
       for (const word of paragraph.split(/(\s+)/u)) {
         if (!word) continue;
         if (ctx.measureText(line + word).width <= maxWidth) { line += word; continue; }
-        if (line.trim()) output.push(line.trimEnd());
+        if (line) output.push(line);
         line = '';
-        if (ctx.measureText(word).width <= maxWidth) { line = word.trimStart(); continue; }
+        if (ctx.measureText(word).width <= maxWidth) { line = word; continue; }
         // Break unspaced links or long strings without splitting surrogate pairs.
-        for (const char of Array.from(word)) {
+        for (const char of graphemes(word)) {
           if (line && ctx.measureText(line + char).width > maxWidth) { output.push(line); line = ''; }
           line += char;
         }
       }
-      output.push(line.trimEnd());
+      output.push(line);
     }
     return output.length ? output : [''];
   };
   const startPage = () => {
+    signal?.throwIfAborted();
     if (++pageNo > MAX_PDF_PAGES) throw new Error('The conversation would exceed 200 PDF pages. Select a shorter date range.');
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,width,height);
     ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.font = 'bold 34px Arial, sans-serif'; ctx.fillStyle = '#0f172a';
     const titleLines = wrap(chat.title, width - 2*margin);
-    ctx.fillText(titleLines[0] + (titleLines.length > 1 ? '…' : ''), margin, margin);
+    ctx.fillText(titleLines[0] + (titleLines.length > 1 ? '…' : ''), margin, margin, width - 2*margin);
     ctx.font = '21px Arial, sans-serif'; ctx.fillStyle = '#475569';
     ctx.fillText('Messages transcript • UTC • image-based copy', margin, margin+47);
     if (pageNo === 1) {
@@ -213,6 +230,7 @@ export async function exportConversationPdf(chat: ChatSummary, messages: ChatMes
     y = margin + 138;
   };
   const finishPage = async () => {
+    signal?.throwIfAborted();
     ctx.font = '20px Arial, sans-serif'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'left';
     ctx.fillText('Zubware • local export • not an authenticated record',margin,height-footer+12);
     ctx.textAlign = 'right'; ctx.fillText(`Page ${pageNo}`,width-margin,height-footer+12);
@@ -220,9 +238,21 @@ export async function exportConversationPdf(chat: ChatSummary, messages: ChatMes
     const image = await pdf.embedPng(new Uint8Array(await imageBlob.arrayBuffer()));
     const page = pdf.addPage([595.28,841.89]);
     page.drawImage(image,{x:0,y:0,width:595.28,height:841.89});
+    // PDFImage.embed releases its decoded pixel buffer after committing the
+    // compressed object, rather than keeping all pages decoded until save().
+    await image.embed();
+    // Guard the actual compressed RGB stream bytes retained by the PDF
+    // context too; eager embedding alone does not bound the saved PDF size.
+    const imageStream=pdf.context.lookup(image.ref);
+    if(!(imageStream instanceof PDFRawStream))throw new Error('Could not verify compressed PDF page size.');
+    retainedImageBytes += imageStream.getContentsSize();
+    if(retainedImageBytes>MAX_COMPRESSED_PDF_BYTES)throw new Error('The rendered PDF exceeds the 50 MB output memory budget. Select a shorter date range.');
+    progress?.(pageNo);
+    signal?.throwIfAborted();
   };
   startPage();
   for (const msg of messages) {
+    signal?.throwIfAborted();
     ctx.font = normal;
     const bodyLines = wrap(messageBody(msg),width - 2*margin - 36);
     const header = `${msg.sender} • ${msg.sentAt}${msg.service ? ' • '+msg.service : ''}`;
@@ -238,14 +268,17 @@ export async function exportConversationPdf(chat: ChatSummary, messages: ChatMes
       ctx.font = bold; ctx.fillStyle = msg.fromMe ? '#1d4ed8' : '#334155';
       for (const line of safeHeaders) { ctx.fillText(line,margin+18,y); y += 28; }
       y += 5; ctx.font = normal; ctx.fillStyle = '#0f172a';
-      while (index < bodyLines.length && y + 37 <= height-footer) { ctx.fillText(bodyLines[index++],margin+18,y); y += 37; }
-      y += 14; ctx.strokeStyle = '#e2e8f0'; ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(width-margin,y);ctx.stroke(); y += 18;
+      while (index < bodyLines.length && y + 37 <= height-footer-16) { ctx.fillText(bodyLines[index++],margin+18,y); y += 37; }
+      y += 14;if(y<height-footer){ctx.strokeStyle = '#e2e8f0';ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(width-margin,y);ctx.stroke();} y += 18;
       if (index < bodyLines.length) { await finishPage(); startPage(); }
     } while (index < bodyLines.length);
   }
   await finishPage();
+  signal?.throwIfAborted();
   const bytes = await pdf.save();
-  return new Blob([new Uint8Array(bytes)],{type:'application/pdf'});
+  signal?.throwIfAborted();
+  canvas.width=1;canvas.height=1;
+  return {blob:new Blob([new Uint8Array(bytes)],{type:'application/pdf'}),pages:pageNo};
 }
 
 export async function createSampleChatFile(): Promise<File> {

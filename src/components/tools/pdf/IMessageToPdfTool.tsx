@@ -1,6 +1,6 @@
 import React, {useEffect,useRef,useState} from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileText, LoaderCircle, LockKeyhole, MessageSquare, RefreshCw, ShieldCheck, Upload } from 'lucide-react';
-import { ChatDatabase, type ChatFilters, type ChatResults, type ChatSummary, createSampleChatFile, exportConversationPdf, MAX_EXPORT_MESSAGES, messageBody, openChatDatabase } from '../../../lib/imessagePdf';
+import { ChatDatabase, type ChatFilters, type ChatResults, type ChatSummary, createSampleChatFile, exportConversationPdf, MAX_EXPORT_MESSAGES, IMESSAGE_PDF_DPI, messageBody, openChatDatabase } from '../../../lib/imessagePdf';
 import { formatDecimalBytes } from '../../../lib/fileSizeStandard';
 
 const emptyFilters: ChatFilters = {start:'',end:'',search:''};
@@ -11,16 +11,16 @@ const field = 'w-full min-w-0 rounded-xl border border-slate-200 dark:border-sla
 const limit = 40;
 
 export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> = ({onShowToast}) => {
-  const database = useRef<ChatDatabase | null>(null), mounted = useRef(false), running = useRef(false);
-  const [input,setInput] = useState<{name:string;size:number} | null>(null);
+  const database = useRef<ChatDatabase | null>(null), mounted = useRef(false), running = useRef(false), exportController=useRef<AbortController|null>(null);
+  const [input,setInput] = useState<{name:string;size:number;walMode:boolean} | null>(null);
   const [chats,setChats]=useState<ChatSummary[]>([]), [capped,setCapped]=useState(false);
   const [chatId,setChatId]=useState<number|null>(null), [chatSearch,setChatSearch]=useState('');
   const [draft,setDraft]=useState<ChatFilters>(emptyFilters),[applied,setApplied]=useState<ChatFilters>(emptyFilters);
   const [result,setResult]=useState<ChatResults|null>(null),[page,setPage]=useState(0);
   const [busy,setBusy]=useState(''),[error,setError]=useState('');
-  const [output,setOutput]=useState<{blob:Blob; name:string}|null>(null);
+  const [output,setOutput]=useState<{blob:Blob; name:string; pages:number}|null>(null);
   const selectedChat = chats.find(c=>c.id===chatId);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;database.current?.close();database.current=null;};},[]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;exportController.current?.abort();database.current?.close();database.current=null;};},[]);
   function clear() {
     database.current?.close();database.current=null;
     setInput(null);setChats([]);setCapped(false);setChatId(null);setChatSearch('');setDraft(emptyFilters);setApplied(emptyFilters);
@@ -43,7 +43,7 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
       const data = db.listChats();
       if (!data.chats.length) throw new Error('No conversations with messages were found in this database.');
       database.current=db;db=undefined;
-      setInput({name:file.name,size:file.size});setChats(data.chats);setCapped(data.capped);setChatId(data.chats[0].id);
+      setInput({name:file.name,size:file.size,walMode:database.current.walMode});setChats(data.chats);setCapped(data.capped);setChatId(data.chats[0].id);
       read(data.chats[0].id,emptyFilters);
       onShowToast('Messages database ready');
     }catch(err) {
@@ -55,13 +55,14 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
   async function generate() {
     if(!selectedChat||!result?.messages.length||running.current)return;
     running.current=true;setOutput(null);setError('');setBusy('Rendering printable PDF…');
+    const controller=new AbortController();exportController.current=controller;
     try {
-      const blob=await exportConversationPdf(selectedChat,result.messages,applied);
+      const {blob,pages}=await exportConversationPdf(selectedChat,result.messages,applied,controller.signal,n=>{if(mounted.current)setBusy(`Rendering PDF… ${n} page${n===1?'':'s'} ready`);});
       if(!mounted.current)return;
       const fileName=(selectedChat.title.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,60)||'conversation')+'-messages.pdf';
-      setOutput({blob,name:fileName});onShowToast('PDF generated locally');
-    } catch(err) { if(mounted.current)setError(err instanceof Error?err.message:'PDF generation failed.'); }
-    finally {running.current=false;if(mounted.current)setBusy('');}
+      setOutput({blob,name:fileName,pages});onShowToast('PDF generated locally');
+    } catch(err) { if(mounted.current)setError(controller.signal.aborted?'PDF generation cancelled.':err instanceof Error?err.message:'PDF generation failed.'); }
+    finally {exportController.current=null;running.current=false;if(mounted.current)setBusy('');}
   }
   function save() {
     if(!output)return;
@@ -80,7 +81,7 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
     <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 bg-slate-50 dark:bg-slate-900 text-center">
       <div className="inline-flex rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 p-4"><MessageSquare size={29}/></div>
       <h2 className="mt-4 text-xl font-bold">Open an Apple Messages chat.db file</h2>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Convert saved iMessage and SMS text records to a printable A4 PDF with sender names and UTC timestamps.</p>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Convert saved iMessage and SMS text records to a printable A4 PDF with sender identifiers and UTC timestamps.</p>
       <label className={primary+' relative cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500 mt-5'}><Upload size={18}/> Choose chat.db file
         <input data-testid="imessage-file" aria-label="Choose chat.db file" type="file" accept=".db,.sqlite,.sqlite3,application/x-sqlite3" disabled={!!busy} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void load(file);}}/>
       </label>
@@ -92,8 +93,9 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
       <div className="flex gap-2 items-center font-semibold mb-2"><LockKeyhole size={18}/> Before you choose a database</div>
       <p className="text-slate-600 dark:text-slate-300">On a Mac, Messages commonly stores chat.db in <code className="break-all">~/Library/Messages/</code>. Use a consistent copy from your own authorized account, not the live database. Uncheckpointed changes in a separate WAL file are not included. This tool cannot connect to an iPhone, decrypt iTunes backups, restore deleted messages, or include files from the Attachments folder. For a short conversation, you can also print directly from <a href="https://support.apple.com/en-euro/guide/messages/ichtc78b3bff/mac" className="text-indigo-600 dark:text-indigo-300 underline" target="_blank" rel="noreferrer noopener">Messages on Mac</a>.</p>
     </aside>
-    {busy&&<div role="status" className="flex items-center gap-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/30 p-4 text-sm"><LoaderCircle className="animate-spin" size={18}/>{busy}</div>}
+    {busy&&<div role="status" className="flex items-center gap-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/30 p-4 text-sm"><LoaderCircle className="animate-spin" size={18}/>{busy}{exportController.current&&<button type="button" className={secondary+' ml-auto'} onClick={()=>exportController.current?.abort()}>Cancel export</button>}</div>}
     {error&&<div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-4 text-sm text-rose-800 dark:text-rose-200"><AlertTriangle size={18} className="shrink-0"/><span>{error}</span></div>}
+    {input?.walMode&&<div className="rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-800 dark:text-amber-200">This database header indicates WAL mode. A consistent standalone SQLite backup may still be complete, but pending transactions in a separate WAL file are not read here. Confirm your source before relying on the transcript.</div>}
     {input&&selectedChat&&<div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
       <fieldset disabled={!!busy} className="p-4 sm:p-6 space-y-4">
         <legend className="sr-only">Choose and filter conversation</legend>
@@ -116,7 +118,7 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
         {isDirty&&<p className="text-xs text-amber-700 dark:text-amber-300">Apply filters before generating a PDF of this selection.</p>}
       </fieldset>
       {result&&result.total>MAX_EXPORT_MESSAGES&&<div className="border-t border-slate-200 dark:border-slate-700 p-4 sm:p-6 text-sm text-amber-700 dark:text-amber-300">{result.total.toLocaleString('en-US')} matching messages. Select a smaller date or text filter to export up to {MAX_EXPORT_MESSAGES.toLocaleString('en-US')} at once. Nothing will be silently truncated.</div>}
-      {result&&result.total<=MAX_EXPORT_MESSAGES&&<div className="border-t border-slate-200 dark:border-slate-700 p-4 sm:p-6 space-y-4">
+      {result&&result.total<=MAX_EXPORT_MESSAGES&&<div data-testid="imessage-results" className="border-t border-slate-200 dark:border-slate-700 p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap"><h4 className="font-bold">{result.total.toLocaleString('en-US')} matching messages</h4><span className="text-xs text-slate-500">Chronological order · UTC</span></div>
         {decoded>0&&<p className="text-xs text-slate-500">{decoded} records recovered from supported archived rich-text backing strings (plain text only).</p>}
         {markers>0&&<p className="rounded-xl bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">{markers} records contain missing plain text, unsupported rich-text fields, or attachments. Markers remain in the PDF instead of silently omitting those records.</p>}
@@ -132,7 +134,7 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
             <span>{page*limit+1}–{Math.min((page+1)*limit,result.total)} of {result.total}</span>
             <button className={secondary} disabled={(page+1)*limit>=result.total||!!busy} onClick={()=>setPage(p=>p+1)}>Next</button>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">The PDF includes all {result.total} matching records, not only the messages currently visible. The output is image-based, not searchable or an authenticated record. Fonts and emoji support depend on your browser.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">The PDF includes all {result.total} matching records, not only the messages currently visible. The output is image-based, not searchable or an authenticated record. It preserves readable text but not rich layout; tabs become spaces, and font or emoji support depends on the browser.</p>
           <button type="button" className={primary+' w-full'} disabled={!!busy||isDirty} onClick={()=>void generate()}><FileText size={18}/> Generate printable PDF</button>
         </>}
       </div>}
@@ -140,6 +142,7 @@ export const IMessageToPdfTool: React.FC<{onShowToast:(message:string)=>void}> =
     {output&&input&&<div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-5 space-y-3">
       <div className="font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-2"><CheckCircle2 size={20}/> PDF ready</div>
       <div className="grid sm:grid-cols-2 gap-3 text-sm"><div><span className="text-slate-500 text-xs">Input database</span><p className="font-semibold">{formatDecimalBytes(input.size)} ({input.size.toLocaleString('en-US')} bytes)</p></div><div><span className="text-slate-500 text-xs">Output PDF</span><p className="font-semibold" data-testid="imessage-output-bytes">{formatDecimalBytes(output.blob.size)} ({output.blob.size.toLocaleString('en-US')} bytes)</p></div></div>
+      <p className="text-xs text-slate-600 dark:text-slate-300" data-testid="imessage-output-format">{output.pages} A4 page{output.pages===1?'':'s'} · approx. {IMESSAGE_PDF_DPI} DPI · image-based</p>
       <button className={primary+' w-full'} disabled={!!busy||isDirty} onClick={save}><Download size={18}/> Download PDF</button>
     </div>}
   </div>;

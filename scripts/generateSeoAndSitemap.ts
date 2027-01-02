@@ -1,4 +1,6 @@
+import { IMessagePdfGuide } from '../src/components/seo/IMessagePdfGuide';
 import { XfaPdfGuide } from '../src/components/seo/XfaPdfGuide';
+import { VideoMetadataGuide } from '../src/components/seo/VideoMetadataGuide';
 import { PriorityToolExamples } from '../src/components/seo/PriorityToolExamples';
 import { GeminiWatermarkDemo } from '../src/components/tools/video/GeminiWatermarkDemo';
 import { GdsResizeGuide } from '../src/components/seo/GdsResizeGuide';
@@ -527,7 +529,9 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
         </ol>
       </section>
 
+      ${tool.id === 'imessage-to-pdf' ? renderToStaticMarkup(createElement(IMessagePdfGuide)) : ''}
       ${tool.id === 'xfa-pdf-viewer' ? renderToStaticMarkup(createElement(XfaPdfGuide)) : ''}
+      ${tool.id === 'video-metadata-remover' ? renderToStaticMarkup(createElement(VideoMetadataGuide)) : ''}
       ${renderToStaticMarkup(createElement(SearchQuestionGuide, { toolId: tool.id }))}
       ${tool.id === 'image-resizer' || tool.id === 'signature-resizer'
         ? renderToStaticMarkup(createElement(GdsResizeGuide, { kind: tool.id === 'image-resizer' ? 'photo' : 'signature' })) : ''}

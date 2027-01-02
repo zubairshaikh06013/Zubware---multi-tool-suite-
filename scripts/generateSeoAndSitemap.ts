@@ -1,3 +1,4 @@
+import { XfaPdfGuide } from '../src/components/seo/XfaPdfGuide';
 import { PriorityToolExamples } from '../src/components/seo/PriorityToolExamples';
 import { GeminiWatermarkDemo } from '../src/components/tools/video/GeminiWatermarkDemo';
 import { GdsResizeGuide } from '../src/components/seo/GdsResizeGuide';
@@ -526,6 +527,7 @@ function renderStaticToolContent(tool: ToolMeta, allTools: ToolMeta[]): string {
         </ol>
       </section>
 
+      ${tool.id === 'xfa-pdf-viewer' ? renderToStaticMarkup(createElement(XfaPdfGuide)) : ''}
       ${renderToStaticMarkup(createElement(SearchQuestionGuide, { toolId: tool.id }))}
       ${tool.id === 'image-resizer' || tool.id === 'signature-resizer'
         ? renderToStaticMarkup(createElement(GdsResizeGuide, { kind: tool.id === 'image-resizer' ? 'photo' : 'signature' })) : ''}

@@ -1,3 +1,4 @@
+import { XfaPdfGuide } from './seo/XfaPdfGuide';
 import { PriorityToolExamples } from './seo/PriorityToolExamples';
 import { SearchQuestionGuide } from './seo/SearchQuestionGuide';
 import { Lightbulb as DecorLightbulb } from 'lucide-react';
@@ -173,6 +174,8 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
           ))}
         </ol>
       </section>
+
+      {tool.id === 'xfa-pdf-viewer' && <XfaPdfGuide />}
 
       {/* 3.4 DEDICATED IN-DEPTH EVERGREEN GUIDES FOR PRIORITY IMAGE TOOLS */}
       <ImageToolsSEOSection tool={tool} onNavigate={onNavigate} />

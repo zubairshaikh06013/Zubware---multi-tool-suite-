@@ -7,27 +7,55 @@ import captureCss from '../components/tools/pdf/xfaCapture.css?inline';
 export const XFA_LIMIT_BYTES = 40_000_000;
 export const XFA_MAX_PAGES = 25;
 export const XFA_MAX_PIXELS = 10_000_000;
-export type XfaPage = { url: string; width: number; height: number; text: string };
+// Bound decoded image memory across multi-page documents as well as per page.
+export const XFA_TOTAL_PIXELS = 45_000_000;
+export type XfaPage = { url: string; width: number; height: number; pixelWidth: number; pixelHeight: number };
 export type XfaResult = { pages:XfaPage[]; pdf:Uint8Array; lowQuality:boolean };
 
 export class XfaPasswordError extends Error { constructor(public incorrect:boolean){super(incorrect?'Incorrect PDF password. Try again.':'This PDF requires its open password.');} }
 
+// PDF.js exposes embedded raster images as local blob URLs. ForeignObject
+// snapshots cannot resolve these reliably, so embed their bytes before capture.
+// Never fetch external URLs or SVG documents supplied by the PDF.
+const safeImageType=/^image\/(?:png|jpeg|gif|webp)$/i;
+const safeDataImage=/^data:image\/(?:png|jpeg|gif|webp);base64,/i;
+async function localImageData(value:string,budget:{bytes:number},signal?:AbortSignal):Promise<string>{
+  if(safeDataImage.test(value)){
+    budget.bytes+=Math.ceil(value.length*0.75);
+    if(budget.bytes>20_000_000)throw Error('Embedded images exceed the local image memory budget.');
+    return value;
+  }
+  if(!value.startsWith('blob:') || new URL(value).origin!==window.location.origin)throw Error('This form references an external or unsupported image. Use the original in Adobe Reader.');
+  const response=await fetch(value,{signal});
+  const blob=await response.blob();
+  budget.bytes+=blob.size;
+  if(!safeImageType.test(blob.type)||budget.bytes>20_000_000)throw Error('An embedded image is unsupported or exceeds the local image memory budget.');
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result));
+    reader.onerror=()=>reject(Error('An embedded image could not be read.'));
+    reader.readAsDataURL(blob);
+  });
+}
 // Do not turn links, external images or document-supplied CSS URLs into network requests.
-function sanitize(node:any):any {
-  if(!node || typeof node !== 'object') return node;
+async function sanitize(node:any,budget:{bytes:number},signal?:AbortSignal):Promise<void> {
+  if(!node || typeof node !== 'object') return;
+  signal?.throwIfAborted();
   const a=node.attributes;
   if(a){
     for(const k of Object.keys(a)){
       const lower=k.toLowerCase(), val=a[k];
       if(lower.startsWith('on')||lower==='href'||lower==='xlink:href'||lower==='action'||lower==='formaction'||lower==='srcset') delete a[k];
-      else if(lower==='src' && (typeof val!=='string'||!/^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(val))) delete a[k];
+      else if(lower==='src'){
+        if(typeof val==='string' && val) a[k]=await localImageData(val,budget,signal);
+        else delete a[k];
+      }
       else if(lower==='style' && val && typeof val==='object'){
         for(const k2 of Object.keys(val)) if(typeof val[k2]==='string' && /url\s*\(/i.test(val[k2]) && !/^url\(["']?data:image\/(?:png|jpeg|gif|webp);base64,/i.test(val[k2])) delete val[k2];
       }
     }
   }
-  if(Array.isArray(node.children)) node.children.forEach(sanitize);
-  return node;
+  if(Array.isArray(node.children)) for(const child of node.children)await sanitize(child,budget,signal);
 }
 function toPng(canvas:HTMLCanvasElement):Promise<Blob> {
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Could not encode a rendered page.')), 'image/png'));
@@ -70,7 +98,8 @@ export async function convertXfa(file:File,password:string,stage:(message:string
       stage(`Rendering page ${n} of ${doc.numPages}…`);
       const page=await doc.getPage(n);
       const xfa=await page.getXfa(); if(!xfa) throw Error(`Page ${n} has no readable XFA layout.`);
-      const tree=sanitize(structuredClone(xfa));
+      const tree=structuredClone(xfa);
+      await sanitize(tree,{bytes:0},signal);
       const viewport=pdfjs.XfaLayer.getPageViewport(tree,{scale:1,rotation:0});
       const width=viewport.width,height=viewport.height;
       if(!Number.isFinite(width)||!Number.isFinite(height)||width<20||height<20||width*height>XFA_MAX_PIXELS) throw Error(`Page ${n} has unsupported dimensions.`);
@@ -100,24 +129,40 @@ export async function convertXfa(file:File,password:string,stage:(message:string
         const text=(layer.innerText||layer.textContent||'')+' '+Array.from(layer.querySelectorAll('input,textarea,select')).map((e:any)=>e.value||'').join(' ');
         if(/if this message is not eventually replaced/i.test(text)) throw Error('Only the placeholder page could be rendered. Use Adobe Reader for this form.');
         await frameDoc.fonts.ready;
-        await Promise.all(Array.from(layer.querySelectorAll('img')).map(img=>img.decode().catch(()=>{})));
+        await Promise.all(Array.from(layer.querySelectorAll('img[src]')).map(async img=>{
+          try{await img.decode();}catch{throw Error(`Page ${n} contains an embedded image that could not be decoded.`);}
+          if(!img.naturalWidth||!img.naturalHeight)throw Error(`Page ${n} contains an unreadable embedded image.`);
+        }));
         await new Promise(requestAnimationFrame);
-        const scale=Math.min(lowQuality?1:2,Math.sqrt(XFA_MAX_PIXELS/(width*height)));
-        // Explicit RGB staging avoids inheriting app color tokens.
-        const canvas=await html2canvas(root,{backgroundColor:'#ffffff',scale,logging:false,useCORS:false,allowTaint:false,width,height,windowWidth:Math.ceil(width),windowHeight:Math.ceil(height),ignoreElements:el=>el.tagName==='A'&&!!el.getAttribute('href')});
+        const pixelBudget=Math.min(XFA_MAX_PIXELS,Math.floor(XFA_TOTAL_PIXELS/doc.numPages));
+        const scale=Math.min(lowQuality?1:3,Math.sqrt(pixelBudget/(Math.ceil(width)*Math.ceil(height))));
+        if(scale<0.85) throw Error(`Page ${n} requires too much rendering memory for a readable export. Use a desktop XFA reader.`);
+        // Native SVG foreignObject layout fixes clipped captions and overlapping glyphs
+        // from html2canvas's text painter. Fail visibly if this browser cannot capture it.
+        let canvas:HTMLCanvasElement;
+        try {
+          canvas=await html2canvas(root,{backgroundColor:'#ffffff',foreignObjectRendering:true,scale,logging:false,useCORS:false,allowTaint:false,width,height,windowWidth:Math.ceil(width),windowHeight:Math.ceil(height),ignoreElements:el=>el.tagName==='A'&&!!el.getAttribute('href')});
+        } catch {
+          signal?.throwIfAborted();
+          throw Error('This browser could not capture the XFA page reliably. Try an updated desktop browser or Adobe Reader.');
+        }
+        signal?.throwIfAborted();
         if(!printable(canvas)) throw Error(`Page ${n} appears blank. Export stopped rather than producing an incomplete PDF.`);
-        const blob=await toPng(canvas);
+        let blob:Blob;
+        try { blob=await toPng(canvas); } catch { throw Error('This browser could not save the rendered page reliably. Try a desktop XFA reader.'); }
         const bytes=new Uint8Array(await blob.arrayBuffer());
         const image=await output.embedPng(bytes);
         output.addPage([width,height]).drawImage(image,{x:0,y:0,width,height});
-        pages.push({url:URL.createObjectURL(blob),width,height,text});
+        pages.push({url:URL.createObjectURL(blob),width,height,pixelWidth:canvas.width,pixelHeight:canvas.height});
         canvas.width=canvas.height=0;
       } finally { frame.remove(); }
     }
     signal?.throwIfAborted();
     stage('Creating and checking compatible PDF…');
     const pdf=await output.save();
-    const check=await PDFDocument.load(pdf); if(check.getPageCount()!==pages.length) throw Error('Export page count did not match the rendered form.');
+    const check=await PDFDocument.load(pdf);
+    if(check.getPageCount()!==pages.length || check.getPages().some((p,i)=>Math.abs(p.getWidth()-pages[i].width)>0.01 || Math.abs(p.getHeight()-pages[i].height)>0.01)) throw Error('Export page count or page dimensions did not match the rendered form.');
+    signal?.throwIfAborted();
     return {pages,pdf,lowQuality};
   }catch(error){for(const p of pages)URL.revokeObjectURL(p.url); throw error;}
   finally { signal?.removeEventListener('abort',cancel);try{await task?.destroy();}catch{} try{worker.destroy();}catch{} workerPort.terminate();}

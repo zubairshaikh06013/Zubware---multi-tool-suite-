@@ -4,3 +4,13 @@
 - The synthetic built-in sample contains a single XFA page and two saved example fields (Alex Example; Test form content). It has a real placeholder page in a conventional PDF viewer.
 - QA performed: Mozilla PDF.js vector-layout fixture rendered; synthetic saved fields rendered and the downloaded PDF reopened as a 612 × 792 point static page; known-password synthetic fixture opened, missing-password denied; public EMA Name Review Group blank form (https://www.ema.europa.eu/en/documents/template-form/name-review-group-form_en.pdf) rendered eight pages during engine testing, with layout limitations. A no-DR-font fixture failed in this pinned upstream engine and is handled as unsupported. A 390 CSS-pixel iframe test demonstrated responsive preview without horizontal overflow; this is not a physical Android or iOS device test.
 - Upstream PDF.js (Apache-2.0) XFA presentation rules and local standard font/cmap/wasm assets retain upstream licensing. The tool uses pinned existing project lockfile dependencies.
+
+## SEO research (2027-01-02)
+Google autocomplete, English/US (suggested phrases, not measured monthly searches): xfa pdf viewer, xfa pdf viewer online, xfa pdf to normal pdf, xfa pdf to normal pdf free, xfa pdf to normal pdf online, xfa pdf converter, how to open xfa pdf, how to open dynamic xfa pdf, please wait pdf error, please wait pdf error chrome, please wait pdf error iphone, please wait pdf error mac. Query seed: xfa pdf, xfa pdf to normal pdf, xfa pdf viewer, how to open xfa pdf, please wait pdf error. Monthly volume and keyword difficulty unavailable. No generic PDF-editor or official-filing promises; one canonical page covers these closely related intents.
+Real user questions informed FAQ coverage:
+- Adobe community browser/phone display issues: https://community.adobe.com/questions-12/pdf-won-t-display-please-wait-1524866
+- Adobe's mobile XFA non-support documentation: https://helpx.adobe.com/acrobat/mobile/e-sign-documents/pdf-forms.html
+- UMich browser XFA troubleshooting: https://teamdynamix.umich.edu/TDClient/30/Portal/KB/Article/14446/Fixing-Please-wait-PDF-Content-Issues-in-Browsers
+- IRCC official validation and barcode requirements: https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=767&top=23
+- Actual Reddit user complaint about saving validated PDFs: https://www.reddit.com/r/Adobe/comments/1kmw0tl/
+FAQ answers are original and limited to the verified tool capabilities. FAQ schema is not a promise of rich results. Google restricts FAQ rich presentation to authoritative health/government sites: https://developers.google.com/search/blog/2023/08/howto-faq-changes

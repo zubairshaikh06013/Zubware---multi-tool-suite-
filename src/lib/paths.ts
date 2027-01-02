@@ -121,6 +121,7 @@ export function getToolHowToHeading(tool: { id: string; title: string; navTitle?
   const specificHeadings: Record<string, string> = {
     'wedding-invitation-maker': 'शादी का invitation card कैसे बनाएं?',
     'marriage-biodata-maker': 'शादी का बायोडाटा कैसे बनाएं?',
+    'xfa-pdf-viewer': 'How to convert an XFA PDF to a normal PDF online',
     'pdf-merge': 'How to Merge Multiple PDF Files Into One',
     'pdf-split': 'How to Split a PDF Into Separate Pages',
     'image-to-pdf': 'How to Convert and Combine Images into a Single PDF',
@@ -230,6 +231,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
   const isNetwork = NETWORK_DEPENDENT_TOOL_IDS.has(tool.id);
 
   const priorityIntros: Record<string, string> = {
+    'xfa-pdf-viewer': 'Zubware’s free XFA PDF viewer and converter helps you read dynamic PDF forms that open with a “Please wait…” message instead of their contents. This often happens when a PDF viewer cannot interpret the XML Forms Architecture (XFA) used by Adobe LiveCycle forms. Download the original file, select it here and review the rendered pages before saving a normal, image-based PDF for reading or printing. Your PDF and any known open password stay on your device. Not every XFA form is supported; this tool cannot execute form scripts or preserve editable fields or valid digital signatures. Keep the original for official use.',
     'gemini-watermark-remover': "Zubware's free Gemini watermark remover is designed for the visible four-point sparkle on authorized Gemini-generated images and videos. Select Image to process JPG, PNG or WebP photos and download a full-resolution PNG, or switch to Video to preview a supported corner star and export MP4. The tool checks known star patterns automatically and offers a manual target if no confident match is found. For best results, use the original downloaded file rather than a screenshot or recompressed copy. Image and video processing take place on your device, and the result panel shows input and output sizes. Longer, higher-resolution videos can take more time; the video export is re-encoded and hidden SynthID preservation cannot be verified.",
     'youtube-title-generator': 'Zubware YouTube Title Generator creates six editable title drafts from your topic, category and formula style. It uses local templates, not live trend data or an AI model. Compare the drafts, check their character counts, and rewrite any numbers, claims or testing periods to match your actual video before copying a title. Reorder Suggestions rotates the current list; changing the inputs changes the wording.',
     'wedding-invitation-maker': 'Zubware में अपना wedding invitation card बनाएं: 6 original designs में से चुनें, Hindi या English wording रखें और परिवार के नाम, शादी के कार्यक्रम, तारीख, समय और venue भरें। Live preview के साथ PNG/PDF card और animated HTML download कर सकते हैं। Guest link publish करने पर invitation online save होता है, ताकि आपके guests बिना login इसे खोल सकें। RSVP नहीं है। Save किए हुए draft या private backup से उसी link पर बदलाव publish कर सकते हैं।',

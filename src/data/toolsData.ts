@@ -2044,10 +2044,10 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
   },
   {
     "id": "xfa-pdf-viewer",
-    "title": "XFA PDF Viewer & Please Wait Fixer",
+    "title": "XFA PDF Viewer & Converter",
     "navTitle": "XFA PDF Viewer",
-    "seoTitle": "XFA PDF Viewer – Fix “Please Wait” PDFs | Zubware",
-    "description": "Open supported dynamic XFA PDFs stuck on 'Please wait...' in your browser. Preview saved form pages and download an image-based PDF for reading or printing. No file upload.",
+    "seoTitle": "XFA PDF Viewer & Converter – Fix “Please Wait” | Zubware",
+    "description": "Open XFA PDFs online stuck on “Please wait…”. Convert supported dynamic forms to normal, image-based PDFs for reading or printing. Free, no file upload.",
     "icon": "📄",
     "path": "/xfa-pdf-viewer",
     "filename": "xfa-pdf-viewer.html",

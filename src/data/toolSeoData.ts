@@ -2191,46 +2191,66 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
   "xfa-pdf-viewer": {
     "howTo": [
       {
-        "title": "Choose the XFA PDF",
-        "desc": "Save the original file to your device, then choose it here. Enter its known password when prompted."
+        "title": "Download and choose the original XFA PDF",
+        "desc": "Save the PDF itself from the website or email attachment, not a screenshot or a printout of the Please Wait page. Select it here and enter its known open password if prompted."
       },
       {
-        "title": "Review the rendered form",
-        "desc": "Check the page count and each rendered page, including existing answers. Scripts and validation are not executed and complex layouts can differ."
+        "title": "Preview the dynamic form",
+        "desc": "Review the rendered page count and every page, including saved answers. Some complex fields, fonts and layouts may differ; form scripts and validation are not executed."
       },
       {
-        "title": "Download a reading copy",
-        "desc": "Confirm you reviewed every page and download the compatible image-based PDF. Keep the original for official filing or editing."
+        "title": "Convert to a normal PDF",
+        "desc": "Confirm that you checked every rendered page, then choose Download compatible PDF. This image-based reading or printing copy opens in regular PDF readers. Keep the original for editing or official submission."
       }
     ],
     "faq": [
       {
-        "question": "Why does my PDF say “Please wait…”?",
-        "answer": "The message can be the fallback page of a dynamic XML Forms Architecture (XFA) PDF. Normal PDF viewers may not interpret its XML-based layout; it does not necessarily mean the file is corrupt."
+        "question": "Why does my PDF say “Please wait…” instead of opening?",
+        "answer": "A dynamic XFA form can contain a placeholder page shown by PDF readers that cannot build its XML-based form layout. Waiting longer will not resolve that compatibility problem. Download the original PDF and try this XFA viewer, or open it in desktop Adobe Acrobat Reader if the form is not supported."
       },
       {
-        "question": "Does this fix every XFA or Adobe LiveCycle form?",
-        "answer": "No. This tool renders supported pure dynamic XFA forms. Some hybrid layouts, custom fonts, scripts and validation-dependent forms need Adobe Acrobat Reader. Compare the preview with the original whenever possible."
+        "question": "How do I convert an XFA PDF to a normal PDF online for free?",
+        "answer": "Choose your downloaded XFA PDF, review all rendered pages and select Download compatible PDF after confirming the preview. Zubware generates an image-based standard PDF locally, without uploading the file or requiring an account. It is a reading and printing copy, not an editable form."
       },
       {
-        "question": "Can I flatten an XFA PDF without uploading it?",
-        "answer": "Yes, for supported forms. The tool opens the selected PDF and produces a compatible image-based copy in your browser. It does not upload the document or password."
+        "question": "How do I fix the Please Wait PDF error in Chrome or Edge?",
+        "answer": "Save the original PDF to your computer using the download button or Save link as. Open the saved file here to preview a supported dynamic XFA form. If the form needs scripts, editing, signing or validation, use the original in a compatible desktop reader rather than printing the error page."
       },
       {
-        "question": "Does the output preserve searchable text, fillable fields or digital signatures?",
-        "answer": "No. The exported PDF contains static images of the rendered pages, not editable fields, searchable text, barcode validation or valid digital signatures. Keep your original file."
+        "question": "Can I open an XFA PDF on Android, iPhone or iPad?",
+        "answer": "You can try selecting the original PDF in this browser-based viewer to preview supported forms. Adobe Acrobat mobile does not support XFA forms. Large or complex forms may exceed mobile memory or browser capabilities; if that happens, try a desktop browser or desktop Adobe Reader. Do not use a flattened copy for official validation."
       },
       {
-        "question": "Can I use the exported PDF for a government or immigration application?",
-        "answer": "Use the original form and the official agency's instructions when filling, validating, signing or submitting. This tool creates a reading and printing copy, not an official substitute."
+        "question": "How do I open a Please Wait PDF on Mac?",
+        "answer": "If macOS Preview only displays the placeholder, save the original PDF and try this tool in a current browser. For unsupported forms or interactive form features, use a compatible desktop reader. A downloaded compatible copy from Zubware is intended for ordinary PDF viewers, including Preview."
       },
       {
-        "question": "What is the file size limit?",
-        "answer": "The preview currently supports files up to 40 MB, no more than 25 rendered pages. Large forms take longer, and certain complex or unsupported forms may not render."
+        "question": "Why does my PDF require Adobe Reader 8 or higher?",
+        "answer": "Some older LiveCycle forms include a compatibility warning in their fallback page. It does not always mean you need that exact old version. Try a current desktop Adobe Acrobat Reader for the original, or use this online XFA viewer to make a reading copy of supported dynamic forms."
       },
       {
-        "question": "How do I open a password-protected XFA PDF?",
-        "answer": "Choose the document and enter the open password you are authorized to use. Documents that prohibit printing cannot be exported."
+        "question": "What is an XFA PDF, and is it different from a regular fillable PDF?",
+        "answer": "XFA stands for XML Forms Architecture. Dynamic XFA forms can build and change their page layout at runtime. Standard AcroForm PDFs have fields on ordinary PDF pages. This tool targets pure dynamic XFA, not general PDF editing or all static and hybrid XFA forms."
+      },
+      {
+        "question": "Can I fill, edit, search or digitally sign the converted PDF?",
+        "answer": "No. Exported pages are images, so the result is not searchable or fillable. The tool does not execute calculations or validation scripts or preserve valid digital signatures. It may show saved answers in the original, but you should keep the original for further editing and signing."
+      },
+      {
+        "question": "Can I use a converted IRCC immigration or government PDF for my application?",
+        "answer": "Use this tool only to read or print a reference copy. Follow the issuing agency’s current instructions for filling, validating, signing and submitting the original form. IRCC uses special validation and barcode forms that require compatible desktop software; a flattened copy must not replace them."
+      },
+      {
+        "question": "Can I open a password-protected XFA PDF without uploading it?",
+        "answer": "Yes, for supported forms when you know the authorized open password. The file and password are processed on your device; neither is uploaded. This tool does not recover unknown passwords or export files with printing prohibited."
+      },
+      {
+        "question": "What should I do if the PDF is blank, incomplete or fails to convert?",
+        "answer": "Download a fresh original from the issuer and check that it is not a screenshot or a saved printout of the warning. Files over 40 MB or 25 rendered pages are not supported, and custom fonts, embedded resources and script-dependent layouts may not render correctly. If pages or values are missing, stop and use a compatible desktop reader."
+      },
+      {
+        "question": "Why is my converted PDF larger than the input file?",
+        "answer": "An XFA original may contain compact XML rather than full page images. The compatible copy stores rendered page images, so it can be larger. The download panel reports actual input and output sizes; no specific reduction is promised."
       }
     ]
   },

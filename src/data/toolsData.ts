@@ -4652,6 +4652,22 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "editorsPick": false
   },
   {
+    "id": "kmz-asset-checker",
+    "title": "KMZ Asset Checker",
+    "navTitle": "KMZ Asset Checker",
+    "description": "Check a KMZ map package for missing placemark photos, custom icons, overlays and style IDs before sharing. Find case mismatches, empty assets and non-portable paths in your browser.",
+    "icon": "🗺️",
+    "path": "/kmz-asset-checker",
+    "filename": "kmz-asset-checker.html",
+    "category": "👨‍💻 Developer Tools",
+    "badge": "New",
+    "features": ["Audit KML-relative asset paths and exact filename case","Find missing or empty ZIP entries and unresolved style IDs","Check description images and links without rendering HTML","Flag external and absolute references without fetching them","Download a read-only JSON report with exact package and report sizes"],
+    "tags": ["KML","KMZ","GIS","Map package","Asset verification","Portability"],
+    "trending": false,
+    "featured": false,
+    "editorsPick": false
+  },
+  {
     "id": "xml-validator",
     "title": "XML Validator — Check XML Syntax & Unmatched Tags Online",
     "navTitle": "XML Validator",

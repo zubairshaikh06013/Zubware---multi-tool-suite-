@@ -1,0 +1,146 @@
+{
+  "format": "zubware-kmz-audit-v1",
+  "scope": "Archive path and style ID evidence only; asset contents and remote addresses not verified.",
+  "filename": "sample-map.kmz",
+  "bytes": 1281,
+  "entries": 5,
+  "compressedXmlBytes": 653,
+  "xmlBytes": 1297,
+  "documents": [
+    "doc.kml",
+    "maps/detail.kml"
+  ],
+  "notices": [
+    "Multiple KML documents: all were audited independently relative to their own containing directory. Viewer main-document choice and reachability were not inferred."
+  ],
+  "findings": [
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Style[1]/IconStyle[1]/Icon[1]/href[1]",
+      "reference": "images/pin.png",
+      "status": "Bundled",
+      "resolved": "images/pin.png",
+      "evidence": "68 bytes declared in ZIP; asset data not decoded."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/styleUrl[1]",
+      "reference": "#marker",
+      "status": "Style found",
+      "resolved": "doc.kml#marker",
+      "evidence": "One matching Style or StyleMap ID."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]/html:img[1]/@src",
+      "reference": "images/missing.png",
+      "status": "Missing",
+      "resolved": "images/missing.png",
+      "evidence": "No archive file at this resolved path."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]/html:img[2]/@src",
+      "reference": "Images/pin.png",
+      "status": "Case mismatch",
+      "resolved": "Images/pin.png",
+      "evidence": "Archive candidate(s): images/pin.png"
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]/html:a[3]/@href",
+      "reference": "files/report.txt",
+      "status": "Bundled",
+      "resolved": "files/report.txt",
+      "evidence": "23 bytes declared in ZIP; asset data not decoded."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]/html:img[4]/@src",
+      "reference": "https://example.invalid/kmz-test.png",
+      "status": "External (unchecked)",
+      "resolved": "",
+      "evidence": "Remote address was not requested or tested."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]/html:img[5]/@src",
+      "reference": "file:///C:/survey/private.jpg",
+      "status": "Local/absolute path",
+      "resolved": "",
+      "evidence": "A device-local or archive-root absolute path is not portable."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/description[1]",
+      "reference": "",
+      "status": "Unsupported",
+      "resolved": "",
+      "evidence": "Description contains other HTML resource behavior not audited, rendered or executed."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/GroundOverlay[1]/Icon[1]/href[1]",
+      "reference": "images/empty.png",
+      "status": "Empty",
+      "resolved": "images/empty.png",
+      "evidence": "Directory records a zero-byte asset."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[2]/styleUrl[1]",
+      "reference": "#notDefined",
+      "status": "Style missing",
+      "resolved": "doc.kml#notDefined",
+      "evidence": "No matching Style or StyleMap ID."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[2]/Model[1]/Link[1]/href[1]",
+      "reference": "models/missing.dae",
+      "status": "Missing",
+      "resolved": "models/missing.dae",
+      "evidence": "No archive file at this resolved path."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[2]/Model[1]/ResourceMap[1]/Alias[1]/sourceHref[1]",
+      "reference": "model-texture.png",
+      "status": "Unsupported",
+      "resolved": "",
+      "evidence": "ResourceMap alias or KML Update target requires special resolution."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/Placemark[2]/Model[1]/ResourceMap[1]/Alias[1]/targetHref[1]",
+      "reference": "images/pin.png",
+      "status": "Unsupported",
+      "resolved": "",
+      "evidence": "ResourceMap alias or KML Update target requires special resolution."
+    },
+    {
+      "document": "doc.kml",
+      "element": "/kml[1]/Document[1]/NetworkLink[1]/Link[1]/href[1]",
+      "reference": "maps/detail.kml",
+      "status": "Bundled",
+      "resolved": "maps/detail.kml",
+      "evidence": "225 bytes declared in ZIP; asset data not decoded."
+    },
+    {
+      "document": "maps/detail.kml",
+      "element": "/kml[1]/Document[1]/Style[1]/IconStyle[1]/Icon[1]/href[1]",
+      "reference": "../images/pin.png",
+      "status": "Bundled",
+      "resolved": "images/pin.png",
+      "evidence": "68 bytes declared in ZIP; asset data not decoded."
+    },
+    {
+      "document": "maps/detail.kml",
+      "element": "/kml[1]/Document[1]/Placemark[1]/styleUrl[1]",
+      "reference": "../doc.kml#marker",
+      "status": "Style found",
+      "resolved": "doc.kml#marker",
+      "evidence": "One matching Style or StyleMap ID."
+    }
+  ]
+}

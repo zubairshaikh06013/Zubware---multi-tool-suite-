@@ -230,6 +230,7 @@ const TOOL_CONFIGS: Record<string, { icon: LucideIcon; color: string }> = {
   'pixelate-image': { icon: Grid, color: 'orange' },
   'exif-remover': { icon: ShieldAlert, color: 'rose' },
   'image-color-picker': { icon: Pipette, color: 'fuchsia' },
+  'kmz-asset-checker': { icon: Compass, color: 'indigo' },
   'photo-backup-verifier': { icon: FileCheck, color: 'emerald' },
   'image-info-viewer': { icon: Info, color: 'blue' },
   'background-color-changer': { icon: PaintBucket, color: 'purple' },

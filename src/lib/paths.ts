@@ -121,6 +121,7 @@ export function getToolHowToHeading(tool: { id: string; title: string; navTitle?
   const specificHeadings: Record<string, string> = {
     'wedding-invitation-maker': 'शादी का invitation card कैसे बनाएं?',
     'marriage-biodata-maker': 'शादी का बायोडाटा कैसे बनाएं?',
+    'kmz-asset-checker': 'How to check a KMZ map for missing images and assets before sharing',
     'photo-backup-verifier': 'How to compare original and backup photos after a transfer',
     'imessage-to-pdf': 'How to export an iMessage conversation to PDF from chat.db',
     'xfa-pdf-viewer': 'How to convert an XFA PDF to a normal PDF online',
@@ -234,6 +235,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
   const isNetwork = NETWORK_DEPENDENT_TOOL_IDS.has(tool.id);
 
   const priorityIntros: Record<string, string> = {
+    'kmz-asset-checker': 'Check a local KMZ ZIP archive for exact KML-relative references to bundled images, icons, overlays and other supported assets, missing paths, case mismatches, empty files and shared style IDs. No fetching, rendering or rewriting. Export a JSON evidence report.',
     'photo-backup-verifier': 'Compare two local selections of original and backup files by full SHA-256 digest, find missing exact copies and review visual candidates for selected resized or recompressed images. No uploads, recovery or deletion.',
     'imessage-to-pdf': 'Zubware converts selected iMessage and SMS records from an extracted Apple Messages chat.db SQLite database into a printable PDF. Open an authorized database copy from your Mac on any supported desktop browser, choose a conversation, filter by date or readable message text, and generate an A4 transcript with UTC timestamps. SQL.js runs entirely inside the browser. Plain text and two known archived NSAttributedString backing-string layouts are supported; images, rich formatting, reactions, unsupported archived records, live iPhone connections and encrypted backups are not. A marker identifies missing text or attachments instead of inventing content. The PDF is image-based rather than searchable. Review the preview and preserve your original database.',
     'xfa-pdf-viewer': 'Zubware’s free XFA PDF viewer and converter helps you read dynamic PDF forms that open with a “Please wait…” message instead of their contents. This often happens when a PDF viewer cannot interpret the XML Forms Architecture (XFA) used by Adobe LiveCycle forms. Download the original file, select it here and review the rendered pages before saving a normal, image-based PDF for reading or printing. Your PDF and any known open password stay on your device. Not every XFA form is supported; this tool cannot execute form scripts or preserve editable fields or valid digital signatures. Keep the original for official use.',

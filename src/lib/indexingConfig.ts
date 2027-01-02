@@ -41,6 +41,7 @@ export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'gemini-watermark-remover',
   'video-metadata-remover',
   'xfa-pdf-viewer',
+  'kmz-asset-checker',
   'photo-backup-verifier',
   'imessage-to-pdf',
   // Top Global & Tier-1 High-Impression Winners

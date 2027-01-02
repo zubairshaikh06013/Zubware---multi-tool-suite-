@@ -670,6 +670,25 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       }
     ]
   },
+  "kmz-asset-checker": {
+    "howTo": [
+      {"title":"Choose a complete KMZ package","desc":"Select a local KMZ file, not an extracted KML. Or try the fictional example. The ZIP directory and KML content are inspected in your browser."},
+      {"title":"Review found and missing references","desc":"Check the exact KML element, resolved path, spelling and filename case. Review empty assets, missing style IDs and device-local paths separately from URLs that were not fetched."},
+      {"title":"Fix the source map or package yourself","desc":"If an image is missing, obtain the original and re-save the KMZ with the correct relative reference. For multiple KML files, confirm the main document and path base in your GIS software."},
+      {"title":"Export the JSON audit and retest","desc":"Download the evidence report, save a new KMZ in your GIS application, rerun the check and open the new package in the recipient's intended viewer."}
+    ],
+    "faq": [
+      {"question":"Why are KMZ photos or icons not showing after sharing a Google Earth map?","answer":"A KMZ is a ZIP containing KML and optional assets. A KML reference may point to a path on the sender's computer, a different filename case or a file not included in the archive. The checker reports these conditions; viewer support can also be the cause even when the asset is present."},
+      {"question":"How can I find missing files in a KMZ online?","answer":"Choose the KMZ locally. The tool reads its ZIP directory and KML documents, resolves supported relative references, and shows each exact path and status. No account or file upload is required."},
+      {"question":"Does Bundled mean the asset will definitely display?","answer":"No. Bundled identifies an archive entry with the exact resolved name and non-zero declared size. Only KML data is decompressed and CRC-checked. The tool does not decode images, verify model textures, validate coordinates or guarantee that Google Earth, QGIS or My Maps renders the content."},
+      {"question":"Does it check links inside KML placemark descriptions?","answer":"It checks img src and a href values in inert description markup. It does not render that markup, execute scripts, fetch remote images or inspect CSS, srcset, iframes or other HTML behavior."},
+      {"question":"Can it check styles and icons in my KMZ?","answer":"It checks supported href paths and styleUrl ID references in KML. Missing and duplicate shared style IDs are reported. It does not validate KML against the full OGC schema or resolve COLLADA ResourceMap aliases."},
+      {"question":"What if there is more than one KML file?","answer":"All KML documents, up to 50, are inspected separately. Relative paths are resolved against the directory containing each document. The tool warns that the viewer's choice of main document and network-link reachability are not inferred."},
+      {"question":"Does it fix or extract my map files?","answer":"No. This is a read-only audit. Your input stays unchanged. Save the report, recover missing assets from the source if available, correct the paths in your mapping software, and test a separately exported KMZ."},
+      {"question":"How large can the package be?","answer":"A regular ZIP-based KMZ up to 64 MiB, 5,000 archive entries, 50 KML documents and 8 MiB total expanded KML. UTF-8 names and KML, stored and deflated entries are supported. Encrypted, ZIP64, overlapping, unsafe or duplicate-entry archives are rejected."},
+      {"question":"Can it tell me if external photo links still work?","answer":"No. External HTTP(S) and protocol-relative references are marked unchecked. Local file or absolute paths are flagged as non-portable. Other schemes or unsupported constructs are separated from missing bundled assets."}
+    ]
+  },
   "photo-backup-verifier": {
     "howTo": [
       {

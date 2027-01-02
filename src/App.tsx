@@ -165,6 +165,7 @@ const HtmlFormatterTool = lazy(() => import('./components/tools/dev/HtmlFormatte
 const CssFormatterTool = lazy(() => import('./components/tools/dev/CssFormatterTool').then(m => ({ default: m.CssFormatterTool })));
 const JsFormatterTool = lazy(() => import('./components/tools/dev/JsFormatterTool').then(m => ({ default: m.JsFormatterTool })));
 const XmlFormatterTool = lazy(() => import('./components/tools/dev/XmlFormatterTool').then(m => ({ default: m.XmlFormatterTool })));
+const KmzAssetCheckerTool = lazy(() => import('./components/tools/dev/KmzAssetCheckerTool').then(m => ({ default: m.KmzAssetCheckerTool })));
 const XmlValidatorTool = lazy(() => import('./components/tools/dev/XmlValidatorTool').then(m => ({ default: m.XmlValidatorTool })));
 const UrlParserTool = lazy(() => import('./components/tools/dev/UrlParserTool').then(m => ({ default: m.UrlParserTool })));
 const UrlEncoderDecoderTool = lazy(() => import('./components/tools/dev/UrlEncoderDecoderTool').then(m => ({ default: m.UrlEncoderDecoderTool })));
@@ -1237,6 +1238,7 @@ export default function App() {
                   {activeTool.id === 'css-formatter' && <CssFormatterTool onShowToast={triggerToast} />}
                   {activeTool.id === 'javascript-formatter' && <JsFormatterTool onShowToast={triggerToast} />}
                   {activeTool.id === 'xml-formatter' && <XmlFormatterTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'kmz-asset-checker' && <KmzAssetCheckerTool onShowToast={triggerToast} />}
                   {activeTool.id === 'xml-validator' && <XmlValidatorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'url-parser' && <UrlParserTool onShowToast={triggerToast} />}
                   {activeTool.id === 'url-encoder-decoder' && <UrlEncoderDecoderTool onShowToast={triggerToast} />}

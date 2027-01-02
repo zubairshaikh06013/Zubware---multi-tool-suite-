@@ -139,6 +139,7 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'barcode-generator': ['qr-generator', 'barcode-scanner', 'qr-business-card-generator'],
   'random-name-picker': ['name-picker-wheel', 'random-letter-generator', 'random-number-generator'],
   'name-picker-wheel': ['random-name-picker', 'random-letter-generator', 'random-number-generator'],
+  'kmz-asset-checker': ['xml-validator', 'image-info-viewer', 'photo-backup-verifier'],
   'xml-validator': ['xml-formatter', 'xml-to-json', 'json-validator'],
   'qr-code-decoder': ['qr-generator', 'barcode-scanner', 'barcode-generator', 'qr-code-safety-checker'],
   'barcode-scanner': ['barcode-generator', 'qr-code-decoder'],
@@ -169,7 +170,7 @@ export function getRelatedTools(tool: ToolMeta, allTools: ToolMeta[], maxCount: 
   }
 
   // These specialised workflows deliberately have fewer links rather than padding with unrelated tools.
-  if (['video-metadata-remover', 'imessage-to-pdf', 'photo-backup-verifier'].includes(tool.id)) return result;
+  if (['video-metadata-remover', 'imessage-to-pdf', 'photo-backup-verifier', 'kmz-asset-checker'].includes(tool.id)) return result;
 
   // Generated tags contain broad terms such as "Free", "Generator" and "Design".
   // Those made an age calculator recommend CSS tools. Match specific concepts instead.
@@ -224,7 +225,7 @@ export function getRelatedTools(tool: ToolMeta, allTools: ToolMeta[], maxCount: 
 export function getMatchingGuidesForTool<T extends Pick<BlogArticle, 'slug' | 'title' | 'category' | 'tags' | 'relatedToolIds'>>(tool: ToolMeta, articles: T[], maxCount: number = 2): T[] {
   if (maxCount <= 0) return [];
   // Niche tools have their own detailed guidance; a generic PDF/video keyword is not a relevant article.
-  if (['xfa-pdf-viewer', 'imessage-to-pdf', 'video-metadata-remover', 'photo-backup-verifier'].includes(tool.id)) {
+  if (['xfa-pdf-viewer', 'imessage-to-pdf', 'video-metadata-remover', 'photo-backup-verifier', 'kmz-asset-checker'].includes(tool.id)) {
     return articles.filter(article => article.relatedToolIds?.includes(tool.id)).slice(0, maxCount);
   }
   const genericWords = new Set(['free', 'online', 'tool', 'tools', 'calculator', 'converter', 'generator', 'maker', 'builder', 'guide', 'best', 'with', 'from', 'your', 'and', 'the', 'for']);

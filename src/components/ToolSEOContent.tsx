@@ -1,3 +1,4 @@
+import { KmzAuditGuide } from './seo/KmzAuditGuide';
 import { PhotoBackupGuide } from './seo/PhotoBackupGuide';
 import { IMessagePdfGuide } from './seo/IMessagePdfGuide';
 import { XfaPdfGuide } from './seo/XfaPdfGuide';
@@ -178,6 +179,7 @@ export const ToolSEOContent: React.FC<ToolSEOContentProps> = ({
         </ol>
       </section>
 
+      {tool.id === 'kmz-asset-checker' && <KmzAuditGuide />}
       {tool.id === 'photo-backup-verifier' && <PhotoBackupGuide />}
       {tool.id === 'imessage-to-pdf' && <IMessagePdfGuide />}
       {tool.id === 'xfa-pdf-viewer' && <XfaPdfGuide />}

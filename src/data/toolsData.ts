@@ -2074,6 +2074,36 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
     "editorsPick": false
   },
   {
+    "id": "imessage-to-pdf",
+    "title": "iMessage to PDF Converter",
+    "navTitle": "iMessage to PDF",
+    "seoTitle": "iMessage to PDF Converter – Export chat.db Free | Zubware",
+    "description": "Open Apple Messages chat.db locally and export selected iMessage or SMS conversations to a printable PDF. Choose dates and text, preview messages, no file upload.",
+    "icon": "💬",
+    "path": "/imessage-to-pdf",
+    "filename": "imessage-to-pdf.html",
+    "category": "PDF Tools",
+    "badge": "New",
+    "features": [
+      "Read your extracted Apple Messages SQLite chat.db file locally",
+      "Choose one conversation, including supported group chats and participant identifiers",
+      "Filter readable messages by UTC dates or text and preview matching records",
+      "Export image-based A4 PDFs with message text, sender identifiers and UTC timestamps",
+      "Mark unsupported archived text and omitted attachments; show exact input and output bytes",
+      "Try a built-in fictional sample; limit 50 MB input and 2,000 selected messages"
+    ],
+    "tags": [
+      "iMessage to PDF",
+      "chat.db",
+      "Apple Messages",
+      "PDF Converter",
+      "SQLite Viewer"
+    ],
+    "trending": false,
+    "featured": false,
+    "editorsPick": false
+  },
+  {
     "id": "pdf-metadata",
     "title": "PDF Metadata Viewer & Editor — View, Edit or Strip PDF Properties",
     "navTitle": "PDF Metadata",
@@ -10599,6 +10629,27 @@ const RAW_TOOLS_DATA: ToolMeta[] = [
       "Productivity",
       "Tools"
     ],
+    "trending": false,
+    "featured": false,
+    "editorsPick": false
+  },
+  {
+    "id": "video-metadata-remover",
+    "title": "Video Metadata Remover — Strip MP4 & MOV Tags Locally",
+    "navTitle": "Video Metadata Remover",
+    "description": "Inspect and remove supported MP4/MOV descriptive tags, GPS and XMP metadata without uploading or re-encoding. Verify the cleaned copy before downloading.",
+    "icon": "🎬",
+    "path": "/video-metadata-remover",
+    "filename": "video-metadata-remover.html",
+    "category": "📹 Video Tools",
+    "features": [
+      "Inspect MP4, MOV and complete fragmented MP4 container boxes",
+      "Remove supported descriptive tags, GPS and XMP boxes",
+      "No file uploads, media re-encoding or changed media-byte offsets",
+      "Before and after container report with exact byte ranges",
+      "Recognized C2PA boxes are preserved by default"
+    ],
+    "tags": ["Video Metadata", "MP4", "MOV", "XMP", "GPS", "Privacy", "Content Credentials"],
     "trending": false,
     "featured": false,
     "editorsPick": false

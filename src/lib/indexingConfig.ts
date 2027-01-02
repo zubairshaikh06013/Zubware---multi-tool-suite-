@@ -39,7 +39,9 @@ export const NOINDEX_TOOL_SLUGS = new Set<string>([
 // covering 91%+ of GSC impressions, all click-generating tools, and redirect targets.
 export const CORE_INDEXED_TOOL_SLUGS = new Set<string>([
   'gemini-watermark-remover',
+  'video-metadata-remover',
   'xfa-pdf-viewer',
+  'imessage-to-pdf',
   // Top Global & Tier-1 High-Impression Winners
   'age-calculator',
   'currency-calculator',

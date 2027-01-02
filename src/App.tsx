@@ -144,6 +144,7 @@ const ReorderPdfPagesTool = lazy(() => import('./components/tools/pdf/ReorderPdf
 const PdfWatermarkTool = lazy(() => import('./components/tools/pdf/PdfWatermarkTool').then(m => ({ default: m.PdfWatermarkTool })));
 const ProtectPdfTool = lazy(() => import('./components/tools/pdf/ProtectPdfTool').then(m => ({ default: m.ProtectPdfTool })));
 const UnlockPdfTool = lazy(() => import('./components/tools/pdf/UnlockPdfTool').then(m => ({ default: m.UnlockPdfTool })));
+const IMessageToPdfTool = lazy(() => import('./components/tools/pdf/IMessageToPdfTool').then(m => ({ default: m.IMessageToPdfTool })));
 const XfaPdfViewerTool = lazy(() => import('./components/tools/pdf/XfaPdfViewerTool').then(m => ({ default: m.XfaPdfViewerTool })));
 const PdfMetadataTool = lazy(() => import('./components/tools/pdf/PdfMetadataTool').then(m => ({ default: m.PdfMetadataTool })));
 
@@ -366,6 +367,7 @@ const WeeklyPlannerTool = lazyWithRetry(() => import('./components/tools/securit
 const RandomTextGeneratorTool = lazyWithRetry(() => import('./components/tools/text/RandomTextGeneratorTool').then(m => ({ default: m.RandomTextGeneratorTool })));
 const SubtitleGeneratorTool = lazyWithRetry(() => import('./components/tools/video/SubtitleGeneratorTool').then(m => ({ default: m.SubtitleGeneratorTool })));
 const VideoAspectRatioTool = lazyWithRetry(() => import('./components/tools/video/VideoAspectRatioTool').then(m => ({ default: m.VideoAspectRatioTool })));
+const VideoMetadataRemoverTool = lazyWithRetry(() => import('./components/tools/video/VideoMetadataRemoverTool').then(m => ({ default: m.VideoMetadataRemoverTool })));
 const VideoCompressorTool = lazyWithRetry(() => import('./components/tools/video/VideoCompressorTool').then(m => ({ default: m.VideoCompressorTool })));
 const VideoToAudioTool = lazyWithRetry(() => import('./components/tools/video/VideoToAudioTool').then(m => ({ default: m.VideoToAudioTool })));
 const VideoToGifTool = lazyWithRetry(() => import('./components/tools/video/VideoToGifTool').then(m => ({ default: m.VideoToGifTool })));
@@ -1156,6 +1158,7 @@ export default function App() {
                   {activeTool.id === 'pdf-watermark' && <PdfWatermarkTool onShowToast={triggerToast} />}
                   {activeTool.id === 'protect-pdf' && <ProtectPdfTool onShowToast={triggerToast} />}
                   {activeTool.id === 'unlock-pdf' && <UnlockPdfTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'imessage-to-pdf' && <IMessageToPdfTool onShowToast={triggerToast} />}
                   {activeTool.id === 'xfa-pdf-viewer' && <XfaPdfViewerTool onShowToast={triggerToast} />}
                   {activeTool.id === 'pdf-metadata' && <PdfMetadataTool onShowToast={triggerToast} />}
                   {activeTool.id === 'qr-generator' && <QrGeneratorTool onShowToast={triggerToast} />}
@@ -1420,6 +1423,7 @@ export default function App() {
                   {activeTool.id === 'random-text-generator' && <RandomTextGeneratorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'subtitle-generator' && <SubtitleGeneratorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-aspect-ratio' && <VideoAspectRatioTool onShowToast={triggerToast} />}
+                  {activeTool.id === 'video-metadata-remover' && <VideoMetadataRemoverTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-compressor' && <VideoCompressorTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-to-audio' && <VideoToAudioTool onShowToast={triggerToast} />}
                   {activeTool.id === 'video-to-gif' && <VideoToGifTool onShowToast={triggerToast} />}

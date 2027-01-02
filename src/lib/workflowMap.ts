@@ -24,6 +24,7 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'subtitle-generator': ['video-trimmer', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
   'video-trimmer': ['gemini-watermark-remover', 'video-compressor', 'video-aspect-ratio', 'video-to-audio'],
   'gemini-prompt-builder': ['gemini-watermark-remover', 'chatgpt-prompt-builder', 'image-compressor'],
+  'video-metadata-remover': ['exif-remover', 'image-info-viewer', 'video-trimmer', 'video-compressor'],
   'video-compressor': ['gemini-watermark-remover', 'video-trimmer', 'video-aspect-ratio', 'video-to-audio', 'video-to-gif'],
   'json-validator': ['json-formatter', 'json-viewer', 'json-minifier', 'json-to-csv'],
   // Data-conversion tasks form a natural, bidirectional workflow.
@@ -45,6 +46,7 @@ export const WORKFLOW_MAP: Record<string, string[]> = {
   'rotate-pdf': ['pdf-merge', 'reorder-pdf-pages', 'pdf-split', 'pdf-compressor'],
   'protect-pdf': ['unlock-pdf', 'signature-maker', 'pdf-compressor', 'pdf-merge'],
   'unlock-pdf': ['protect-pdf', 'pdf-compressor', 'pdf-merge', 'edit-pdf', 'xfa-pdf-viewer'],
+  'imessage-to-pdf': ['pdf-compressor','pdf-merge','protect-pdf','pdf-metadata','xfa-pdf-viewer'],
   'xfa-pdf-viewer': ['pdf-to-jpg', 'pdf-compressor', 'pdf-merge', 'unlock-pdf', 'pdf-metadata'],
   'edit-pdf': ['pdf-compressor', 'pdf-merge', 'signature-maker', 'pdf-watermark', 'xfa-pdf-viewer'],
   'pdf-watermark': ['signature-maker', 'protect-pdf', 'pdf-compressor', 'pdf-merge'],
@@ -216,6 +218,10 @@ export function getRelatedTools(tool: ToolMeta, allTools: ToolMeta[], maxCount: 
  */
 export function getMatchingGuidesForTool<T extends Pick<BlogArticle, 'slug' | 'title' | 'category' | 'tags' | 'relatedToolIds'>>(tool: ToolMeta, articles: T[], maxCount: number = 2): T[] {
   if (maxCount <= 0) return [];
+  // Niche tools have their own detailed guidance; a generic PDF/video keyword is not a relevant article.
+  if (['xfa-pdf-viewer', 'imessage-to-pdf', 'video-metadata-remover'].includes(tool.id)) {
+    return articles.filter(article => article.relatedToolIds?.includes(tool.id)).slice(0, maxCount);
+  }
   const genericWords = new Set(['free', 'online', 'tool', 'tools', 'calculator', 'converter', 'generator', 'maker', 'builder', 'guide', 'best', 'with', 'from', 'your', 'and', 'the', 'for']);
   const words = (value: string) => value.toLowerCase().split(/[^a-z0-9]+/)
     .filter(word => word.length > 2 && !genericWords.has(word));

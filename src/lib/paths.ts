@@ -121,6 +121,7 @@ export function getToolHowToHeading(tool: { id: string; title: string; navTitle?
   const specificHeadings: Record<string, string> = {
     'wedding-invitation-maker': 'शादी का invitation card कैसे बनाएं?',
     'marriage-biodata-maker': 'शादी का बायोडाटा कैसे बनाएं?',
+    'imessage-to-pdf': 'How to export an iMessage conversation to PDF from chat.db',
     'xfa-pdf-viewer': 'How to convert an XFA PDF to a normal PDF online',
     'pdf-merge': 'How to Merge Multiple PDF Files Into One',
     'pdf-split': 'How to Split a PDF Into Separate Pages',
@@ -174,6 +175,7 @@ export function getToolHowToHeading(tool: { id: string; title: string; navTitle?
     'resume-builder': 'How to Build a Professional Resume Online',
     'subtitle-generator': 'How to Create, Sync, and Export Video Subtitles (.SRT & .VTT)',
     'video-aspect-ratio': 'How to Convert Video Aspect Ratios for Reels, Shorts & YouTube',
+    'video-metadata-remover': 'How to Remove Video Metadata From MP4 or MOV Locally',
     'video-compressor': 'How to Compress and Reduce Video File Size Online',
     'video-trimmer': 'How to Trim, Cut, and Split Video Clips in Your Browser',
     'gst-invoice-generator': 'How to Create, Save and Download a GST Invoice',
@@ -231,6 +233,7 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
   const isNetwork = NETWORK_DEPENDENT_TOOL_IDS.has(tool.id);
 
   const priorityIntros: Record<string, string> = {
+    'imessage-to-pdf': 'Zubware converts selected iMessage and SMS records from an extracted Apple Messages chat.db SQLite database into a printable PDF. Open an authorized database copy from your Mac on any supported desktop browser, choose a conversation, filter by date or readable message text, and generate an A4 transcript with UTC timestamps. SQL.js runs entirely inside the browser. Plain text and two known archived NSAttributedString backing-string layouts are supported; images, rich formatting, reactions, unsupported archived records, live iPhone connections and encrypted backups are not. A marker identifies missing text or attachments instead of inventing content. The PDF is image-based rather than searchable. Review the preview and preserve your original database.',
     'xfa-pdf-viewer': 'Zubware’s free XFA PDF viewer and converter helps you read dynamic PDF forms that open with a “Please wait…” message instead of their contents. This often happens when a PDF viewer cannot interpret the XML Forms Architecture (XFA) used by Adobe LiveCycle forms. Download the original file, select it here and review the rendered pages before saving a normal, image-based PDF for reading or printing. Your PDF and any known open password stay on your device. Not every XFA form is supported; this tool cannot execute form scripts or preserve editable fields or valid digital signatures. Keep the original for official use.',
     'gemini-watermark-remover': "Zubware's free Gemini watermark remover is designed for the visible four-point sparkle on authorized Gemini-generated images and videos. Select Image to process JPG, PNG or WebP photos and download a full-resolution PNG, or switch to Video to preview a supported corner star and export MP4. The tool checks known star patterns automatically and offers a manual target if no confident match is found. For best results, use the original downloaded file rather than a screenshot or recompressed copy. Image and video processing take place on your device, and the result panel shows input and output sizes. Longer, higher-resolution videos can take more time; the video export is re-encoded and hidden SynthID preservation cannot be verified.",
     'youtube-title-generator': 'Zubware YouTube Title Generator creates six editable title drafts from your topic, category and formula style. It uses local templates, not live trend data or an AI model. Compare the drafts, check their character counts, and rewrite any numbers, claims or testing periods to match your actual video before copying a title. Reorder Suggestions rotates the current list; changing the inputs changes the wording.',
@@ -306,6 +309,8 @@ export function getToolIntroParagraph(tool: { id: string; title: string; navTitl
       'Zubware Video Subtitle & SRT Generator creates, synchronizes, and exports timed caption tracks for your videos directly in your browser. Load MP4, WebM, or MOV files into the synchronized player, dictate dialogue in real time using the browser Web Speech API, fine-tune timestamps down to tenths of a second, and download standardized SubRip (.srt) or WebVTT (.vtt) files for YouTube Studio and video editors. Video files stay local; optional microphone dictation may send audio to your browser provider for speech recognition.',
     'video-aspect-ratio':
       'Zubware Video Aspect Ratio Converter reframes video footage for modern social media platforms including 9:16 vertical (TikTok, Instagram Reels, YouTube Shorts), 16:9 widescreen, 1:1 square, and 4:5 portrait posts. Choose between Contain mode with real-time blurred ambient padding or Cover mode for center cropping, and re-encode high-bitrate WebM video with synchronized audio directly in your browser.',
+    'video-metadata-remover':
+      'Inspect common descriptive MP4 and MOV metadata, GPS tags and recognized XMP boxes before removing selected categories. The original file stays unchanged. This browser tool replaces supported metadata boxes with same-length zero-filled padding, preserving media byte offsets without re-encoding. Standalone MP4, MOV and complete fragmented MP4 are supported; WebM, MKV, incomplete segments and unknown metadata are not cleaned. Recognized C2PA Content Credentials are preserved by default; any edits may invalidate signatures, and removal is optional only for authorized files. This is not a hidden-watermark remover or proof that all metadata is absent.',
     'video-compressor':
       'Zubware Video Compressor records a WebM from a browser-playable video using adjustable bitrate, resolution and frame rate. Processing stays local and takes approximately the clip duration or longer. Output size and audio capture depend on the source and browser; compare the download with the original and check playback before sharing.',
     'video-trimmer':

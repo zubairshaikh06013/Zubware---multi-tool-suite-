@@ -2254,6 +2254,68 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       }
     ]
   },
+  "imessage-to-pdf": {
+    "howTo": [
+      {
+        "title": "Get an authorized chat.db snapshot",
+        "desc": "On Mac, Messages commonly stores chat.db in ~/Library/Messages/. Use a consistent decrypted copy from your account. The tool cannot read a separate WAL file or open a device backup directly."
+      },
+      {
+        "title": "Choose and preview one conversation",
+        "desc": "Select the chat or use the fictional sample. Narrow by UTC dates or message text, apply filters and review the matches and any missing-content markers."
+      },
+      {
+        "title": "Generate and download the printable PDF",
+        "desc": "Generate the transcript and compare actual file sizes. Save the image-based A4 PDF containing all matching records. Keep your original database."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How do I export an iMessage conversation to PDF for free?",
+        "answer": "If you already have your own decrypted Messages chat.db snapshot, choose it here, select a conversation and generate a printable PDF. No account or file upload is required. For a short conversation on your Mac, the Messages app also supports printing directly from the File menu."
+      },
+      {
+        "question": "Can I use this iMessage chat.db viewer on Windows or Mac?",
+        "answer": "Yes, a current browser that supports WebAssembly, Canvas and local file selection can read a compatible database copy on Windows, macOS and Linux. The original must first be obtained from an authorized Messages data source. The site cannot access your Mac or iPhone automatically."
+      },
+      {
+        "question": "Where can I find the iMessage chat.db file?",
+        "answer": "Apple Messages commonly stores it in ~/Library/Messages/ on a Mac. Use Finder Go to Folder to locate the file. A live database may be protected or have uncheckpointed changes in chat.db-wal. Obtain a consistent copy from your own account; do not just copy a live database if you need a complete archive."
+      },
+      {
+        "question": "Will this read iMessage, SMS, RCS and group conversations?",
+        "answer": "The tool reads records stored in the compatible Apple Messages message, chat and chat_message_join tables, including group and individual chats. It uses stored identifiers and service labels when available. It does not sync missing iCloud or phone messages."
+      },
+      {
+        "question": "Why are some iMessage messages empty or marked unsupported?",
+        "answer": "Modern Messages databases can store message text in an archived attributedBody string. This tool decodes two strictly recognized backing-string formats. Other versions, rich app payloads, edits or unreadable archives may not have plain text available. A marker identifies missing content rather than guessing."
+      },
+      {
+        "question": "Does the exported PDF include photos, videos and attachments?",
+        "answer": "No. Attachment files are not embedded. A stored attachment flag, attachment join, or object placeholder identifies supported records with omitted media. Link previews, reactions, stickers, edits and other rich message formatting are not fully represented."
+      },
+      {
+        "question": "Can I select only a few messages or a date range?",
+        "answer": "Yes. Choose one conversation and use the From and To date selectors (UTC), or message-text search. Apply filters before export. All matching records are included even when only one preview page is displayed. Narrow the selection if it exceeds limits."
+      },
+      {
+        "question": "Will this convert an iPhone backup or recover deleted messages?",
+        "answer": "No. This tool needs an already extracted, readable Messages SQLite database. It does not decrypt backups, restore deleted messages, connect to an iPhone or read a separate chat.db-wal file."
+      },
+      {
+        "question": "Is the exported transcript searchable or suitable as certified evidence?",
+        "answer": "No. The PDF consists of readable page images and is intended for reference and printing. It is not searchable or a certified forensic record. Preserve the original files, including WAL data where applicable, and follow any record-retention requirements."
+      },
+      {
+        "question": "What limits apply and why is my PDF a different size?",
+        "answer": "A database can be up to 50 MB, with up to 2,000 matching records per export and a browser page and text limit. The tool lists the most recent 1,000 conversations and never silently truncates an over-limit selection. A SQLite database and rendered PDF store data differently, so sizes need not match; the tool shows actual bytes."
+      },
+      {
+        "question": "Does the tool send my messages to a server?",
+        "answer": "No message database or conversation content is uploaded by this tool. It loads its SQLite engine and PDF libraries from the website, processes the file in browser memory, then saves the result locally. Clear or close the tool when done, and share the resulting transcript carefully."
+      }
+    ]
+  },
   "pdf-metadata": {
     "howTo": [
       {
@@ -13556,6 +13618,68 @@ export const TOOL_SEO_DATA: Record<string, ToolSeoData> = {
       {
         "question": "Does this tool add any watermarks or require a paid subscription?",
         "answer": "No. Zubware's Video Aspect Ratio Converter is 100% free with zero watermarks, zero subscription paywalls, and no account creation required."
+      }
+    ]
+  },
+  "video-metadata-remover": {
+    "howTo": [
+      {
+        "title": "Choose an authorized MP4 or MOV video",
+        "desc": "Use Choose file or try the synthetic sample. The browser reads the container box headers locally. Complete fragmented MP4 files are accepted if they have a video track and media data."
+      },
+      {
+        "title": "Inspect supported tags and choose categories",
+        "desc": "Review the recognized types and exact byte ranges. Descriptive metadata and XMP are selected by default. If the standard Content Credentials UUID is detected, read the provenance warning; credential removal is never selected automatically."
+      },
+      {
+        "title": "Remove selected metadata and verify",
+        "desc": "Confirm that you own the file or have permission. The tool replaces only selected boxes with equal-sized, zero-filled free boxes and scans the output again, checking size, track count and media-range boundaries."
+      },
+      {
+        "title": "Download and check playback",
+        "desc": "Download the separate copy. Original media bytes and offsets are retained without transcoding. Verify playback, sound and any signing or processing requirements before sharing. The file size stays the same because the removed metadata area is replaced with padding."
+      }
+    ],
+    "faq": [
+      {
+        "question": "How can I remove metadata from an MP4 video online for free?",
+        "answer": "Choose a standalone MP4 or MOV file, inspect the recognized tags, select the categories you are authorized to remove and download the verified copy. The original stays unchanged. No account or video upload is required."
+      },
+      {
+        "question": "Can I strip GPS or location metadata from an MP4 or MOV file?",
+        "answer": "Supported descriptive metadata containers may include GPS/location, titles, authors and comments. The tool recognizes common Apple/iTunes and QuickTime metadata structures, direct user-data tags and XMP. It does not analyze timed GPS tracks, every camera vendor format, frame content, technical dates or pre-existing padding."
+      },
+      {
+        "question": "Does this video metadata remover reduce quality or change file size?",
+        "answer": "It does not decode, re-encode or shift the video and audio samples. Selected metadata boxes become same-length zero-filled padding, so the output byte count intentionally equals the input. This is not video compression. Check playback and sound before sharing."
+      },
+      {
+        "question": "Does it support fragmented MP4 or large files?",
+        "answer": "The tool supports complete fragmented MP4 with initialization metadata and media in one file, including multiple media-data boxes. Incomplete individual segments, reference movies and compressed QuickTime headers are rejected. The tool reads bounded slices instead of decoding the entire video; the file-size limit is 2 GiB, not a guarantee that every device can process a file that large."
+      },
+      {
+        "question": "Can I remove C2PA Content Credentials from a video?",
+        "answer": "The scanner recognizes standard top-level C2PA UUID boxes in supported MP4/MOV structures. They are retained by default; optional removal requires authorization and acknowledgement. Even editing other metadata may invalidate the cryptographic binding of a retained credential. Keep the signed original. Credentials may be discoverable externally through soft bindings. No claim is made about AI labels, hidden watermarks or platform detection."
+      },
+      {
+        "question": "Will this strip every metadata field or make my video anonymous?",
+        "answer": "No. Unknown UUIDs and unrecognized metadata containers are reported and preserved. Technical timestamps, codec side data, metadata tracks, external credentials, existing padding and visible or hidden image/audio information are not scrubbed. Review the file with suitable independent tools if your privacy needs are strict."
+      },
+      {
+        "question": "Does this remove a video watermark or AI-generated content label?",
+        "answer": "No. This tool edits supported container metadata only. It does not modify picture or audio content, detect or remove invisible watermarks, or guarantee that any platform changes its labeling or content authenticity assessment."
+      },
+      {
+        "question": "Can I use it on Android, iPhone or Mac?",
+        "answer": "The browser uses standard local file and Blob APIs. Desktop and mobile compatibility depends on the browser and available resources; start with a short sample. A video preview may not play if the source codec is unsupported by that browser, even if the metadata inspection succeeds. Always verify the downloaded copy."
+      },
+      {
+        "question": "Does it work with WebM, MKV or EXIF?",
+        "answer": "This version supports MP4, MOV and M4V files with a recognized video container structure. WebM/MKV and arbitrary embedded image EXIF are not supported. Video containers usually store metadata differently from photo EXIF."
+      },
+      {
+        "question": "How do I know what was actually removed?",
+        "answer": "The before report lists the exact recognized box paths and byte ranges. After replacement, the tool checks that the selected categories are absent in the scanned locations, replacement payload bytes are all zero, and media-data boundaries, video track count and file size match. This is structural verification, not a full forensic scan or codec validation."
       }
     ]
   },
